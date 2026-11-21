@@ -1,6 +1,6 @@
 ---
 rule: PIPE-1
-rule_hash: e9681a1b0487
+rule_hash: ce08048c824e
 ---
 
 ## What it means
@@ -29,4 +29,28 @@ GET /api/flowdrop/pipeline/{pipeline_id}
 GET /api/flowdrop/pipeline/{pipeline_id}/status
 
 {"success": false, "error": "Access denied"}
+```
+
+A finished run that failed says why in `failure`, on both reads and in the
+announcement that the run has finished, so a client never has to search the
+jobs for the cause. The member is there on every run and is null until a run
+fails. A run that failed for a reason a rule names by code carries that code
+and its details; SG-14's iteration budget is one such reason.
+
+```json title="A run that went past its iteration budget" verdict="failed"
+{
+  "success": true,
+  "data": {
+    "id": "6918",
+    "status": "failed",
+    "createdAt": "2026-11-21T09:00:00Z",
+    "lastExecuted": "2026-11-21T09:04:12Z",
+    "pendingInterrupt": null,
+    "pausedReason": null,
+    "failure": {
+      "code": "MAX_ITERATIONS_EXCEEDED",
+      "details": { "max_iterations": 5, "iteration_count": 6, "node_id": "agent" }
+    }
+  }
+}
 ```

@@ -2,16 +2,22 @@ id: SG-14
 family: RT-SG
 part: II
 
-title: Exceeding the iteration budget ends the run, it does not pause it
+title: Exceeding the iteration budget fails the run, it does not pause it
 
 normative: >-
   A state update that would push the run's iteration count strictly past the
-  configured maximum MUST end the run. The budget's own last iteration MUST be
-  allowed; only exceeding the maximum ends the run. The run MUST then report
-  status `max_iterations_exceeded` with no results, together with the configured
-  maximum, the count reached, and the node that reached it. This is a terminal
-  verdict and not a pause. The run MUST NOT offer a resume handle. The status
-  MUST NOT be `paused`.
+  configured maximum MUST NOT be applied. The budget's own last iteration MUST be
+  allowed; only exceeding the maximum ends the run. The job of the node whose update
+  would exceed the maximum MUST be recorded as `failed`, with the code
+  `MAX_ITERATIONS_EXCEEDED` and three details: the configured maximum as
+  `max_iterations`, the count the update would have reached as `iteration_count`, and
+  the node as `node_id`. That failure escapes the node (ERR-3): it MUST NOT travel an
+  error edge. It MUST NOT be retried (ERR-11). The run MUST end with the status
+  `failed`, and its remaining work is handled as ORC-11 handles an unhandled failure.
+  The run's `failure` (PIPE-1) MUST carry the same code and details. This is a
+  terminal verdict and not a pause. The run MUST NOT offer a resume handle. Its status
+  MUST NOT be `paused`. This run-wide budget is not a loop's round budget (SG-7): a
+  loop whose rounds are spent exits, and the run goes on.
 
 posture: normative-target
 level: core
@@ -19,10 +25,15 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-57
 
 related:
   - SG-7
+  - ERR-3
+  - ERR-11
+  - ORC-11
+  - PIPE-1

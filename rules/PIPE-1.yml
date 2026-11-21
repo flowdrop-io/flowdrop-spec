@@ -18,7 +18,13 @@ normative: >-
   `execution_data` alongside `id`, `name`, `description`, `createdAt`,
   `lastExecuted`, `executionCount` and `timestamp`. The lightweight document MUST
   carry `id`, `status`, `createdAt`, `lastExecuted`, `pendingInterrupt` and
-  `pausedReason`. The lightweight document MUST NOT carry the jobs payload. Both
+  `pausedReason`. The lightweight document MUST NOT carry the jobs payload.
+  Both MUST carry `failure`. It MUST be null unless the run's status is `failed`.
+  Where a rule gives a run's failure a code, as SG-14 does, `failure` MUST be an
+  object carrying that code as `code` and the rule's details as `details`, an object.
+  Another failed run MAY carry such an object, with a code that has one published
+  definition (API-8). The run's completion announcement MUST carry the same
+  `failure` as the two documents. Both
   MUST read persisted state only, so a status written outside the request path is
   what the next poll returns.
 
@@ -28,7 +34,12 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-57
+
+related:
+  - SG-14
+  - API-8

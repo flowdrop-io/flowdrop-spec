@@ -24,6 +24,9 @@ decision: >-
   bad document cannot send credentials elsewhere. Other rules add capability members
   to it. Narrative paths are examples, each tied to its route name. Registering
   `flowdrop` in IANA's Well-Known URIs registry is a follow-up for the maintainers,
-  recorded in DEFERRED.md, not rule text.
+  recorded in DEFERRED.md, not rule text. No identifier is `.` or `..`, and a client refuses to expand a template
+  with either: level-1 expansion leaves both unencoded, and resolution (RFC 3986
+  section 5.2.4) removes them as dot-segments, which would send the request to
+  another path.
 affects:
   - API-9

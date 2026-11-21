@@ -19,27 +19,30 @@ normative: >-
   the default path. The document MUST carry `endpoints`, an object mapping route names
   to URI templates. Each template MUST be a path-absolute URI template of level 1, and
   MUST NOT carry a query component. A client MUST resolve an expanded template against
-  the discovery document's URL. A route the implementation does not serve MUST have no
-  key in `endpoints`. A route name fixes the route's HTTP method and its template
-  variables. A template MUST use every variable its route name lists, and no other. The
-  route names, each with its method, variables and the rules that define the route, are
-  `workflow_run` (`POST`, `workflow_id`; MAN-13, MAN-15, VAL-LAUNCH),
-  `workflow_pipelines` (`GET`, `workflow_id`), `pipeline` and `pipeline_status` (`GET`,
-  `pipeline_id`; PIPE-1), `pipeline_jobs` and `pipeline_job_status` (`GET`,
-  `pipeline_id`; PIPE-5), `pipeline_logs` (`GET`, `pipeline_id`), `job` (`GET`,
-  `job_id`; PIPE-5, PIPE-7), `pipeline_cancel`, `pipeline_pause` and `pipeline_resume`
-  (`POST`, `pipeline_id`; INT-16), `interrupt_resolve` (`POST`, `interrupt_id`; INT-3),
-  `interrupt_callback` (`POST`, `interrupt_id`; INT-19), `interrupt_cancel` (`POST`,
-  `interrupt_id`; INT-24), `snapshots` (`GET`, no
-  variables; SNAP-1, SNAP-2), `snapshot` (`GET`, `execution_id`; SNAP-1, SNAP-2),
-  `snapshot_save` (`POST`, no variables; SNAP-1) and `snapshot_delete` (`DELETE`,
-  `execution_id`; SNAP-1, SNAP-2). A query parameter a rule defines is added by the
-  client as that rule says. Other rules define further members of the document. The
-  document MUST be the same for every caller. It MUST NOT carry tenant data, credentials
-  or the implementation's software version. Listing a route in the document MUST NOT
-  change how that route is authorised. A client MUST NOT send a request to a template
-  that is not path-absolute, or whose resolved URL lies outside the discovery document's
-  origin.
+  the discovery document's URL. An identifier an implementation issues for a route
+  variable MUST NOT be `.` or `..`. A client MUST refuse to expand a template with
+  either value, because level-1 expansion leaves both unencoded and resolution removes
+  them as dot-segments, so the request would reach another path. A route the
+  implementation does not serve MUST have no key in `endpoints`. A route name fixes the
+  route's HTTP method and its template variables. A template MUST use every variable its
+  route name lists, and no other. The route names, each with its method, variables and
+  the rules that define the route, are `workflow_run` (`POST`, `workflow_id`; MAN-13,
+  MAN-15, VAL-LAUNCH), `workflow_pipelines` (`GET`, `workflow_id`), `pipeline` and
+  `pipeline_status` (`GET`, `pipeline_id`; PIPE-1), `pipeline_jobs` and
+  `pipeline_job_status` (`GET`, `pipeline_id`; PIPE-5), `pipeline_logs` (`GET`,
+  `pipeline_id`), `job` (`GET`, `job_id`; PIPE-5, PIPE-7), `pipeline_cancel`,
+  `pipeline_pause` and `pipeline_resume` (`POST`, `pipeline_id`; INT-16),
+  `interrupt_resolve` (`POST`, `interrupt_id`; INT-3), `interrupt_callback` (`POST`,
+  `interrupt_id`; INT-19), `interrupt_cancel` (`POST`, `interrupt_id`; INT-24),
+  `snapshots` (`GET`, no variables; SNAP-1, SNAP-2), `snapshot` (`GET`, `execution_id`;
+  SNAP-1, SNAP-2), `snapshot_save` (`POST`, no variables; SNAP-1) and `snapshot_delete`
+  (`DELETE`, `execution_id`; SNAP-1, SNAP-2). A query parameter a rule defines is added
+  by the client as that rule says. Other rules define further members of the document.
+  The document MUST be the same for every caller. It MUST NOT carry tenant data,
+  credentials or the implementation's software version. Listing a route in the document
+  MUST NOT change how that route is authorised. A client MUST NOT send a request to a
+  template that is not path-absolute, or whose resolved URL lies outside the discovery
+  document's origin.
 
 posture: normative-target
 level: core
@@ -77,11 +80,13 @@ references:
       url: https://www.rfc-editor.org/rfc/rfc6570
       note: >-
         The template syntax and level 1 (simple string expansion), which percent-encodes
-        every reserved character in a value, so an identifier cannot add a path
-        segment.
+        every character outside the unreserved set, so a value holding `/` cannot add a
+        path segment. `.` and `..` are made of unreserved characters and pass
+        unencoded, which is why the rule forbids them as values.
     - source: RFC 3986
       title: "Uniform Resource Identifier (URI): Generic Syntax"
       url: https://www.rfc-editor.org/rfc/rfc3986
       note: >-
-        What path-absolute means (section 3.3), and how a reference is resolved against
-        a base URL (section 5).
+        What path-absolute means (section 3.3), how a reference is resolved against a
+        base URL (section 5), and how resolution removes the dot-segments `.` and `..`
+        (section 5.2.4).

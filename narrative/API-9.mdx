@@ -1,6 +1,6 @@
 ---
 rule: API-9
-rule_hash: 2ebf97f10515
+rule_hash: aaa5f9cf3233
 ---
 
 ## What it means
@@ -18,9 +18,13 @@ business of the rules that define it; the document only says where to send the
 request. A route that is missing from `endpoints` is a route the implementation does
 not serve, which a client learns without trying it.
 
-Templates are level 1 and path-absolute, which keeps them safe to expand. Level 1
-percent-encodes every reserved character in a value, so an identifier holding a `/`
-cannot add a path segment. Path-absolute means the template starts with a single
+Templates are level 1 and path-absolute, which keeps them safe to expand, with one
+exception the rule closes. Level 1 percent-encodes every character outside the
+unreserved set, so an identifier holding a `/` cannot add a path segment. But `.`
+and `..` are made only of unreserved characters, so they pass unencoded, and
+resolving the expanded URL removes them as dot-segments: `snapshot_delete` expanded
+with `..` would send a `DELETE` one level up from the snapshot. So no identifier is
+ever `.` or `..`, and a client refuses to expand a template with either. Path-absolute means the template starts with a single
 `/` and is resolved against the discovery URL, so it stays on that origin. A client
 still refuses a template that would leave it: a document that pointed a route at
 another host would make the client send its credentials there.

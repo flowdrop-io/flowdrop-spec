@@ -2,27 +2,39 @@ id: INT-18
 family: RT-INT
 part: II
 
-title: An expired outward interrupt ends the run it was holding open
+title: An expired or cancelled outward interrupt ends the run it was holding open
 
 summary: >-
   An outward interrupt is the only thing that can resume the run that raised it.
-  Once it expires the resume key is gone, and without this rule the run would sit
-  paused forever: never terminal, never announced, invisible to everything that
-  reports on finished runs.
+  Once it expires or someone cancels it, the resume key is gone, and without this
+  rule the run would sit paused forever: never terminal, never announced, invisible
+  to everything that reports on finished runs.
 
 normative: >-
-  When an outward interrupt expires, the run that raised it MUST be ended: its
-  still-active jobs MUST be cancelled, the run MUST be marked cancelled, and the
-  outcome MUST be announced like any other terminal outcome (ORC-15). Two exclusions
-  bind. The expiry of an inward signal MUST NOT end a run: it acts on a run it does
-  not own, and a lapsed cancel or pause request is a request that went unanswered, not
-  a run that ended. A run that has already recorded an outcome MUST keep it. A late
-  expiry MUST NOT overwrite that outcome and MUST NOT announce a second time. A
-  failure while ending one run is recorded and never raised, so a sweep is not aborted
-  mid-backlog. An interrupt with no expiry (INT-23) is never swept and never reaches
-  this path, so an open-ended question to a human waits indefinitely. A confirmation
-  gate interrupt is the deliberate exception, always carrying an expiry (RT-GATE-1),
-  so an abandoned gated run ends here instead of holding an inbox entry forever.
+  An outward interrupt holds open the run that raised it until it is settled
+  (INT-24). When it expires (INT-23), or a caller cancels it (INT-24), while that run
+  is not in a terminal status, the run MUST be ended: its still-active jobs MUST be
+  cancelled, the run MUST be marked cancelled, and the outcome MUST be announced like
+  any other terminal outcome (ORC-15). A run that is not paused at that moment MUST be
+  ended at its next job boundary, never mid-job (INT-5). The run's other pending
+  outward interrupts are then settled as every terminal outcome settles them (INT-24),
+  and MUST NOT announce the run again. The cancelled outcome MUST carry a reason a
+  client can read, published with the outcome and its completion announcement:
+  `INTERRUPT_EXPIRED` or `INTERRUPT_CANCELLED`, with the identifier of the interrupt
+  that ended the run. Only these two settlements end a run here. An interrupt its own
+  node withdraws, because the outbound call failed before the pause (INT-20) or
+  because its arguments drifted (RT-GATE-3), MUST NOT end the run; the node's own rule
+  decides what follows. An answer never ends a run here, a declined confirmation gate
+  (RT-GATE-4) and a refusal a remote posts to the callback route (INT-19) included. The
+  expiry or cancelling of an inward signal MUST NOT end a run: it acts on a run it
+  does not own, and a lapsed or withdrawn cancel or pause request is a request that
+  went unanswered, not a run that ended. A run that has already recorded an outcome
+  MUST keep it. A late expiry or cancel MUST NOT overwrite that outcome and MUST NOT
+  announce a second time. A failure while ending one run is recorded and never
+  raised, so a sweep is not aborted mid-backlog. An interrupt with no expiry (INT-23)
+  is never swept, so an open-ended question to a human waits until it is answered or
+  cancelled. A confirmation gate interrupt always carries an expiry (RT-GATE-1), so an
+  abandoned gated run ends here instead of holding an inbox entry forever.
 
 posture: normative-target
 level: core
@@ -30,13 +42,19 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-46
 
 related:
+  - INT-5
+  - INT-19
   - INT-20
   - INT-23
+  - INT-24
   - ORC-15
   - RT-GATE-1
+  - RT-GATE-3
+  - RT-GATE-4

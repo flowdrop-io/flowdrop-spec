@@ -1,0 +1,40 @@
+---
+rule: INT-18
+rule_hash: d5f30dc599ab
+---
+
+## What it means
+
+A run waiting on an outward interrupt can only move again when that interrupt is
+answered. Take the interrupt away, by expiry or by someone cancelling it, and
+nothing can ever resume the run. Leaving it paused would hide it from everything
+that watches for finished runs, so the run ends, cancelled, and says so once.
+
+The two endings are told apart by the reason the outcome carries,
+`INTERRUPT_EXPIRED` or `INTERRUPT_CANCELLED`, so an operator looking at a
+cancelled run can see whether a question went unanswered or somebody gave up on
+it.
+
+The run is never cut mid-job. Usually it is already paused, and it ends at once.
+If it is still busy, perhaps because the node is still sending the outbound call
+the interrupt was created for, or another branch is still working, the job in
+flight finishes and the run ends at the next boundary.
+
+What does not end a run matters as much. An answer never does, even an answer
+that says "no": a declined confirmation gate goes out the node's error port, and
+a remote's refusal is handed to the workflow as the value it sent. A node
+withdrawing its own question is not a cancel either. If the outbound call fails
+before the pause, the node fails as INT-20 says, and the run's error handling
+decides the rest.
+
+## Example
+
+A run paused on a form prompt, and an operator who dismisses the prompt.
+
+```json title="The run after the prompt is cancelled" verdict="cancelled"
+{ "status": "cancelled", "reason": { "code": "INTERRUPT_CANCELLED", "interrupt_id": "…" } }
+```
+
+The member names in this example are illustrative. The rule fixes the code and
+the interrupt it names, and that both reach the run's published outcome and its
+single completion announcement.

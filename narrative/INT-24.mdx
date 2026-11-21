@@ -1,0 +1,46 @@
+---
+rule: INT-24
+rule_hash: 04c50b266dca
+---
+
+## What it means
+
+An interrupt has one way in and three ways out. It is raised `pending`, and it
+leaves `pending` once: answered (`resolved`), withdrawn without an answer
+(`cancelled`), or left until its expiry passed (`expired`). Nothing brings it
+back, so a client that sees anything but `pending` knows the question can no
+longer be answered.
+
+Leaving `pending` is a single atomic change, because three things can reach for
+it at once: a person or a remote answering, someone cancelling, and a sweep
+expiring it. Exactly one wins. Whoever arrives second, whether by a millisecond
+or by a week, is told `409`, and nothing they asked for happens.
+
+Cancelling is the one exit a caller chooses, and it is not a small act. An
+outward interrupt is the only thing that can resume the run that raised it, so
+cancelling it ends that run (INT-18). That is why it takes the authority to
+cancel the run itself, and why a remote system answering through its callback
+route can never cancel anything: what it posts there is an answer, even when the
+answer is "no". The same holds for an operator declining a confirmation gate.
+A decline is a verdict the workflow handles, not a withdrawn question.
+
+Two kinds of withdrawal are not a caller's cancel, though they leave the same
+status behind. A node withdraws its own question when the call it was waiting on
+never went out, or when the arguments it asked about have changed, and a run that
+ends some other way withdraws every question it left open. None of these ends a
+run a second time.
+
+## Example
+
+An approval prompt, answered and cancelled at the same moment.
+
+```json title="The cancel wins the change from pending" verdict="cancelled"
+{ "id": "…", "status": "cancelled" }
+```
+
+```json title="The answer that arrived second, on whichever route it came" verdict="409 refused"
+{"value": true}
+```
+
+Had the answer won, the interrupt would be `resolved`, the run would resume, and
+the cancel would have been the request refused with `409`.

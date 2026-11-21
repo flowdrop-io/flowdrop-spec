@@ -1,6 +1,6 @@
 ---
 rule: SG-17
-rule_hash: 32dfba569868
+rule_hash: 39aaab997d78
 ---
 
 ## What it means
@@ -19,7 +19,9 @@ no loop, and including round 0 explicitly, so an absent entry can never be
 read as either "outside every loop" or "inside one at round 0".
 
 When a paused run resumes, its round counters come back from those stamps,
-outermost loop first. For each loop, the counter is that loop's entry in the
+every job's, run or not, outermost loop first. A head job made for a new round
+and not yet run when the run stopped still says that round has begun; without
+it, the run would start the same round again. For each loop, the counter is that loop's entry in the
 greatest stamp naming it, ordered as SG-19 orders rounds, among the stamps
 that agree with the counters already rebuilt for the loops around it. Where no
 stamp agrees, because the outer round has just advanced and the nested loop

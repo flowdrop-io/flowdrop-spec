@@ -24,16 +24,16 @@ specific was knowable.
 The same route answers a missing record and a denied one differently —
 neither collapses into the other's message.
 
-```http title="A pipeline id nothing matches" verdict="404 refused"
+```http title="A pipeline id nothing matches, asked by a caller with authority over every run" verdict="404 refused"
 GET /api/flowdrop/pipeline/{pipeline_id}/logs
 
-{"success": false, "error": "Pipeline with ID 99999 does not exist."}
+{"success": false, "error": "Pipeline not found.", "error_code": "NOT_FOUND"}
 ```
 
-```http title="The same route, denied to a caller with no permission on it" verdict="403 refused"
+```http title="The same route, denied to a caller with no permission on the run" verdict="403 refused"
 GET /api/flowdrop/pipeline/{pipeline_id}/logs
 
-{"success": false, "error": "Access denied"}
+{"success": false, "error": "Access denied", "error_code": "ACCESS_DENIED"}
 ```
 
 Nothing this endpoint cannot attribute to one of these is answered any other

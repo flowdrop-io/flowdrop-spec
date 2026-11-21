@@ -53,12 +53,17 @@ it asked for has taken effect.
 | No JSON value could be read from the body within the limits: it is empty, not well-formed, or nested at or beyond the depth limit | `400` |
 | A JSON value was read, and is refused: its shape, a missing or empty member, inputs, validation | `422` |
 | A query parameter is malformed | `400` |
+| A request header a rule defines is malformed | `400` |
 
-A rule that names a status for a refusal names the one this test gives. Checks of
-the body alone MAY run before the caller is authorised. A check that reads stored
-state (a workflow's declared inputs, its validation) MUST run after the caller is
-authorised, so that a `422` never tells a caller who may not see a workflow anything
-about it.
+The test covers what is wrong with the request itself: its body, its query and its
+headers. A rule that names a status for such a refusal names the one this test
+gives. Refusals about the caller or about stored state (`403` for a caller who may
+not act, `404` for something that does not exist, `409` for a conflict with the
+state of what is addressed) take the status their own rules give. Checks of the
+request alone MAY run before the caller is authorised. A check that reads stored
+state (a workflow's declared inputs, its validation) MUST run
+after the caller is authorised, whatever status it would give, so that no refusal
+tells a caller who may not see something anything about it.
 
 ## Codes
 

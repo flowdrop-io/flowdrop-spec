@@ -1,6 +1,6 @@
 ---
 rule: API-9
-rule_hash: 2ebf97f10515
+rule_hash: 9de0bf276752
 ---
 
 ## What it means
@@ -18,12 +18,21 @@ business of the rules that define it; the document only says where to send the
 request. A route that is missing from `endpoints` is a route the implementation does
 not serve, which a client learns without trying it.
 
-Templates are level 1 and path-absolute, which keeps them safe to expand. Level 1
-percent-encodes every reserved character in a value, so an identifier holding a `/`
-cannot add a path segment. Path-absolute means the template starts with a single
+Templates are level 1 and path-absolute, which keeps them safe to expand, with one
+exception the rule closes. Level 1 percent-encodes every character outside the
+unreserved set, so an identifier holding a `/` cannot add a path segment. But `.`
+and `..` are made only of unreserved characters, so they pass unencoded, and
+resolving the expanded URL removes them as dot-segments: `snapshot_delete` expanded
+with `..` would send a `DELETE` one level up from the snapshot. So no identifier is
+ever `.` or `..`, and a client refuses to expand a template with either. Path-absolute means the template starts with a single
 `/` and is resolved against the discovery URL, so it stays on that origin. A client
 still refuses a template that would leave it: a document that pointed a route at
 another host would make the client send its credentials there.
+
+The URL templates resolve against is the one the client asked for. A redirect of
+the discovery request to another origin is not followed: the document it led to
+could point every route at that origin, which is exactly what the origin check is
+there to stop.
 
 `/.well-known/flowdrop` is the default, not the only place. An implementation
 mounted under a sub-path, or one of several sharing an origin, cannot own that path,
@@ -32,7 +41,11 @@ Templates resolve against whichever URL the document was read from, so the same
 document works in both cases.
 
 The document is the same for every caller and carries nothing about any of them: no
-tenant data, no credentials, no software version. It is a map, not a gate; whether
+tenant data, no credentials, no software version. Since it holds nothing secret, it
+is served without asking who is calling; a client can read it before it has signed
+in to anything. It is a plain `application/json` object rather than an answer in the
+`{success, data}` envelope: it is not the result of an operation that could be
+refused, and a well-known metadata document is read as the document itself. It is a map, not a gate; whether
 a caller may use a route is decided by that route, exactly as if the map did not
 exist. Other rules add members of their own where a client needs to know a
 capability before it calls a route.
@@ -64,5 +77,9 @@ sends a `POST`.
 That template is not path-absolute: resolved, it names another host.
 
 Every path shown on the other pages of this specification is an example of the
-route it names, never a requirement. `pipeline_logs` names the route to a run's
-log, though no rule yet defines what it answers.
+route it names, never a requirement. Every route a rule defines has a name, grouped
+by what it serves: workflows, sessions, runs, interrupts and snapshots.
+`pipeline_logs` is the one name whose answer no rule defines yet. It is kept because
+a name only says where a route is, and a client that shows a run's log can find it
+on any implementation; a rule that defines the log's answer can follow without
+renaming anything.

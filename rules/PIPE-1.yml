@@ -11,21 +11,23 @@ summary: >-
 normative: >-
   A run's status MUST be published by two reads: the full pipeline document and a
   lightweight status document. Both MUST answer the standard `{success: true, data}`
-  envelope. Both MUST publish the persisted lifecycle value verbatim as
-  `data.status`. Both MUST answer `404` with `{success: false, error}` for a run
-  that does not exist. Both MUST answer `403` for a run the caller is not allowed to view. The
+  envelope. Both MUST publish the persisted lifecycle value verbatim as `data.status`.
+  For a run that does not exist, both MUST answer `404` with the code `NOT_FOUND` to a
+  caller holding blanket authority over runs, and `403` with the code `ACCESS_DENIED` to
+  every other caller. For a run that exists but that the caller is not allowed to view,
+  both MUST answer `403` with the code `ACCESS_DENIED`. The two `403` answers MUST be
+  indistinguishable, so that the reads cannot be used to learn which runs exist. The
   full document MUST carry `node_statuses`, `jobs`, `job_status_summary` and
-  `execution_data` alongside `id`, `name`, `description`, `createdAt`,
-  `lastExecuted`, `executionCount` and `timestamp`. The lightweight document MUST
-  carry `id`, `status`, `createdAt`, `lastExecuted`, `pendingInterrupt` and
-  `pausedReason`. The lightweight document MUST NOT carry the jobs payload.
-  Both MUST carry `terminalReason`. It MUST be null unless the run reached a terminal
-  status for a reason a rule names by code, as SG-14 and INT-18 do. Where one does,
-  `terminalReason` MUST be an object carrying that code as `code` and the rule's
-  details as `details`, an object. The run's completion announcement MUST carry the
-  same `terminalReason` as the two documents. Both
-  MUST read persisted state only, so a status written outside the request path is
-  what the next poll returns.
+  `execution_data` alongside `id`, `name`, `description`, `createdAt`, `lastExecuted`,
+  `executionCount` and `timestamp`. The lightweight document MUST carry `id`, `status`,
+  `createdAt`, `lastExecuted`, `pendingInterrupt` and `pausedReason`. The lightweight
+  document MUST NOT carry the jobs payload. Both MUST carry `terminalReason`. It MUST be
+  null unless the run reached a terminal status for a reason a rule names by code, as
+  SG-14 and INT-18 do. Where one does, `terminalReason` MUST be an object carrying that
+  code as `code` and the rule's details as `details`, an object. The run's completion
+  announcement MUST carry the same `terminalReason` as the two documents. Both MUST read
+  persisted state only, so a status written outside the request path is what the next
+  poll returns.
 
 posture: normative-target
 level: core
@@ -38,8 +40,10 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-57
+  - OPEN-61
 
 related:
   - SG-14
   - INT-18
   - API-8
+  - INT-16

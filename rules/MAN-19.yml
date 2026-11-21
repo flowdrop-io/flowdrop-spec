@@ -10,7 +10,8 @@ summary: >-
 normative: >-
   A launch requesting a synchronous wait against a workflow declared asynchronous MUST
   be refused with 422 before any execution is created, so that no run is started and
-  nothing is left behind. The refusal MUST carry the error code `ASYNC_DECLARED`.
+  nothing is left behind. The refusal MUST carry the error code `ASYNC_DECLARED`. How a
+  launch requests a synchronous wait is implementation-defined until a rule defines it.
 
 posture: normative-target
 level: core

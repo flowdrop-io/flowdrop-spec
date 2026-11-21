@@ -11,32 +11,46 @@ summary: >-
 
 normative: >-
   An implementation MAY honour an `Idempotency-Key` request header on the `workflow_run`
-  route (API-9). An implementation that honours it MUST do so as this rule says. The
-  header's value MUST be a String as Structured Field Values define it. An
-  implementation MUST accept a key of at least 255 characters. A header that is
-  repeated, is not a String, is an empty String or exceeds the implementation's limit
-  MUST be refused with 400 and the code `INVALID_IDEMPOTENCY_KEY`. A key's scope is the
-  caller, the tenant where the implementation keeps tenants apart, and the route
-  together with its workflow identifier. A key in one scope MUST be treated as a
-  different key from the same key in any other scope, so that no refusal ever tells a
-  caller a key is in use elsewhere. A launch with a key claims that key in its scope. A
-  launch whose key is claimed, and whose body or query parameters differ from the
-  claiming launch's, MUST be refused with 422 and the code `IDEMPOTENCY_KEY_REUSED`.
-  Bodies MUST be compared as JSON values, not as octets. A launch whose key is claimed
-  and whose body and query parameters are the same MUST NOT start a run. While the
-  claiming launch has not been answered, such a launch MUST be refused with 409 and the
-  code `IDEMPOTENCY_KEY_IN_FLIGHT`. Once the claiming launch has been answered, such a
-  launch MUST be answered with the claiming launch's status and body, and with the
+  route (API-9). An implementation that honours it MUST do so as this rule says. It MUST
+  NOT honour the key of a launch from a caller it cannot identify, and MUST treat such a
+  launch as carrying no key, because callers it cannot tell apart would share one scope
+  and could replay each other's answers. The header's value MUST be a String as
+  Structured Field Values define it. An implementation MUST accept a key of at least 255
+  characters. A header that is repeated, is not a String, is an empty String or exceeds
+  the implementation's limit MUST be refused with 400 and the code
+  `INVALID_IDEMPOTENCY_KEY`. A key's scope is the caller, the tenant where the
+  implementation keeps tenants apart, and the route together with its workflow
+  identifier. A key in one scope MUST be treated as a different key from the same key in
+  any other scope, so that no refusal ever tells a caller a key is in use elsewhere. A
+  launch with a key claims that key in its scope. Two launches are the same request when
+  their bodies are equal as JSON values, not as octets, and their query parameters are
+  equal as multisets of name and value pairs, each name and value compared after
+  percent-decoding. A launch whose key is claimed, and which is not the same request as
+  the claiming launch, MUST be refused with 422 and the code `IDEMPOTENCY_KEY_REUSED`. A
+  launch whose key is claimed and which is the same request MUST NOT start a run. A
+  claim is in flight from when it is made until the claiming launch is answered or
+  persists its run, whichever comes first. While the claim is in flight, such a launch
+  MUST be refused with 409 and the code `IDEMPOTENCY_KEY_IN_FLIGHT`. A claim that is no
+  longer in flight has an answer: the claiming launch's answer where that launch was
+  answered, and otherwise the answer API-10 gives for the persisted run. Such a launch
+  MUST then be answered with the claim's answer, its status and body, and with the
   header `Idempotent-Replayed: true`, even where the run has since ended or been
-  cancelled. A launch refused with one of these three codes claims nothing and releases
-  nothing. Only a launch that started a run keeps its claim. Any other launch that is
-  refused, with 422 for failed validation or for its inputs among them, MUST release the
-  key it claimed, so that a later launch with that key is judged afresh. A claim MUST be
-  kept for at least 24 hours after the claiming launch was answered. An implementation
-  that honours the header MUST publish in its discovery document the member
-  `idempotent_launch`: an object whose member `retention_seconds` is an integer, the
-  number of seconds it keeps a claim, at least 86400. The member's presence means the
-  implementation honours the header as this rule says.
+  cancelled. `Idempotent-Replayed` is defined by this rule. Before it replays an answer,
+  the implementation MUST check the caller's authority to launch the workflow again, as
+  for a new launch, and MUST refuse a caller who no longer holds it as a new launch
+  would be refused. A launch refused with one of these three codes claims nothing and
+  releases nothing. Only a launch that started a run keeps its claim. Any other launch
+  that is refused, with 422 for failed validation or for its inputs among them, MUST
+  release the key it claimed, so that a later launch with that key is judged afresh. A
+  claim that is still in flight 5 minutes after it was made MUST be released, and the
+  launch that made it MUST NOT persist a run under it afterwards, so that a launch which
+  ended without persisting its run never blocks a retry for long, and never starts a run
+  beside the retry. A claim that is no longer in flight MUST be kept for at least 24
+  hours from the moment it stopped being in flight. An implementation that honours the
+  header MUST publish in its discovery document the member `idempotent_launch`: an
+  object whose member `retention_seconds` is an integer, the number of seconds it keeps
+  a claim, at least 86400. The member's presence means the implementation honours the
+  header as this rule says.
 
 posture: normative-target
 level: optional
@@ -71,6 +85,8 @@ references:
       note: >-
         The header's name and the model this rule follows: a key that replays the
         first answer, 422 for a key reused with a different request and 409 for a key
-        whose first request is still being processed. An Internet-Draft is work in
+        whose first request is still being processed. The `Idempotent-Replayed`
+        header is not taken from the draft; this rule defines it. An Internet-Draft
+        is work in
         progress; this rule pins revision 07 and states every behaviour it takes from
         it, so a later revision changes nothing here.

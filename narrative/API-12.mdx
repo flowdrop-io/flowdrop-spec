@@ -1,6 +1,6 @@
 ---
 rule: API-12
-rule_hash: 39e0bde84705
+rule_hash: e90eadd7fdb3
 ---
 
 ## What it means
@@ -12,9 +12,11 @@ correction of out-of-range values (API-6). A client that pages through the workf
 list pages through the runs list the same way, and stops when `has_more` is false.
 
 Offset paging is only coherent if the order holds still. The list is newest first,
-by the run's creation stamp; runs created in the same instant are ordered by their
-identifier, always the same way, so two runs never swap places between one page and
-the next. A run with no recorded creation stamp (PIPE-9 forbids inventing one) goes
+by the run's creation stamp, compared as instants rather than as text, so two
+stamps written in different offsets compare by the moment they name. Runs created in
+the same instant are ordered by their identifier, compared as strings code point by
+code point with the greater first, so two runs never swap places between one page
+and the next. A run with no recorded creation stamp (PIPE-9 forbids inventing one) goes
 to the end. Runs that start while a client pages push older ones down a place, so a
 client that pages a list that is changing may see a row twice; a list that changes
 while it is read is what cursor paging is for, which this route does not offer.
@@ -24,6 +26,12 @@ A row carries at least what a client needs to show the run and to find it: its
 publishes. An implementation may carry more. The list holds only runs the caller is
 allowed to view, and `total` counts those, so the block never reveals how many runs
 someone else has.
+
+The workflow in the route is guarded the same way as a run (PIPE-1) or a signal
+(INT-16). A caller with authority over every workflow is told `404` for a workflow
+that does not exist. Anyone else gets the same `403` for a workflow that does not
+exist as for one they may not view, so the list cannot be used to probe which
+workflow identifiers are in use.
 
 ## Example
 

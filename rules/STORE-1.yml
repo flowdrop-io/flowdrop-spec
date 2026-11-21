@@ -10,20 +10,22 @@ summary: >-
 
 normative: >-
   A request body MUST be JSON whose top level is an object or an array. Every endpoint
-  that takes a JSON body MUST support the media type `application/json`. A request that
-  carries content with no `Content-Type`, or with a media type the endpoint does not
-  support, MUST be refused with 415. That refusal MUST be made whatever the body holds,
-  so it is answered ahead of every other check of the body. A body that exceeds 8 MiB of
-  octets MUST be refused with 413. It MAY be refused without being read whole. A body
-  that is empty, is not well-formed JSON, or nests 64 levels or deeper MUST be refused
-  with 400. A body nested too deep is refused like a broken one because an
-  implementation may stop reading at the depth limit, and so cannot always tell a body
-  nested too deep from one that is broken further on. A body that is both over the size
-  limit and unreadable MAY be refused with either 413 or 400. A body that was read but
-  whose top level is a scalar (`null` included) MUST be refused with 422. Nothing is
-  stored when a body is refused. An implementation MUST accept a document nested 63
-  levels deep. Every refusal here MUST carry the `error_code` (API-8) that goes with
-  its status: `UNSUPPORTED_MEDIA_TYPE` with 415, `REQUEST_BODY_TOO_LARGE` with 413, and
+  that takes a JSON body MUST support the media type `application/json`. A media type of
+  `application/json` with parameters, such as `charset=utf-8`, MUST be treated as
+  `application/json`. A request that carries content with no `Content-Type`, or with a
+  media type the endpoint does not support, MUST be refused with 415. That refusal MUST
+  be made whatever the body holds, so it is answered ahead of every other check of the
+  body. A body that exceeds 8 MiB of octets MUST be refused with 413. It MAY be refused
+  without being read whole. A body that is empty where the endpoint requires one, is not
+  well-formed JSON, or nests 64 levels or deeper MUST be refused with 400. A body nested
+  too deep is refused like a broken one because an implementation may stop reading at
+  the depth limit, and so cannot always tell a body nested too deep from one that is
+  broken further on. A body that is both over the size limit and unreadable MAY be
+  refused with either 413 or 400. A body that was read but whose top level is a scalar
+  (`null` included) MUST be refused with 422. Nothing is stored when a body is refused.
+  An implementation MUST accept a document nested 63 levels deep. Every refusal here
+  MUST carry the `error_code` (API-8) that goes with its status:
+  `UNSUPPORTED_MEDIA_TYPE` with 415, `REQUEST_BODY_TOO_LARGE` with 413, and
   `INVALID_REQUEST_BODY` with 400 and with the 422 for a scalar top level.
 
 posture: normative-target

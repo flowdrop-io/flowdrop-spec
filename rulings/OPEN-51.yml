@@ -24,6 +24,20 @@ decision: >-
   bad document cannot send credentials elsewhere. Other rules add capability members
   to it. Narrative paths are examples, each tied to its route name. Registering
   `flowdrop` in IANA's Well-Known URIs registry is a follow-up for the maintainers,
-  recorded in DEFERRED.md, not rule text.
+  recorded in DEFERRED.md, not rule text. No identifier is `.` or `..`, and a client refuses to expand a template
+  with either: level-1 expansion leaves both unencoded, and resolution (RFC 3986
+  section 5.2.4) removes them as dot-segments, which would send the request to
+  another path. The base URL is the URL the client requested, and a client does not follow
+  a redirect of the discovery request to another origin. The document is served as
+  `application/json` to a request without credentials, since by rule it carries
+  nothing secret, and without the `{success, data}` envelope: it is not the result of
+  an operation, and has no refusal to tell apart from a result. Every route a rule defines has a name: besides the run, interrupt and snapshot
+  routes, the workflow list, create, read, update, import and schema routes, the
+  category list, and the session list, create, read, turn, message poll, single
+  message and message status routes. `pipeline_logs` keeps its name although no rule
+  yet defines its answer, since a name fixes only where a route is. API-9 and API-8
+  bind the runtime profile too, because the routes and their refusals belong to
+  runtime rules as well as storage ones.
 affects:
   - API-9
+  - API-8

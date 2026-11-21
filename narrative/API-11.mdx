@@ -1,6 +1,6 @@
 ---
 rule: API-11
-rule_hash: 444edfca604b
+rule_hash: 994d6cf92b0c
 ---
 
 ## What it means
@@ -21,16 +21,37 @@ again.
 **What counts as the same key.** A key belongs to one caller, one tenant and one
 workflow's launch route. Another caller sending the same string has sent a different
 key, and gets an ordinary launch, never a refusal: a refusal would tell that caller
-the key is already in use by someone.
+the key is already in use by someone. That only works where the implementation can
+tell callers apart. Callers it cannot identify would all share one scope, and any
+one of them could replay another's answer, so for them the key is simply ignored:
+their launch is an ordinary launch.
 
 **What a retry gets.** A retry with the same body and query parameters starts
 nothing. If the first launch has been answered, the retry gets that answer again
 (status and body) with `Idempotent-Replayed: true`, even if the run has finished or
 been cancelled since: the answer says what the launch did, not where the run is
 now. If the first launch is still being handled, the retry is told so with `409`
-and tries again later. Bodies are compared as JSON values, so a client that
+and tries again later.
+
+**When "still being handled" ends.** The case this rule exists for is a launch that
+saved its run and then never answered: the process crashed, or the connection
+dropped. So a claim stops being in flight as soon as its run is saved, not only when
+an answer goes out. From then on a retry gets the first launch's answer if there was
+one, and otherwise the answer API-10 gives for that run: its identifier and
+`queued`. A launch that dies before it saves a run leaves a claim with nothing behind
+it; that claim is released after five minutes, and the dead launch may not save a
+run under it later, so the retry that follows starts the one and only run. The 24
+hours of retention count from the moment the claim stopped being in flight. Bodies are compared as JSON values, so a client that
 re-serialises its body with its members in another order or `1.0` for `1` is still
-sending the same body.
+sending the same body. Query parameters are compared the same way, by meaning:
+decoded, and as a set of name and value pairs in any order, so `?a=1&b=2` and
+`?b=2&a=%31` are the same request.
+
+**A replay is still a launch.** Before it hands back a stored answer, the
+implementation checks again that the caller may launch the workflow. A caller who
+has lost that authority since the first launch is refused as a new launch would be,
+rather than shown the answer. `Idempotent-Replayed` is this rule's own header; the
+draft the rule is modelled on does not define one.
 
 **What a mistake gets.** The same key with a different body is a client bug, most
 often a key reused for a second launch, and is refused with `422` rather than
@@ -81,3 +102,10 @@ crash or an outage. A client that restarts reaches its unfinished launches withi
 hours, and a day covers an outage that lasts through a night. A key kept for less
 would expire under exactly the retries it is for. An implementation that keeps keys
 longer says so in `retention_seconds`.
+
+**Five minutes for a claim with no run.** Before it saves its run, a launch only
+checks its body, its inputs and the workflow, which takes far less than a minute.
+A claim still waiting after five minutes belongs to a launch that is not coming
+back. Five minutes is also about as long as a client's retries back off for, so a
+client that retries after a crash is unblocked by the time it tries again, rather
+than being refused for a day.

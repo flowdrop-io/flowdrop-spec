@@ -1,6 +1,6 @@
 ---
 rule: API-11
-rule_hash: 994d6cf92b0c
+rule_hash: 3702ec7f8bfb
 ---
 
 ## What it means
@@ -33,19 +33,31 @@ been cancelled since: the answer says what the launch did, not where the run is
 now. If the first launch is still being handled, the retry is told so with `409`
 and tries again later.
 
+Bodies are compared as JSON values, so a client that re-serialises its body with
+its members in another order or `1.0` for `1` is still sending the same body. Query
+parameters are compared the same way, by meaning: decoded, and as a multiset of name
+and value pairs in any order, so `?a=1&b=2` and `?b=2&a=%31` are the same request.
+
 **When "still being handled" ends.** The case this rule exists for is a launch that
 saved its run and then never answered: the process crashed, or the connection
-dropped. So a claim stops being in flight as soon as its run is saved, not only when
-an answer goes out. From then on a retry gets the first launch's answer if there was
-one, and otherwise the answer API-10 gives for that run: its identifier and
-`queued`. A launch that dies before it saves a run leaves a claim with nothing behind
-it; that claim is released after five minutes, and the dead launch may not save a
-run under it later, so the retry that follows starts the one and only run. The 24
-hours of retention count from the moment the claim stopped being in flight. Bodies are compared as JSON values, so a client that
-re-serialises its body with its members in another order or `1.0` for `1` is still
-sending the same body. Query parameters are compared the same way, by meaning:
-decoded, and as a set of name and value pairs in any order, so `?a=1&b=2` and
-`?b=2&a=%31` are the same request.
+dropped. For an asynchronous launch the answer is fixed the moment its run is
+saved, since it can only ever be API-10's: the run's identifier and `queued`. So
+its claim stops being in flight as soon as the run is saved, and a retry from then
+on gets that answer, whether or not the first launch managed to send it.
+
+A synchronous launch is different. It saves its run and then waits for it, and its
+answer is whatever the run produced. Replaying a `202 queued` while it waits would
+give one retry an answer the launch never gave, and a later retry the real one. So
+its claim stays in flight, and retries get `409`, until the launch answers. Only if
+the launch never answers, because it died while its run went on, does the claim end
+when the run does, with API-10's answer. Either way a claim has one answer, and
+every replay returns it.
+
+A launch that dies before it saves a run leaves a claim with nothing behind it; that
+claim is released after five minutes, and the launch, should it still be alive, may
+not save a run under it: it answers `503` `IDEMPOTENCY_CLAIM_RELEASED` instead, and
+its caller retries. The retry that follows starts the one and only run. The 24 hours
+of retention count from the moment the claim stopped being in flight.
 
 **A replay is still a launch.** Before it hands back a stored answer, the
 implementation checks again that the caller may launch the workflow. A caller who

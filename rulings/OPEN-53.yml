@@ -38,6 +38,13 @@ decision: >-
   other's answers. Query parameters compare as decoded multisets of name and value
   pairs. A replay re-checks the caller's authority to launch, so a caller who lost it
   is refused rather than shown the stored answer. `Idempotent-Replayed` is defined by
-  this rule, not by the draft.
+  this rule, not by the draft. Only an asynchronous launch's claim ends when its run is persisted,
+  because its answer is fixed at that moment (API-10). A synchronous launch's claim
+  stays in flight while its run executes, until the launch answers, or, where the
+  launch never answers, until the run reaches a terminal status, when it takes the
+  API-10 answer; so a claim has one answer and two retries never get two. The
+  five-minute release covers a claim whose launch has persisted no run, and such a
+  launch, if it is still going, answers 503 `IDEMPOTENCY_CLAIM_RELEASED` and persists
+  nothing, so its caller retries.
 affects:
   - API-11

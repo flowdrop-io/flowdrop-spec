@@ -28,26 +28,31 @@ normative: >-
   percent-decoding. A launch whose key is claimed, and which is not the same request as
   the claiming launch, MUST be refused with 422 and the code `IDEMPOTENCY_KEY_REUSED`. A
   launch whose key is claimed and which is the same request MUST NOT start a run. A
-  claim is in flight from when it is made until the claiming launch is answered or
-  persists its run, whichever comes first. While the claim is in flight, such a launch
-  MUST be refused with 409 and the code `IDEMPOTENCY_KEY_IN_FLIGHT`. A claim that is no
-  longer in flight has an answer: the claiming launch's answer where that launch was
-  answered, and otherwise the answer API-10 gives for the persisted run. Such a launch
-  MUST then be answered with the claim's answer, its status and body, and with the
-  header `Idempotent-Replayed: true`, even where the run has since ended or been
-  cancelled. `Idempotent-Replayed` is defined by this rule. Before it replays an answer,
-  the implementation MUST check the caller's authority to launch the workflow again, as
-  for a new launch, and MUST refuse a caller who no longer holds it as a new launch
-  would be refused. A launch refused with one of these three codes claims nothing and
-  releases nothing. Only a launch that started a run keeps its claim. Any other launch
-  that is refused, with 422 for failed validation or for its inputs among them, MUST
-  release the key it claimed, so that a later launch with that key is judged afresh. A
-  claim that is still in flight 5 minutes after it was made MUST be released, and the
-  launch that made it MUST NOT persist a run under it afterwards, so that a launch which
-  ended without persisting its run never blocks a retry for long, and never starts a run
-  beside the retry. A claim that is no longer in flight MUST be kept for at least 24
-  hours from the moment it stopped being in flight. An implementation that honours the
-  header MUST publish in its discovery document the member `idempotent_launch`: an
+  claim is in flight from when it is made until the claiming launch is answered. An
+  asynchronous launch's claim also stops being in flight once it persists its run. A
+  synchronous launch's claim stays in flight while its run executes, until the launch
+  answers or, where the launch never answers, until the run reaches a terminal status.
+  While the claim is in flight, such a launch MUST be refused with 409 and the code
+  `IDEMPOTENCY_KEY_IN_FLIGHT`. A claim that is no longer in flight has an answer: the
+  claiming launch's answer where that launch was answered, and otherwise the answer
+  API-10 gives for the persisted run. A claim therefore has one answer, which every
+  replay returns. Such a launch MUST then be answered with the claim's answer, its
+  status and body, and with the header `Idempotent-Replayed: true`, even where the run
+  has since ended or been cancelled. `Idempotent-Replayed` is defined by this rule.
+  Before it replays an answer, the implementation MUST check the caller's authority to
+  launch the workflow again, as for a new launch, and MUST refuse a caller who no longer
+  holds it as a new launch would be refused. A launch refused with one of these three
+  codes claims nothing and releases nothing. Only a launch that started a run keeps its
+  claim. Any other launch that is refused, with 422 for failed validation or for its
+  inputs among them, MUST release the key it claimed, so that a later launch with that
+  key is judged afresh. A claim whose launch has not persisted a run 5 minutes after the
+  claim was made MUST be released, so that a launch which ended without persisting its
+  run never blocks a retry for long. The launch that made a released claim MUST NOT
+  persist a run under it afterwards, so that it never starts a run beside the retry.
+  Such a launch MUST be answered with 503 and the code `IDEMPOTENCY_CLAIM_RELEASED`, so
+  that its caller retries. A claim that is no longer in flight MUST be kept for at least
+  24 hours from the moment it stopped being in flight. An implementation that honours
+  the header MUST publish in its discovery document the member `idempotent_launch`: an
   object whose member `retention_seconds` is an integer, the number of seconds it keeps
   a claim, at least 86400. The member's presence means the implementation honours the
   header as this rule says.

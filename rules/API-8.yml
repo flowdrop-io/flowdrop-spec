@@ -20,13 +20,15 @@ posture: normative-target
 level: core
 profiles:
   - storage-api
+  - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-18
   - OPEN-25
+  - OPEN-51
 
 related:
   - STORE-5

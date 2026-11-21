@@ -5,9 +5,9 @@ part: I
 title: A discovery document says where each route is
 
 summary: >-
-  The specification names routes, never paths. A client finds every route's path in
-  one document the implementation publishes, so a client that drives several
-  implementations copies none of their URL spaces.
+  The specification names routes, never paths. A client finds the path of every route
+  a rule defines in one document the implementation publishes, so a client that drives
+  several implementations copies none of their URL spaces.
 
 normative: >-
   An implementation MUST publish a discovery document. The document MUST be a JSON
@@ -31,29 +31,40 @@ normative: >-
   dot-segments, so the request would reach another path. A route the implementation does
   not serve MUST have no key in `endpoints`. A route name fixes the route's HTTP method
   and its template variables. A template MUST use every variable its route name lists,
-  and no other. The route names, each with its method, variables and the rules that
-  define the route, are `workflow_run` (`POST`, `workflow_id`; MAN-13, MAN-15,
-  VAL-LAUNCH), `workflow_pipelines` (`GET`, `workflow_id`), `pipeline` and
+  and no other. The route names, each with its method, its variables and the rules that
+  define the route, are these. Workflows: `workflows` (`GET`, no variables; STORE-15,
+  API-5, API-6), `workflow_create` (`POST`, no variables; STORE-2, STORE-3, STORE-4,
+  STORE-5), `workflow` (`GET`, `workflow_id`; STORE-14), `workflow_update` (`PUT`,
+  `workflow_id`; STORE-2, STORE-4, STORE-5), `workflow_import` (`POST`, no variables;
+  STORE-9), `workflow_schema` (`GET`, `workflow_id`; MAN-5, META-4, META-5, META-7) and
+  `categories` (`GET`, no variables; META-1). Sessions: `workflow_sessions` (`GET`,
+  `workflow_id`; PLAY-1, PLAY-5), `session_create` (`POST`, `workflow_id`; PLAY-2),
+  `session` (`GET`, `session_id`; PLAY-2), `session_turn` (`POST`, `session_id`; API-2,
+  API-3), `session_messages` (`GET`, `session_id`; PLAY-3, PLAY-4), and
+  `session_message` and `session_message_status` (`GET`, `session_id` and `message_id`;
+  PLAY-4). Runs: `workflow_run` (`POST`, `workflow_id`; MAN-13, MAN-15, VAL-LAUNCH,
+  API-10), `workflow_pipelines` (`GET`, `workflow_id`; API-12), `pipeline` and
   `pipeline_status` (`GET`, `pipeline_id`; PIPE-1), `pipeline_jobs` and
   `pipeline_job_status` (`GET`, `pipeline_id`; PIPE-5), `pipeline_logs` (`GET`,
-  `pipeline_id`), `job` (`GET`, `job_id`; PIPE-5, PIPE-7), `pipeline_cancel`,
-  `pipeline_pause` and `pipeline_resume` (`POST`, `pipeline_id`; INT-16),
-  `interrupt_resolve` (`POST`, `interrupt_id`; INT-3), `interrupt_callback` (`POST`,
-  `interrupt_id`; INT-19), `interrupt_cancel` (`POST`, `interrupt_id`; INT-24),
-  `snapshots` (`GET`, no variables; SNAP-1, SNAP-2), `snapshot` (`GET`, `execution_id`;
-  SNAP-1, SNAP-2), `snapshot_save` (`POST`, no variables; SNAP-1) and `snapshot_delete`
-  (`DELETE`, `execution_id`; SNAP-1, SNAP-2). A query parameter a rule defines is added
-  by the client as that rule says. Other rules define further members of the document.
-  The document MUST be the same for every caller. It MUST NOT carry tenant data,
-  credentials or the implementation's software version. Listing a route in the document
-  MUST NOT change how that route is authorised. A client MUST NOT send a request to a
-  template that is not path-absolute, or whose resolved URL lies outside the discovery
-  document's origin.
+  `pipeline_id`; no rule yet defines its answer), `job` (`GET`, `job_id`; PIPE-5,
+  PIPE-7), and `pipeline_cancel`, `pipeline_pause` and `pipeline_resume` (`POST`,
+  `pipeline_id`; INT-16). Interrupts: `interrupt_resolve` (`POST`, `interrupt_id`;
+  INT-3), `interrupt_callback` (`POST`, `interrupt_id`; INT-19) and `interrupt_cancel`
+  (`POST`, `interrupt_id`; INT-24). Snapshots: `snapshots` (`GET`, no variables; SNAP-1,
+  SNAP-2), `snapshot` (`GET`, `execution_id`; SNAP-1, SNAP-2), `snapshot_save` (`POST`,
+  no variables; SNAP-1) and `snapshot_delete` (`DELETE`, `execution_id`; SNAP-1,
+  SNAP-2). A query parameter a rule defines is added by the client as that rule says.
+  Other rules define further members of the document. The document MUST be the same for
+  every caller. It MUST NOT carry tenant data, credentials or the implementation's
+  software version. Listing a route in the document MUST NOT change how that route is
+  authorised. A client MUST NOT send a request to a template that is not path-absolute,
+  or whose resolved URL lies outside the discovery document's origin.
 
 posture: normative-target
 level: core
 profiles:
   - storage-api
+  - runtime
   - editor-client
 
 added: "1.1"

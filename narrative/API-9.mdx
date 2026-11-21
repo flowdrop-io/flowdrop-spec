@@ -1,6 +1,6 @@
 ---
 rule: API-9
-rule_hash: 3ef6d8ae3275
+rule_hash: 9de0bf276752
 ---
 
 ## What it means
@@ -77,5 +77,9 @@ sends a `POST`.
 That template is not path-absolute: resolved, it names another host.
 
 Every path shown on the other pages of this specification is an example of the
-route it names, never a requirement. `pipeline_logs` names the route to a run's
-log, though no rule yet defines what it answers.
+route it names, never a requirement. Every route a rule defines has a name, grouped
+by what it serves: workflows, sessions, runs, interrupts and snapshots.
+`pipeline_logs` is the one name whose answer no rule defines yet. It is kept because
+a name only says where a route is, and a client that shows a run's log can find it
+on any implementation; a rule that defines the log's answer can follow without
+renaming anything.

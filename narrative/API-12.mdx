@@ -1,0 +1,43 @@
+---
+rule: API-12
+rule_hash: 39e0bde84705
+---
+
+## What it means
+
+The list of a workflow's runs is paged by `limit` and `offset`, like the workflow
+list, so it answers the same envelope: the rows in `data` as an array, and the
+shared pagination block beside them (API-5), with the same defaults and the same
+correction of out-of-range values (API-6). A client that pages through the workflow
+list pages through the runs list the same way, and stops when `has_more` is false.
+
+Offset paging is only coherent if the order holds still. The list is newest first,
+by the run's creation stamp; runs created in the same instant are ordered by their
+identifier, always the same way, so two runs never swap places between one page and
+the next. A run with no recorded creation stamp (PIPE-9 forbids inventing one) goes
+to the end. Runs that start while a client pages push older ones down a place, so a
+client that pages a list that is changing may see a row twice; a list that changes
+while it is read is what cursor paging is for, which this route does not offer.
+
+A row carries at least what a client needs to show the run and to find it: its
+`id`, its `status` and its `createdAt`, the same values the run's status document
+publishes. An implementation may carry more. The list holds only runs the caller is
+allowed to view, and `total` counts those, so the block never reveals how many runs
+someone else has.
+
+## Example
+
+```http title="The second page of a workflow's runs" verdict="200 paginated"
+GET /api/flowdrop/workflow/{workflow_id}/pipelines?limit=2&offset=2
+
+{"success": true,
+ "data": [
+   {"id": "4709", "status": "completed", "createdAt": "2026-11-20T09:14:02Z"},
+   {"id": "4708", "status": "failed", "createdAt": "2026-11-20T09:14:02Z"}
+ ],
+ "pagination": {"total": 5, "limit": 2, "offset": 2, "has_more": true}}
+```
+
+The two rows share a creation stamp, so their identifiers decide the order, and the
+same request always answers them in this order. The path is an example of the route
+API-9 names `workflow_pipelines`.

@@ -67,6 +67,11 @@ a decision.
   the discovery document at `/.well-known/flowdrop`, and RFC 8615 asks that a
   well-known URI be registered in IANA's Well-Known URIs registry. Registration is
   an act of the maintainers, not rule text, and is still to be filed.
+- **Cursor pagination for lists that change while they are read** (2026-11-21,
+  OPEN-54). API-5 and API-6 page by offset, and API-12 gives the runs list a stable
+  order, but a run started while a client pages still shifts every later row by one.
+  A cursor-paged form for such lists, beside the cursor-paged message poll (PLAY-3),
+  is not yet specified.
 
 ## By family
 

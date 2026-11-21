@@ -1,6 +1,6 @@
 ---
 rule: API-6
-rule_hash: 8d8dcfeec339
+rule_hash: 865d86393e7c
 ---
 
 ## What it means
@@ -10,6 +10,12 @@ for too much or for a negative offset. But the correction is not silent in
 the sense of invisible: the values reported back are the ones actually used,
 so a caller who asked for far more rows than the cap allows is told the
 capped number, and its own arithmetic on `has_more` still holds.
+
+The correction goes to the nearest value in range at both ends. A `limit` above
+100 becomes 100; a `limit` of 0 or below becomes 1. The lower bound matters as much
+as the cap: with a `limit` of 0 a page holds no rows, `offset + limit` never grows,
+and `has_more` would stay true for a client that pages until it turns false. A
+request that names no `limit` gets 50, and is told so.
 
 `total` is counted before pagination is applied, and under whatever filter
 the request carries. A filtered page's total describes the filtered set, not
@@ -26,6 +32,14 @@ GET /api/flowdrop/workflows?limit=1000
 {"pagination": {"total": 3, "limit": 100, "offset": 0, "has_more": false}}
 ```
 
+A limit of zero is raised to one, so paging always moves forward.
+
+```http title="A limit of zero" verdict="200 clamped"
+GET /api/flowdrop/workflows?limit=0
+
+{"pagination": {"total": 3, "limit": 1, "offset": 0, "has_more": true}}
+```
+
 A filter that matches nothing still gets a well-formed, empty page.
 
 ```http title="A search term matching no row" verdict="200 counted"
@@ -36,3 +50,10 @@ GET /api/flowdrop/workflows?search=nothing+here
 
 `total` is the filtered count in both cases, never the size of the whole
 collection behind it.
+
+## Why
+
+**A default of 50.** The default is what a client gets when it says nothing, so it
+has to be within the cap and large enough that a typical list screen fills from one
+page. Half the cap does both, and leaves a client that wants the most rows a reason
+to ask for them explicitly.

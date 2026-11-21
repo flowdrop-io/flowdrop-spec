@@ -1,0 +1,26 @@
+id: OPEN-54
+headline: "The workflow runs list answers the paginated envelope; API-5's data is an array, API-6 gains a default and a floor."
+question: >-
+  The list of a workflow's runs is paged by `limit` and `offset`, yet no rule named
+  it, and it was answered as `data: {pipelines: [...]}` with no pagination block,
+  against API-5. API-5 never said `data` is an array, so a wrapping object arguably
+  passed. API-6 capped `limit` but gave no default and no lower bound, and with a
+  `limit` of 0, `has_more` stays true however far a client pages.
+decided: "2026-11-21"
+decision: >-
+  New rule API-12 for the `workflow_pipelines` route (API-9). It is paginated by offset,
+  so it answers API-5's envelope with the rows as an array, pages as API-6 says, lists
+  only runs the caller may view (counted in `total`), and orders them newest first by
+  creation stamp, with the run id as tie-break and runs without a stamp last, so the
+  order is total and stable for offset paging. Each row carries at least `id`, `status`
+  and `createdAt` as the status document publishes them, which is what makes the order
+  observable. API-5 now states that `data` is an array with one element per row. API-6
+  uses a `limit` of 50 when none is given, half the cap, large enough that a typical
+  list fills from one page and within the cap; and it raises a `limit` below 1 to 1,
+  the nearest value in range, as the cap takes the nearest value at the other end, so
+  paging always advances. Cursor pagination for lists that change while read is
+  recorded in DEFERRED.md.
+affects:
+  - API-12
+  - API-5
+  - API-6

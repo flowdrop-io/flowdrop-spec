@@ -9,8 +9,8 @@ normative: >-
   them. Wiring tools to a node type that neither consumes nor forwards them MUST be
   a validation error. Wiring tools to a node type that forwards them MUST be
   accepted, and the node MUST pass them on. If such a workflow runs regardless, the
-  node MUST receive no tools. A node re-entered on a later round of a loop MUST
-  receive its tools on every round.
+  node MUST receive no tools. A node inside a loop MUST receive its tools on
+  every round of the loop, not only on the first.
 
 posture: normative-target
 level: extended
@@ -18,10 +18,11 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-60
 
 related:
   - DATA-10

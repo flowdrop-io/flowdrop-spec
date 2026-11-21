@@ -11,8 +11,9 @@ normative: >-
   payload of a stop raised by the node MUST use the same key. Partial results
   reported for an interrupted run MUST use an equivalent scheme. Each completed
   execution MUST be stamped with a higher execution order than the one before
-  it. A port fed by several sources MUST resolve to the newest execution of a
-  source node: inside a loop, the current round's.
+  it. A port MUST resolve to the newest of its sources' executions that are on
+  the consumer's round (SG-19), so a job reads its own round's values even where
+  it runs after its loop has gone round again (SG-21).
 
 posture: normative-target
 level: core
@@ -20,10 +21,13 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-60
 
 related:
   - DATA-2
+  - SG-19
+  - SG-21

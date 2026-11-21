@@ -1,30 +1,43 @@
 ---
 rule: SG-20
-rule_hash: 38212c39edec
+rule_hash: 878d40a37dd0
 ---
 
 ## What it means
 
-The round barrier in SG-19 stops a stale source from satisfying an edge, but
-on its own that turns a gateway that routes away from an in-loop source into
-a silent hang: the consumer waits for a round that will never come. This
-rule is what ends the wait. A data port held back by the round comparison
-stops waiting once no execution still to run, pending or in progress can
-reach the source over the forward graph — the source counted as able to
-reach itself. A live loop head, being an ancestor of everything in its own
-body, holds the port open across a re-entry on that basis alone, and so does
-an out-of-loop ancestor still on its way; an execution whose own round is
-already behind the consumer's does not count as live, or a branch the run
-never took would hold the port open forever.
+The round barrier in SG-19 stops a source from another round satisfying an
+edge, but on its own that turns a gateway that routes away from an in-loop
+source into a silent hang: the consumer waits for a value its round will
+never produce. This rule was written to end that wait with a failure. A data
+port held back by the round comparison stops waiting once no live job on the
+consumer's round can reach the source over the forward graph — the source
+counted as able to reach itself.
 
-Four restrictions keep this from over-firing. It applies to data edges only,
-and only to a consumer with no incoming trigger edge and no incoming error edge. Every source on
-the port shares a loop with the consumer — one out-of-loop source is
-enough to keep the port fillable regardless of the rest. At least one edge
-on the port has actually been held back by the round comparison; a
-source that was simply never dispatched is an ordinary skipped branch, not
-this rule's business. And the run carries the reachability sets the check
-depends on.
+Liveness is limited to the consumer's round. A live job of the loop's head
+holds the port open only while that job is on the consumer's round: once the
+loop has gone round again, the head's new job produces values for the next
+round, which the consumer can never read. A job left waiting for a branch the
+run never took does not count either, or it would hold the port open for the
+rest of the run.
+
+SG-21 takes precedence. A consumer in this position can no longer be
+satisfied, and SG-21 skips such a job when its round ends, whether the loop
+goes round again or stops, so the same untaken arm is skipped on every round
+alike. This rule may fail the consumer only before that, and only where SG-21
+could not skip it later, which, with SG-21's definition of when a round ends,
+leaves it no case of its own: every round ends once nothing live on it can
+reach a tail of the loop, and a consumer that cannot be filled is then
+skipped. The restrictions below and the failure it would raise are kept as
+written.
+
+Four restrictions keep the verdict from over-firing. It applies to data edges
+only, and only to a consumer with no incoming trigger edge and no incoming
+error edge. Every source on the port shares a loop with the consumer — one
+out-of-loop source is enough to keep the port fillable regardless of the
+rest. At least one edge on the port has actually been held back by the round
+comparison; a source that was simply never dispatched is an ordinary skipped
+branch, not this rule's business. And the run carries the reachability sets
+the check depends on.
 
 Where it fires, the port's consumer fails exactly like any other node
 failure — routed down an error edge if the author wired one, failing the run
@@ -36,9 +49,18 @@ otherwise says only that no value for this round can still be produced.
 ## Example
 
 A gateway heading the loop routes only to `write` on round one, so
-`fact_check` — the only in-loop source of `assembler`'s `citations` port —
-is never redispatched, and nothing still running can reach it.
+`fact_check`, the only in-loop source of `assembler`'s `citations` port, does
+not run on round one, and nothing still live on round one can reach it.
+`assembler` is the loop's tail, so round one cannot go round again either:
+nothing live on it reaches a tail, and the round has ended. SG-21 skips
+`assembler`'s round-one job:
 
-```json title="What the round-one failure reports" verdict="failed"
+```json title="The skip reason on assembler's round-one job" verdict="skipped"
+"SUPERSEDED_ROUND"
+```
+
+Had this rule been reached, its failure would have read:
+
+```json title="The failure this rule describes" verdict="failed"
 "port 'citations' cannot be satisfied in round 1 — its only in-loop source 'fact_check' was skipped by gateway 'planner'"
 ```

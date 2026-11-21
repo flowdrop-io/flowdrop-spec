@@ -1,14 +1,19 @@
 ---
 rule: SG-7
-rule_hash: 3b836a4560ce
+rule_hash: f331420ac770
 ---
 
 ## What it means
 
+A loop goes round again at one exact moment: when one of its loopback edges
+is followed. That is when its round advances, and it is the moment the other
+round rules (SG-18's reset, SG-21's skips) hang on. The budget decides whether
+it may happen at all.
+
 The budget belongs to the loop, not to any node inside it. A loop with a
 conditional arm can have a node that only runs on some rounds; counting that
 node's own executions would under-count the rounds actually spent, and the
-loop would keep re-entering after the budget the author set was gone. The
+loop would keep going round after the budget the author set was gone. The
 round count is kept per loop, identified by the loop's head, precisely so a
 lagging node inside it cannot buy the loop extra rounds.
 

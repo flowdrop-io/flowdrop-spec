@@ -5,8 +5,8 @@ part: II
 title: A loopback driven from the trigger port belongs to no branch
 
 normative: >-
-  Where a loopback edge's source is the reserved `trigger` port, the re-entry it
-  drives MUST be attributed to no branch.
+  Where a loopback edge's source is the reserved `trigger` port, the loop's
+  going round again over that edge MUST be attributed to no branch.
 
 posture: normative-target
 level: extended
@@ -14,10 +14,11 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-60
 
 related:
   - SG-7

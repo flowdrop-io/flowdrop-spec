@@ -5,8 +5,8 @@ part: II
 title: Which nodes reach the execution graph
 summary: >-
   A loop head needs a forward entry edge: being reachable by loopback alone is not
-  enough to be scheduled, even though every re-enterable node type carries a loopback
-  port.
+  enough to be scheduled, even though every node type that can head a loop carries a
+  loopback port.
 
 normative: >-
   A node MUST be excluded from the execution graph if its type is non-executable,

@@ -1,6 +1,6 @@
 ---
 rule: SG-17
-rule_hash: 0fe3a61db111
+rule_hash: 766e7176fa6b
 ---
 
 ## What it means
@@ -22,14 +22,23 @@ one entry per loop — including an empty stamp for a node in
 no loop, and including round 0 explicitly, so an absent entry can never be
 read as either "outside every loop" or "inside one at round 0".
 
-When a paused run resumes, its round counters come back by replaying those
-stamps in the order the executions were created, the newest stamp for each
-loop winning. Taking the highest round ever recorded for a loop instead is
-the intuitive-looking shortcut, and it is wrong: a loop nested inside another
-gets reset every time the outer round advances (SG-18), so the highest
-figure on record can belong to an earlier outer round entirely, and resuming
-from it spends an inner loop's budget before the current outer round has
-even begun.
+When a paused run resumes, its round counters come back from those stamps,
+outermost loop first. For each loop, the counter is that loop's entry in the
+greatest stamp naming it, ordered as SG-19 orders rounds, among the stamps
+that agree with the counters already rebuilt for the loops around it. Where no
+stamp agrees, because the outer round has just advanced and the nested loop
+has no job in it yet, the nested counter is 0. Taking the highest round
+ever recorded for the loop on its own is the intuitive-looking shortcut, and
+it is wrong: a loop nested inside another gets reset every time the outer
+round advances (SG-18), so the highest figure on record can belong to an
+earlier outer round entirely, and resuming from it spends an inner loop's
+budget before the current outer round has even begun.
+
+Taking the newest stamp in creation order is wrong too, though it usually
+gives the same answer. A job that was still able to run when its loop went
+round again runs late and keeps its own round (SG-21), and the jobs it leads
+to are created after the advance with the older round. The newest stamp is
+then a stale one; the greatest is always the current one.
 
 ## Example
 
@@ -71,4 +80,7 @@ executions, oldest first, each carrying the rounds it ran under:
 
 Taking the highest inner figure on record would restore the inner loop to 5
 — the budget it spent under an outer round that no longer applies — and the
-loop would stop rounds early for the rest of the run.
+loop would stop rounds early for the rest of the run. Had a late job of outer
+round 0 been created after the sixth execution, stamped
+`{"outer_head": 0, "inner_head": 5}`, the newest stamp would restore both loops
+to that earlier round; the greatest stamp still gives the answer above.

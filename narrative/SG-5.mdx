@@ -1,6 +1,6 @@
 ---
 rule: SG-5
-rule_hash: 0ec05e9a5a4f
+rule_hash: 5c04c07e8798
 ---
 
 ## What it means
@@ -19,7 +19,7 @@ that declaration is exactly what stops the reserved, dataless injection.
 A ForEach node mid-loop, resumed with a value on `loop_back` instead of on
 `item_result`:
 
-```json title="The re-entry input"
+```json title="The input for the next round"
 {"loop_back": "loopback_result"}
 ```
 
@@ -28,5 +28,5 @@ A ForEach node mid-loop, resumed with a value on `loop_back` instead of on
 ```
 
 The loop advances exactly as it would have if the same value had arrived on
-`item_result` — `loop_back` supplied the round's result, not a re-entry
-signal with no payload.
+`item_result` — `loop_back` supplied the round's result, not a bare
+signal to go round again.

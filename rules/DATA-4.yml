@@ -15,8 +15,8 @@ normative: >-
   port. Any other node is ready once every group of its incoming data edges is
   satisfied, the edges being grouped by the input port they target. A group is
   satisfied by at least one source that has completed, is on an active branch, and
-  is not a round behind the consumer on a loop the two share. That is an OR within a
-  port and an AND across ports.
+  is on the consumer's round on every loop the two share (SG-19). That is an OR
+  within a port and an AND across ports.
 
 posture: normative-target
 level: core
@@ -24,13 +24,15 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-60
 
 related:
   - DATA-1
   - DATA-5
   - SG-19
   - SG-20
+  - SG-21

@@ -11,31 +11,34 @@ summary: >-
   wrong.
 
 normative: >-
-  A data port held back by the round comparison MUST stop waiting once no job
-  still to run, pending or running can reach the source node over the forward
-  graph, with the source counted as able to reach itself. A live loop head, being
-  an ancestor of everything in its own body, therefore holds the port open across
-  a re-entry, and so does an ancestor outside the loop still on its way. A job
-  whose own round is behind the consumer's MUST NOT count as live, or a job left
-  waiting for a branch the run never took would hold the port open for the rest of
-  the run. Four restrictions bound the verdict. It MUST NOT apply to an edge that
-  is not a data edge, nor to a consumer that has an incoming trigger edge or an
-  incoming error edge. It MUST NOT apply unless every source on the port shares a
-  loop with the consumer: one out-of-loop source keeps the port fillable. It MUST
-  NOT apply unless at least one edge on the port has actually been held back by
-  the round comparison; a source that was simply never dispatched is an ordinary
-  skipped branch and none of this rule's business, which is what makes this a
-  termination clause for the round comparison rather than a general
-  unfillable-port rule. It MUST NOT apply unless the run carries the reachability
-  sets the test needs. Where the verdict applies, the consumer MUST fail with a
-  node-level error (ERR-1), like any other node failure. Where the consumer has an
-  error edge of its own, the failure MUST be routed along it (EDGE-6), so an
-  author catches an unfillable port in the same place as anything else. Otherwise
-  the failure MUST fail the run (ERR-8). The failure MUST name the port, the
-  source, and the consumer's round on the innermost loop the two share. Where the
-  gateway that routed away is determinable from the source's own incoming branch
-  edges, the failure MUST name it; otherwise the failure MUST say only that no
-  value for this round can still be produced.
+  A data port held back by the round comparison MUST stop waiting once no live job
+  on the consumer's round can reach the source node for that round, both as SG-21
+  defines them. A live job of the loop's head,
+  being an ancestor of everything in its own body, therefore holds the port open
+  while that job is on the consumer's round, and so does an ancestor outside the
+  loop still on its way. A head job of a later round does not, and neither does a
+  job left waiting for a branch the run never took, or such a job would hold the
+  port open for the rest of the run. SG-21 takes precedence: this verdict MUST NOT
+  be reached for a consumer whose round has not ended, since SG-21 may yet skip the
+  consumer when that round ends, and where the round has ended SG-21 skips it. Four
+  restrictions also bound the verdict. It MUST NOT apply to an edge that is not a
+  data edge, nor to a consumer that has an incoming trigger edge or an incoming
+  error edge. It MUST NOT apply unless every source on the port shares a loop with
+  the consumer: one out-of-loop source keeps the port fillable. It MUST NOT apply
+  unless at least one edge on the port has actually been held back by the round
+  comparison; a source that was simply never dispatched is an ordinary skipped
+  branch and none of this rule's business, which is what makes this a termination
+  clause for the round comparison rather than a general unfillable-port rule. It
+  MUST NOT apply unless the run carries the reachability sets the test needs.
+  Where the verdict applies, the consumer MUST fail with a node-level error
+  (ERR-1), like any other node failure. Where the consumer has an error edge of
+  its own, the failure MUST be routed along it (EDGE-6), so an author catches an
+  unfillable port in the same place as anything else. Otherwise the failure MUST
+  fail the run (ERR-8). The failure MUST name the port, the source, and the
+  consumer's round on the innermost loop the two share. Where the gateway that
+  routed away is determinable from the source's own incoming branch edges, the
+  failure MUST name it; otherwise the failure MUST say only that no value for this
+  round can still be produced.
 
 posture: normative-target
 level: core
@@ -43,14 +46,16 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
   - OPEN-37
   - OPEN-45
+  - OPEN-60
 
 related:
   - SG-17
   - SG-19
   - DATA-4
+  - SG-21

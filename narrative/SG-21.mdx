@@ -1,0 +1,158 @@
+---
+rule: SG-21
+rule_hash: 775be59e77f2
+---
+
+## What it means
+
+A loop runs its body once per round, and every job carries the round it
+belongs to (SG-17). Two things can go wrong at the edge of a round. A job of
+round N that runs late, after the loop has gone round again, could read the
+values round N+1 has since produced. And a job of round N whose input was
+routed away could wait for ever, or be filled by round N+1's value, or be
+failed. This rule, with SG-19 and SG-8, settles all of them: a job reads one
+round's values, early or late, and a job its round can no longer satisfy is
+skipped when that round ends.
+
+It has five parts.
+
+**A job belongs to one round.** A job created by following an edge takes the
+source job's round on every loop the two share, and the loop's current round
+on any loop it enters, or round 0 there if the source job is late. SG-19 and SG-8 then bind every input to that round:
+neither behind it nor ahead of it. A dispatch is never absorbed by a job of
+another round, so each round gets its own job of a node.
+
+**When a round ends, what it can no longer satisfy is skipped.** A round of a
+loop ends when the loop, or a loop around it, goes round again. It also ends
+when nothing live on that round can still reach one of the loop's tails: the
+loop has stopped, whether a tail declined to go round, the head routed out of
+the loop, or the round simply cannot get any further. At that point every job
+of the round that is still waiting on inputs, and can no longer get them, is
+skipped with the reason `SUPERSEDED_ROUND`, visible on the job. "Can no longer
+get them" is the readiness test of DATA-4, with error edges first (ERR-10),
+asked of the future: could each missing input still arrive, on this job's
+round, from something still live? A live job on another round does not count;
+a live job outside every loop the consumer is in does.
+
+**A job that is ready runs.** A job whose inputs are all there belongs to its
+round, even if the loop has moved on. A slow input from outside the loop, a
+triggered error handler, a branch that finished after the tail: all of these
+run, late, on their own round's values.
+
+**A late job does not drive its loop.** A loopback edge leaving a job whose
+round the loop has already left is not followed: that round has had its turn.
+The late job's other edges are followed, and what they create belongs to the
+late round too. Two tails finishing together are taken one at a time: the first
+takes the loop round, and the second then finds its round already left.
+
+**It always holds.** The skip is not an event that happens once, at the moment
+a loop goes round. It holds before every scheduler pass, so a run resumed after
+a crash or a pause applies it again on its first pass.
+
+"Could still arrive" follows the graph as the round sees it: forward edges,
+plus the loopback edges of loops the round does not name. A job inside a
+nested loop reaches the outer tail through the nested loop's loopback edge, so
+the outer round does not end while the nested loop is still turning. A
+separate loop upstream, still building a value the consumer needs, keeps the
+consumer waiting until it has finished. A late job no longer turns its loops, so it reaches over forward edges
+only. And a waiting job counts as live only through jobs that are ready or
+already running: two waiting jobs cannot keep each other alive.
+
+## Example
+
+A loop whose gateway sends each round down one of two arms. Arm `a` runs `src`,
+whose value `C` needs alongside `x`; arm `b` goes straight to a second tail:
+
+```json title="Two arms, two tails, one loop"
+{
+  "edges": [
+    {"source": "trigger", "target": "head"},
+    {"source": "head", "target": "gw"},
+    {"source": "gw", "target": "src", "branch": "a"},
+    {"source": "gw", "target": "tail2", "branch": "b"},
+    {"source": "src", "target": "C", "port": "p1"},
+    {"source": "head", "target": "x"},
+    {"source": "x", "target": "C", "port": "p2"},
+    {"source": "C", "target": "tail1"}
+  ],
+  "loopbacks": [
+    {"source": "tail1", "target": "head"},
+    {"source": "tail2", "target": "head"}
+  ]
+}
+```
+
+With a budget of three rounds and the gateway choosing `a`, `b`, `a`, the
+round-1 job of `C` has `x` but not `src`. When `tail2` takes the loop round
+again, nothing live on round 1 can produce `src`, so the job is skipped:
+
+```json title="C's jobs, by round" verdict="skipped"
+{
+  "0": {"status": "completed", "reads": {"p1": "src, round 0", "p2": "x, round 0"}},
+  "1": {"status": "skipped", "skip_reason": "SUPERSEDED_ROUND"},
+  "2": {"status": "completed", "reads": {"p1": "src, round 2", "p2": "x, round 2"}}
+}
+```
+
+Gating only sources that are behind the consumer would instead have let the
+round-1 job wait, and run once `src` completed on round 2, reading round 2 on
+both ports. With the gateway choosing `a`, `a`, `b`, the round-2 job of `C` is
+skipped the same way on the last round, where the loop stops instead of going
+round: nothing live on round 2 reaches a tail once `tail2` has finished. It is
+not failed. Had `tail1` been the loop's only tail, round 1 could not have gone
+any further without `C`, and the job would have been skipped all the same.
+
+A slow input from outside the loop:
+
+```json title="A loop body that needs a slow value from outside"
+{
+  "edges": [
+    {"source": "trigger", "target": "cfg"},
+    {"source": "trigger", "target": "head"},
+    {"source": "head", "target": "C", "port": "item"},
+    {"source": "cfg", "target": "C", "port": "cfg"},
+    {"source": "C", "target": "w"},
+    {"source": "head", "target": "tail", "port": "p"},
+    {"source": "w", "target": "tail", "port": "p"}
+  ],
+  "loopbacks": [{"source": "tail", "target": "head"}]
+}
+```
+
+The loop runs all three rounds before `cfg` completes. Each time it goes
+round, the waiting job of `C` can still be satisfied, since `cfg` is live and
+shares no loop with it, so none is skipped. When `cfg` completes, all three
+run, each on its own round's item:
+
+```json title="C's jobs once cfg completes" verdict="late"
+{
+  "0": {"status": "completed", "reads": {"item": "head, round 0", "cfg": "cfg"}},
+  "1": {"status": "completed", "reads": {"item": "head, round 1", "cfg": "cfg"}},
+  "2": {"status": "completed", "reads": {"item": "head, round 2", "cfg": "cfg"}}
+}
+```
+
+The same holds when `cfg` is the result of a ForEach upstream that is still
+turning: its tail reaches `cfg` through its own loopback edge, which the
+consumer's round does not name.
+
+A routed failure whose handler is slower than the loop:
+
+```json title="An error handler inside the loop"
+{
+  "edges": [
+    {"source": "trigger", "target": "head"},
+    {"source": "head", "target": "X"},
+    {"source": "X", "target": "handler", "kind": "error"},
+    {"source": "head", "target": "tail", "port": "p"},
+    {"source": "handler", "target": "tail", "port": "p"}
+  ],
+  "loopbacks": [{"source": "tail", "target": "head"}]
+}
+```
+
+`X` fails on round 0 and its failure is routed. The handler's round-0 job is
+ready, so when the loop goes round before it has run, it is not skipped: it
+runs, on round 0, after the loop has moved on. On rounds where `X` succeeds, a
+handler job, where one exists, can no longer be satisfied and is skipped when
+its round ends.

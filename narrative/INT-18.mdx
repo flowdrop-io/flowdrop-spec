@@ -1,6 +1,6 @@
 ---
 rule: INT-18
-rule_hash: 24fa4bc22f50
+rule_hash: 3c2144358513
 ---
 
 ## What it means
@@ -20,6 +20,11 @@ The run is never cut mid-job. Usually it is already paused, and it ends at once.
 If it is still busy, perhaps because the node is still sending the outbound call
 the interrupt was created for, or another branch is still working, the job in
 flight finishes and the run ends at the next boundary.
+
+If something else ends the run first, a run cancel for instance, the expiry or
+cancel loses the claim on the run (INT-11): the interrupt is still settled, but
+the run keeps the outcome and the reason the winner gave it, and nothing is
+announced twice.
 
 What does not end a run matters as much. An answer never does, even an answer
 that says "no": a declined confirmation gate goes out the node's error port, and

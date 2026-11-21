@@ -15,8 +15,11 @@ normative: >-
   signal, by a budget (ORC-10), or by an outward interrupt. A cancel signal accepted
   for a paused run MUST end the run without waiting for a job boundary, because no
   engine loop is running to observe it (INT-5). The cancel MUST claim the run by one
-  atomic change from paused to cancelled. That claim MUST be atomic against every way
-  the run can resume: a resume signal (INT-16), an answer to an interrupt the run waits
+  atomic change from paused to cancelled. That claim is the run's terminal claim (INT-11), so it
+  MUST also be atomic against an ending by the expiry or cancel of an outward
+  interrupt (INT-18): where that ending claims the run first, the cancel signal changes
+  nothing about the run and announces nothing. The claim MUST be atomic against every
+  way the run can resume: a resume signal (INT-16), an answer to an interrupt the run waits
   on (INT-3), and a worker's auto-resume (INT-12). Where a resume claims the run first,
   the run is running again, and the cancel MUST be observed at its next job boundary
   (INT-5). Where the cancel claims the run first, a resume signal MUST be refused with
@@ -44,6 +47,7 @@ changed: "1.1"
 
 rulings:
   - OPEN-48
+  - OPEN-64
 
 related:
   - INT-3
@@ -55,3 +59,4 @@ related:
   - INT-24
   - ORC-10
   - ORC-15
+  - INT-18

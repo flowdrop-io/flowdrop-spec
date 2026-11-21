@@ -1,0 +1,83 @@
+id: API-9
+family: GR-API
+part: I
+
+title: A discovery document says where each route is
+
+summary: >-
+  The specification names routes, never paths. A client finds every route's path in
+  one document the implementation publishes, so a client that drives several
+  implementations copies none of their URL spaces.
+
+normative: >-
+  An implementation MUST publish a discovery document. The document MUST be a JSON
+  object, answered as the whole body of a `GET` request. An implementation MUST serve it
+  at the path `/.well-known/flowdrop` on its origin, unless it cannot serve that path,
+  as when it is mounted under a sub-path or is one of several on one origin. Such an
+  implementation MUST instead give its clients the document's URL directly. A client
+  MUST accept a configured discovery URL. A client with no configured URL MUST request
+  the default path. The document MUST carry `endpoints`, an object mapping route names
+  to URI templates. Each template MUST be a path-absolute URI template of level 1, and
+  MUST NOT carry a query component. A client MUST resolve an expanded template against
+  the discovery document's URL. A route the implementation does not serve MUST have no
+  key in `endpoints`. A route name fixes the route's HTTP method and its template
+  variables. A template MUST use every variable its route name lists, and no other. The
+  route names, each with its method, variables and the rules that define the route, are
+  `workflow_run` (`POST`, `workflow_id`; MAN-13, MAN-15, VAL-LAUNCH),
+  `workflow_pipelines` (`GET`, `workflow_id`), `pipeline` and `pipeline_status` (`GET`,
+  `pipeline_id`; PIPE-1), `pipeline_jobs` and `pipeline_job_status` (`GET`,
+  `pipeline_id`; PIPE-5), `pipeline_logs` (`GET`, `pipeline_id`), `job` (`GET`,
+  `job_id`; PIPE-5, PIPE-7), `pipeline_cancel`, `pipeline_pause` and `pipeline_resume`
+  (`POST`, `pipeline_id`; INT-16), `interrupt_resolve` (`POST`, `interrupt_id`; INT-3),
+  `interrupt_callback` (`POST`, `interrupt_id`; INT-19), `snapshots` (`GET`, no
+  variables; SNAP-1, SNAP-2), `snapshot` (`GET`, `execution_id`; SNAP-1, SNAP-2),
+  `snapshot_save` (`POST`, no variables; SNAP-1) and `snapshot_delete` (`DELETE`,
+  `execution_id`; SNAP-1, SNAP-2). A query parameter a rule defines is added by the
+  client as that rule says. Other rules define further members of the document. The
+  document MUST be the same for every caller. It MUST NOT carry tenant data, credentials
+  or the implementation's software version. Listing a route in the document MUST NOT
+  change how that route is authorised. A client MUST NOT send a request to a template
+  that is not path-absolute, or whose resolved URL lies outside the discovery document's
+  origin.
+
+posture: normative-target
+level: core
+profiles:
+  - storage-api
+  - editor-client
+
+added: "1.1"
+changed: "1.1"
+
+rulings:
+  - OPEN-51
+
+related:
+  - API-8
+  - PIPE-1
+  - PIPE-5
+  - INT-16
+  - INT-19
+  - SNAP-1
+
+references:
+  normative:
+    - source: RFC 8615
+      title: Well-Known Uniform Resource Identifiers (URIs)
+      url: https://www.rfc-editor.org/rfc/rfc8615
+      note: >-
+        The `/.well-known/` path prefix and its meaning, which the document's default
+        location uses.
+    - source: RFC 6570
+      title: URI Template
+      url: https://www.rfc-editor.org/rfc/rfc6570
+      note: >-
+        The template syntax and level 1 (simple string expansion), which percent-encodes
+        every reserved character in a value, so an identifier cannot add a path
+        segment.
+    - source: RFC 3986
+      title: "Uniform Resource Identifier (URI): Generic Syntax"
+      url: https://www.rfc-editor.org/rfc/rfc3986
+      note: >-
+        What path-absolute means (section 3.3), and how a reference is resolved against
+        a base URL (section 5).

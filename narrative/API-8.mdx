@@ -21,15 +21,18 @@ reason, and the code is what tells those reasons apart.
 Two refusals on sibling endpoints share a status and nothing else.
 
 ```http title="Resuming a pipeline with no pause to resolve" verdict="409 NO_ACTIVE_PAUSE"
-POST /flowdrop/api/pipelines/{pipeline}/resume
+POST /api/flowdrop/pipeline/{pipeline_id}/resume
 
 {}
 ```
 
 ```http title="Cancelling a pipeline that already has a signal pending" verdict="409 INWARD_SIGNAL_ALREADY_PENDING"
-POST /flowdrop/api/pipelines/{pipeline}/cancel
+POST /api/flowdrop/pipeline/{pipeline_id}/cancel
 
 {}
 ```
 
 Both are 409s; the code is what a client reads to tell one from the other.
+
+The paths are examples of the routes API-9 names `pipeline_resume` and
+`pipeline_cancel`.

@@ -1,6 +1,6 @@
 ---
 rule: STORE-3
-rule_hash: b59ad75e93b2
+rule_hash: 3a699f268e8d
 ---
 
 ## What it means
@@ -22,7 +22,7 @@ POST /api/flowdrop/workflows
 {"id": "taken", "name": "The incumbent"}
 ```
 
-```http title="The same id, claimed again" verdict="409 refused"
+```http title="The same id, claimed again" verdict="409 WORKFLOW_ID_TAKEN"
 POST /api/flowdrop/workflows
 
 {"id": "taken", "name": "The impostor"}

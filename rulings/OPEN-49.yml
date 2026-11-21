@@ -43,7 +43,25 @@ decision: >-
   `application/json` with parameters such as `charset=utf-8` counts as
   `application/json`. MAN-19 says that how a launch requests a synchronous wait is
   implementation-defined until a rule defines it (DEFERRED.md).
+  Every refusal these rules name now carries a code (API-8). The conventions give a
+  default code per row of the status table and for 403 (`ACCESS_DENIED`) and 404
+  (`NOT_FOUND`), and name three recurring 422 codes: `INVALID_REQUEST_BODY` for a
+  refused shape or member, `INVALID_INPUTS` for launch and turn inputs (API-2, MAN-13,
+  MAN-15) and `VALIDATION_FAILED` for workflow validation (STORE-5, VAL-LAUNCH,
+  STORE-9, MAN-20). Rules that distinguish cases name their own: `WORKFLOW_ID_TAKEN`
+  (STORE-3, STORE-9), `SESSION_WITHOUT_WORKFLOW` (API-3), `UNSUPPORTED_BUNDLE_FORMAT`,
+  `UNTRUSTED_PUBLISHER`, `MISSING_PROCESSOR` and `INVALID_FLOW_ID` (STORE-9, which now
+  also gives the flow-id refusal its status, 422), and `INVALID_QUERY_PARAMETER`
+  (STORE-15). INT-19 refuses a caller without callback authority with 403
+  `ACCESS_DENIED`, and a missing `value` with `INVALID_REQUEST_BODY`. A failure that
+  cannot be attributed (API-7) carries `INTERNAL_ERROR`.
 affects:
+  - STORE-3
+  - STORE-5
+  - STORE-9
+  - STORE-15
+  - API-3
+  - VAL-LAUNCH
   - conventions
   - STORE-1
   - API-1

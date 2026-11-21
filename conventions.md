@@ -46,24 +46,34 @@ it asked for has taken effect.
 
 **Which status a refusal gets.** One test decides it, for every rule:
 
-| What is wrong | Status |
-|---|---|
-| A request body was sent to an endpoint that takes JSON, with no `Content-Type` or one the endpoint does not support | `415` |
-| The body exceeds the size limit | `413` |
-| No JSON value could be read from the body within the limits: it is empty, not well-formed, or nested at or beyond the depth limit | `400` |
-| A JSON value was read, and is refused: its shape, a missing or empty member, inputs, validation | `422` |
-| A query parameter is malformed | `400` |
-| A request header a rule defines is malformed | `400` |
+| What is wrong | Status | Code, where no rule names a more specific one |
+|---|---|---|
+| A request body was sent to an endpoint that takes JSON, with no `Content-Type` or one the endpoint does not support | `415` | `UNSUPPORTED_MEDIA_TYPE` |
+| The body exceeds the size limit | `413` | `REQUEST_BODY_TOO_LARGE` |
+| No JSON value could be read from the body within the limits: it is empty, not well-formed, or nested at or beyond the depth limit | `400` | `INVALID_REQUEST_BODY` |
+| A JSON value was read, and is refused: its shape, a missing or empty member, inputs, validation | `422` | `INVALID_REQUEST_BODY` |
+| A query parameter is malformed | `400` | `INVALID_QUERY_PARAMETER` |
+| A request header a rule defines is malformed | `400` | `INVALID_REQUEST_HEADER` |
 
 The test covers what is wrong with the request itself: its body, its query and its
 headers. A rule that names a status for such a refusal names the one this test
 gives. Refusals about the caller or about stored state (`403` for a caller who may
 not act, `404` for something that does not exist, `409` for a conflict with the
-state of what is addressed) take the status their own rules give. Checks of the
-request alone MAY run before the caller is authorised. A check that reads stored
-state (a workflow's declared inputs, its validation) MUST run
-after the caller is authorised, whatever status it would give, so that no refusal
-tells a caller who may not see something anything about it.
+state of what is addressed) take the status their own rules give. Where such a rule
+names no code, a `403` carries `ACCESS_DENIED` and a `404` carries `NOT_FOUND`. A
+failure an implementation cannot attribute to a cause (API-7) carries
+`INTERNAL_ERROR`.
+
+Three codes for a `422` recur across rules: `INVALID_REQUEST_BODY` for a value whose
+shape or members are refused, `INVALID_INPUTS` for refused launch or turn inputs
+(MAN-15, API-2), and `VALIDATION_FAILED` for a workflow refused by validation
+(STORE-5, VAL-LAUNCH). Every refusal carries a code (API-8): the one its rule names,
+or else the one this section gives.
+
+Checks of the request alone MAY run before the caller is authorised. A check that
+reads stored state (a workflow's declared inputs, its validation) MUST run after the
+caller is authorised, whatever status it would give, so that no refusal tells a
+caller who may not see something anything about it.
 
 ## Codes
 

@@ -1,6 +1,6 @@
 ---
 rule: INT-19
-rule_hash: 73af930251cd
+rule_hash: 4a2c70198072
 ---
 
 ## What it means
@@ -29,7 +29,7 @@ POST /api/flowdrop/interrupts/{interrupt_id}/callback
 {"value": {"ok": true}}
 ```
 
-```http title="A malformed request against an identifier that does not exist" verdict="422 refused"
+```http title="A malformed request against an identifier that does not exist" verdict="422 INVALID_REQUEST_BODY"
 POST /api/flowdrop/interrupts/{interrupt_id}/callback
 
 {}

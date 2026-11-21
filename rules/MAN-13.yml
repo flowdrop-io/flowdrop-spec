@@ -8,9 +8,10 @@ summary: >-
   the run proceeds with the caller's intent missing and nothing said.
 
 normative: >-
-  Every externally reachable launch endpoint MUST refuse, with 422, a launch key that is
-  not a declared input name. The refusal MUST name the offending key and the workflow.
-  The key's value MUST NOT reach the resolved initial data.
+  Every externally reachable launch endpoint MUST refuse, with 422 and the code
+  `INVALID_INPUTS`, a launch key that is not a declared input name. The refusal MUST
+  name the offending key and the workflow. The key's value MUST NOT reach the resolved
+  initial data.
 
 posture: normative-target
 level: core

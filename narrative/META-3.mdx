@@ -19,7 +19,7 @@ A storage failure that would otherwise say exactly what broke:
 ```http title="A read whose storage layer failed" verdict="500 refused"
 GET /api/flowdrop/categories
 
-{"success": false, "error": "Failed to fetch categories"}
+{"success": false, "error": "Failed to fetch categories", "error_code": "INTERNAL_ERROR"}
 ```
 
 Nothing about the storage failure itself — its own raised message —

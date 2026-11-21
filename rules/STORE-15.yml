@@ -11,13 +11,13 @@ summary: >-
 normative: >-
   A list request MAY carry a search term. The list MUST then contain only the workflows
   whose name contains the term, compared without regard to case and matched anywhere in
-  the name. The term MUST be matched literally and carries no pattern syntax: `%` and `_`
-  match themselves and nothing else. The same filter MUST apply to the count, so the
+  the name. The term MUST be matched literally and carries no pattern syntax: `%` and
+  `_` match themselves and nothing else. The same filter MUST apply to the count, so the
   reported total describes the filtered set rather than the collection (API-6). A term
   that matches nothing MUST be answered with an empty page and a coherent pagination
   block, not a refusal and not a not-found. A term of `0` MUST be treated as an ordinary
   search term. A search parameter that is not a single scalar value MUST be refused with
-  `400`.
+  `400` and the code `INVALID_QUERY_PARAMETER`.
 
 posture: normative-target
 level: extended
@@ -26,11 +26,12 @@ profiles:
   - editor-client
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-19
   - OPEN-25
+  - OPEN-49
 
 related:
   - API-6

@@ -27,10 +27,13 @@ normative: >-
   is stamped outward exactly as an external call is, so a direction-only guard would
   hand the callback credential a person's approval prompt and resume the run as though
   someone had answered; a direction check is kept behind the type check as defence in
-  depth. The caller MUST be authorised before the interrupt is looked up. An
+  depth. The caller MUST be authorised before the interrupt is looked up. A caller
+  without the authority to resolve interrupts by callback MUST be refused with `403`
+  and the code `ACCESS_DENIED`. An
   unknown identifier MUST be answered `404` with the code `NOT_FOUND`. An
   interrupt that is not pending, or has expired, MUST be answered `409` with the code
-  `INTERRUPT_NOT_PENDING` (INT-24), so a replayed callback never resolves twice. A request omitting `value` MUST be refused `422` before the
+  `INTERRUPT_NOT_PENDING` (INT-24), so a replayed callback never resolves twice. A request omitting `value` MUST be refused `422` with the code
+  `INVALID_REQUEST_BODY` before the
   interrupt is looked up, so a malformed request reveals nothing about which
   identifiers exist.
 

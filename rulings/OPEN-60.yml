@@ -15,7 +15,8 @@ decision: >-
   A job reads one round only: a source satisfies an edge only when it is on the
   consumer's round on every loop the two share, neither behind nor ahead (SG-19,
   DATA-4, BR-6, ERR-10), and a port resolves to the newest execution on that round
-  (SG-8). A new rule, SG-21, says which round a dispatched job carries, and that a
+  (SG-8), except a `loop_back` port, which reads the tail job whose loopback edge
+  created the job. A new rule, SG-21, says which round a dispatched job carries, and that a
   job of a round that has ended, which is not ready and can no longer be satisfied on
   its own round, is skipped with the reason SUPERSEDED_ROUND. A round ends when its
   loop goes round again, or when nothing live on it can still reach a tail, which

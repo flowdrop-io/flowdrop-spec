@@ -5,13 +5,14 @@ part: II
 title: loop_back is a value on a ForEach node and a bare signal everywhere else
 
 normative: >-
-  On a ForEach node the reserved `loop_back` input MUST carry the round's item
-  result, standing in for an explicit `item_result` input wherever that is
-  absent. On every other node type the reserved `loop_back` input MUST only
-  signal that the loop goes round again (SG-7): the value is delivered on the
-  port and read by nobody, since a node with no iteration state has nothing to
-  fold it into. Where a node type declares its own port for the value, the
-  reserved injection MUST NOT apply.
+  On a ForEach node the reserved `loop_back` input MUST carry the item result of the
+  round just ended, from the tail job whose followed loopback edge created the job
+  (SG-8), standing in for an explicit `item_result` input wherever that is absent.
+  On every other node type the reserved `loop_back` input MUST only signal that the
+  loop goes round again (SG-7): the value is delivered on the port and read by
+  nobody, since a node with no iteration state has nothing to fold it into. Where a
+  node type declares its own port for the value, the reserved injection MUST NOT
+  apply.
 
 posture: normative-target
 level: extended
@@ -27,3 +28,4 @@ rulings:
 
 related:
   - SG-4
+  - SG-8

@@ -10,22 +10,24 @@ summary: >-
   or, when it runs late, on round N+1.
 
 normative: >-
-  A completed source MUST NOT satisfy a trigger, error or data edge unless it is
-  on the consumer's round: on every loop the two share, the source's round equals
-  the consumer's. A source behind the consumer carries an earlier round's answer
-  and a source ahead of it a later round's, and neither is current for the
-  consumer's round. Where the two share no loop the source MUST count as on the
-  consumer's round: a source outside every loop the consumer is in will never fire
-  again, its value is the current one forever, and gating it would hang the
-  consumer on a round that cannot arrive. More generally, a job is on a round when
-  its stamp (SG-17) equals that round on every loop both name. One round is behind
-  another when, comparing the loops both name lexicographically, outermost loop
-  first, the first loop on which they differ has the lower round there; nothing
-  nested inside that loop can overturn the verdict. A gated trigger or error edge
-  MUST leave the consumer waiting, to be skipped when its round ends (SG-21) or
-  when the run ends. A gated data port MUST leave the consumer waiting likewise.
-  A consumer that can never be filled is not failed: it ends skipped with the
-  reason `SUPERSEDED_ROUND` when its round ends (SG-21), so an author still sees it.
+  A completed source MUST NOT satisfy a trigger, error or data edge unless it is on
+  the consumer's round: on every loop the two share, the source's round equals the
+  consumer's. A source behind the consumer carries an earlier round's answer and a
+  source ahead of it a later round's, and neither is current for the consumer's
+  round. Where the two share no loop the source MUST count as on the consumer's
+  round: a source outside every loop the consumer is in will never fire again, its
+  value is the current one forever, and gating it would hang the consumer on a round
+  that cannot arrive. More generally, a job is on a round when its stamp (SG-17)
+  equals that round on every loop both name. One round is behind another when,
+  comparing the loops both name lexicographically, outermost loop first, the first
+  loop on which they differ has the lower round there; nothing nested inside that
+  loop can overturn the verdict. Loopback edges create no execution dependency
+  (DATA-5), so this test never applies to them; SG-8 says what a `loop_back` port
+  reads. A gated trigger or error edge MUST leave the consumer waiting, to be
+  skipped when its round ends (SG-21) or when the run ends. A gated data port MUST
+  leave the consumer waiting likewise. A consumer that can never be filled is not
+  failed: it ends skipped with the reason `SUPERSEDED_ROUND` when its round ends
+  (SG-21), so an author still sees it.
 
 posture: normative-target
 level: core

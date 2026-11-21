@@ -1,6 +1,6 @@
 ---
 rule: SG-8
-rule_hash: 0a92b6661e97
+rule_hash: 7518de122fe6
 ---
 
 ## What it means
@@ -20,6 +20,11 @@ not the ones the next round has since produced. Where a source sits in an
 inner loop the consumer is not in, several of its executions share the
 consumer's round, and the newest of those, the inner loop's last pass, is the
 one read.
+
+A loopback edge is the one place a value crosses from one round to the next:
+the tail runs on round N and the head's new job on round N+1. A head's
+`loop_back` port therefore reads the tail job whose loopback edge created it,
+not an execution on its own round, which could never exist.
 
 ## Example
 

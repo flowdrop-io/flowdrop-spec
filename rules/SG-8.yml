@@ -5,15 +5,17 @@ part: II
 title: A node executed more than once keys its results by occurrence
 
 normative: >-
-  A node's first execution in a run MUST be reported under its bare node
-  identifier. Each later execution MUST be reported under `{nodeId}:{n}`, where
-  `n` is that node's zero-based count of prior executions in the run. The
-  payload of a stop raised by the node MUST use the same key. Partial results
-  reported for an interrupted run MUST use an equivalent scheme. Each completed
-  execution MUST be stamped with a higher execution order than the one before
-  it. A port MUST resolve to the newest of its sources' executions that are on
-  the consumer's round (SG-19), so a job reads its own round's values even where
-  it runs after its loop has gone round again (SG-21).
+  A node's first execution in a run MUST be reported under its bare node identifier.
+  Each later execution MUST be reported under `{nodeId}:{n}`, where `n` is that
+  node's zero-based count of prior executions in the run. The payload of a stop
+  raised by the node MUST use the same key. Partial results reported for an
+  interrupted run MUST use an equivalent scheme. Each completed execution MUST be
+  stamped with a higher execution order than the one before it. A port MUST resolve
+  to the newest of its sources' executions that are on the consumer's round (SG-19),
+  so a job reads its own round's values even where it runs after its loop has gone
+  round again (SG-21). The one exception is the reserved `loop_back` port of a job
+  created by following a loopback edge: it MUST resolve to the tail job whose
+  followed edge created the job, which belongs to the round before.
 
 posture: normative-target
 level: core
@@ -31,3 +33,4 @@ related:
   - DATA-2
   - SG-19
   - SG-21
+  - SG-5

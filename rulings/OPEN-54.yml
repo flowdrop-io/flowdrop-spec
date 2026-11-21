@@ -12,7 +12,10 @@ decision: >-
   so it answers API-5's envelope with the rows as an array, pages as API-6 says, lists
   only runs the caller may view (counted in `total`), and orders them newest first by
   creation stamp, with the run id as tie-break and runs without a stamp last, so the
-  order is total and stable for offset paging. Each row carries at least `id`, `status`
+  order is total and stable for offset paging. Creation stamps compare as instants,
+  latest first; identifiers that tie compare as strings, code point by code point,
+  the greater first, since identifiers are strings (PIPE-7) and a string comparison
+  is the one every implementation gives alike. Each row carries at least `id`, `status`
   and `createdAt` as the status document publishes them, which is what makes the order
   observable. API-5 now states that `data` is an array with one element per row. API-6
   uses a `limit` of 50 when none is given, half the cap, large enough that a typical

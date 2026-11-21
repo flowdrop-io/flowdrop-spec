@@ -46,22 +46,24 @@ normative: >-
   when one of its error edges can, or, whatever its error edges, when it would be
   ready if every edge into it that can still be satisfied were: one trigger edge for
   a job with an incoming trigger edge, and otherwise one edge on every data port,
-  for a job that has one. Liveness and satisfiability are the least that meet these
-  definitions: a job that is not yet ready counts as live only through jobs that are
-  ready or have started. A job MUST NOT count as finished for this rule before the
-  jobs its followed edges create exist. A job that is not yet ready, can no longer
-  be satisfied, and whose round has ended MUST be skipped before the next scheduler
-  pass begins. This MUST hold before every scheduler pass, including the first after
-  a run resumes, and not only at the moment a round ends. A job that is ready
-  belongs to its round and MUST NOT be skipped on this ground, even after its round
-  has ended. The skip MUST be announced and recorded as BR-7 requires of a skip,
-  with the reason `SUPERSEDED_ROUND` in place of `BRANCH_NOT_ACTIVE`. The job's
-  entry (PIPE-7) MUST carry that reason in its `metadata` as `skip_reason`. Where
-  BR-7's end-of-run collection meets a job this rule has skipped, the job MUST keep
-  that reason. A loopback edge leaving a job whose round is behind the current
-  rounds MUST NOT be followed. That job's other edges MUST still be followed, and
-  the jobs they create carry its round as the first two sentences of this rule
-  require.
+  for a job that has one. Loopback and tool edges take no part in this test, as they
+  take none in readiness (DATA-5), and a job whose other incoming edges are all
+  error edges can still be satisfied only through those. Liveness and satisfiability
+  are the least that meet these definitions: a job that is not yet ready counts as
+  live only through jobs that are ready or have started. A job MUST NOT count as
+  finished for this rule before the jobs its followed edges create exist. A job that
+  is not yet ready, can no longer be satisfied, and whose round has ended MUST be
+  skipped before the next scheduler pass begins. This MUST hold before every
+  scheduler pass, including the first after a run resumes, and not only at the
+  moment a round ends. A job that is ready belongs to its round and MUST NOT be
+  skipped on this ground, even after its round has ended. The skip MUST be announced
+  and recorded as BR-7 requires of a skip, with the reason `SUPERSEDED_ROUND` in
+  place of `BRANCH_NOT_ACTIVE`. The job's entry (PIPE-7) MUST carry that reason in
+  its `metadata` as `skip_reason`. Where BR-7's end-of-run collection meets a job
+  this rule has skipped, the job MUST keep that reason. A loopback edge leaving a
+  job whose round is behind the current rounds MUST NOT be followed. That job's
+  other edges MUST still be followed, and the jobs they create carry its round as
+  the first two sentences of this rule require.
 
 posture: normative-target
 level: core

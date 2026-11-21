@@ -16,7 +16,9 @@ normative: >-
   satisfied, the edges being grouped by the input port they target. A group is
   satisfied by at least one source that has completed, is on an active branch, and
   is on the consumer's round on every loop the two share (SG-19). That is an OR
-  within a port and an AND across ports.
+  within a port and an AND across ports. A node whose incoming edges, apart from
+  loopback and tool edges, are all error edges is ready only once one of them is
+  satisfied (ERR-10); having no data port does not make it ready.
 
 posture: normative-target
 level: core
@@ -35,3 +37,4 @@ related:
   - DATA-5
   - SG-19
   - SG-21
+  - ERR-10

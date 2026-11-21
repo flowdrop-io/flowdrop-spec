@@ -1,6 +1,6 @@
 ---
 rule: INT-24
-rule_hash: 24ad3f772f78
+rule_hash: bf0998a33f68
 ---
 
 ## What it means
@@ -29,6 +29,12 @@ status behind. A node withdraws its own question when the call it was waiting on
 never went out, or when the arguments it asked about have changed, and a run that
 ends some other way withdraws every question it left open. None of these ends a
 run a second time.
+
+Inward signals are mostly off limits to this cancel. A paused run's pause
+signal is its resume key, and a pending cancel signal is a cancellation already
+accepted: withdrawing either would strand the run or quietly undo a cancel, so
+both are refused with codes of their own. Only a pause request that a running
+run has not yet acted on can be withdrawn.
 
 The cancel route checks who is asking before it looks at anything else. A
 caller who may not cancel the run gets the same `403` whether the interrupt is

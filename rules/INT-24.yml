@@ -36,7 +36,12 @@ normative: >-
   (INT-16 answers unknown runs alike). A pending pause signal of a paused run MUST NOT
   be cancelled by a caller: it is that run's resume key (INT-5), and only a resume
   (INT-16) or a cancel of the run (INT-25) settles it. A cancel of one MUST be refused
-  with `409` and the code `PAUSE_SIGNAL_NOT_CANCELLABLE`. A cancel that takes effect
+  with `409` and the code `PAUSE_SIGNAL_NOT_CANCELLABLE`. A pending cancel signal MUST
+  NOT be cancelled by a caller either: withdrawing it would undo a cancellation already
+  accepted for the run (INT-16), which a run that is not paused observes at its next
+  job boundary (INT-5). A cancel of one MUST be refused with `409` and the code
+  `CANCEL_SIGNAL_NOT_CANCELLABLE`. A pending pause signal of a run that is not paused
+  MAY be cancelled: it withdraws a request the run has not yet observed. A cancel that takes effect
   MUST set the interrupt `cancelled` and MUST answer `200` with the interrupt's new
   status, `cancelled`, as `data.status` in the standard `{success: true, data}`
   envelope. The callback route (INT-19) MUST NOT cancel an

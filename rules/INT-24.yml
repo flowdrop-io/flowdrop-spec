@@ -21,7 +21,9 @@ normative: >-
   interrupt, exactly one takes effect. An answer or a cancel that finds the interrupt no
   longer `pending`, having lost that race or arrived after it, MUST be refused with
   `409`. An implementation MAY let a caller cancel a pending interrupt.
-  A cancel that takes effect MUST set the interrupt `cancelled`. Cancelling an
+  A cancel that takes effect MUST set the interrupt `cancelled` and MUST answer `200`
+  with the interrupt's new status, `cancelled`, as `data.status` in the standard
+  `{success: true, data}` envelope. Cancelling an
   interrupt that belongs to a run, raised by it or addressed to it, MUST be refused
   with `403` to a caller who lacks the authority to cancel that run, because cancelling
   an outward interrupt ends the run it holds open (INT-18). A pending pause signal of a
@@ -58,3 +60,4 @@ related:
   - RT-GATE-4
   - STORE-11
   - INT-25
+  - API-9

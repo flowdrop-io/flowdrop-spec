@@ -29,7 +29,8 @@ normative: >-
   `pipeline_id`; PIPE-5), `pipeline_logs` (`GET`, `pipeline_id`), `job` (`GET`,
   `job_id`; PIPE-5, PIPE-7), `pipeline_cancel`, `pipeline_pause` and `pipeline_resume`
   (`POST`, `pipeline_id`; INT-16), `interrupt_resolve` (`POST`, `interrupt_id`; INT-3),
-  `interrupt_callback` (`POST`, `interrupt_id`; INT-19), `snapshots` (`GET`, no
+  `interrupt_callback` (`POST`, `interrupt_id`; INT-19), `interrupt_cancel` (`POST`,
+  `interrupt_id`; INT-24), `snapshots` (`GET`, no
   variables; SNAP-1, SNAP-2), `snapshot` (`GET`, `execution_id`; SNAP-1, SNAP-2),
   `snapshot_save` (`POST`, no variables; SNAP-1) and `snapshot_delete` (`DELETE`,
   `execution_id`; SNAP-1, SNAP-2). A query parameter a rule defines is added by the
@@ -58,6 +59,7 @@ related:
   - PIPE-5
   - INT-16
   - INT-19
+  - INT-24
   - SNAP-1
   - API-11
   - API-12

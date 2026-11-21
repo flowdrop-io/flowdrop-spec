@@ -19,8 +19,8 @@ decision: >-
   interrupt (INT-20, RT-GATE-3) is not a cancel and does not end the run. INT-24
   lists the interrupt statuses (`pending`, `resolved`, `cancelled`, `expired`),
   makes leaving `pending` a single atomic change so an answer and a cancel racing
-  have one winner and the loser gets `409`, and defines the cancel: it takes the
-  authority to cancel the run the interrupt belongs to, because it can end that run;
+  have one winner and the loser gets `409`, and defines the cancel: it answers `200` with the interrupt's new status
+  on the route API-9 names `interrupt_cancel`, and it takes the authority to cancel the run the interrupt belongs to, because it can end that run;
   the callback route can never cancel; a paused run's pause signal cannot be
   cancelled on its own, since it is the resume key. A run that reaches a terminal
   outcome settles its still-pending outward interrupts as `cancelled`, without a

@@ -1,6 +1,6 @@
 ---
 rule: INT-24
-rule_hash: 2340cf8b7251
+rule_hash: 591975223f64
 ---
 
 ## What it means
@@ -34,9 +34,11 @@ run a second time.
 
 An approval prompt, answered and cancelled at the same moment.
 
-```json title="The cancel wins the change from pending" verdict="cancelled"
-{ "id": "…", "status": "cancelled" }
+```json title="The cancel wins the change from pending" verdict="200 cancelled"
+{ "success": true, "data": { "id": "…", "status": "cancelled" } }
 ```
+
+The cancel is sent to the route API-9 names `interrupt_cancel`.
 
 ```json title="The answer that arrived second, on whichever route it came" verdict="409 refused"
 {"value": true}

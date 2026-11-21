@@ -17,7 +17,7 @@ decision: >-
   variable names. The names cover the routes a rule already defines: the launch, the
   workflow's runs list, the run and status documents, the run's jobs and job status
   summary, a single job, the run's log, the three signals, human and machine
-  interrupt resolution, and the snapshot list, read, save and delete. Query
+  interrupt resolution, the cancel of an interrupt (INT-24), and the snapshot list, read, save and delete. Query
   parameters stay defined by the rules. The document is the same for every caller
   and carries no tenant data, credentials or software version; it changes no route's
   authorisation, and clients never follow a template off the document's origin, so a

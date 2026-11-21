@@ -18,7 +18,9 @@ decision: >-
   uses a `limit` of 50 when none is given, half the cap, large enough that a typical
   list fills from one page and within the cap; and it raises a `limit` below 1 to 1,
   the nearest value in range, as the cap takes the nearest value at the other end, so
-  paging always advances. Cursor pagination for lists that change while read is
+  paging always advances. A `limit` or `offset` that is not an integer is corrected
+  too, `limit` to the default and `offset` to 0, never refused, consistent with
+  API-6's rule that paging is never refused. Cursor pagination for lists that change while read is
   recorded in DEFERRED.md.
 affects:
   - API-12

@@ -1,6 +1,6 @@
 ---
 rule: API-6
-rule_hash: 865d86393e7c
+rule_hash: b6326d18426f
 ---
 
 ## What it means
@@ -15,7 +15,11 @@ The correction goes to the nearest value in range at both ends. A `limit` above
 100 becomes 100; a `limit` of 0 or below becomes 1. The lower bound matters as much
 as the cap: with a `limit` of 0 a page holds no rows, `offset + limit` never grows,
 and `has_more` would stay true for a client that pages until it turns false. A
-request that names no `limit` gets 50, and is told so.
+request that names no `limit` gets 50, and is told so. A `limit` that is not an
+integer at all, such as `limit=ten` or `limit=2.5`, is treated the same way and
+gets 50; an `offset` that is not an integer gets 0. Paging is the one place a
+malformed query parameter is corrected rather than refused, so a client's bad
+paging value costs it a page, never the request.
 
 `total` is counted before pagination is applied, and under whatever filter
 the request carries. A filtered page's total describes the filtered set, not

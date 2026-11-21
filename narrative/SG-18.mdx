@@ -1,6 +1,6 @@
 ---
 rule: SG-18
-rule_hash: 5b819c2bfd6d
+rule_hash: 8b048349494b
 ---
 
 ## What it means
@@ -13,53 +13,105 @@ round 0; without that reset an inner loop would spend its whole budget once
 for the entire run, and a round number on the inner loop would mean nothing
 across different passes of the outer one.
 
-Where two loops share nodes without one containing the other — including two
-heads whose bodies turn out identical — there is no consistent way to assign
-a round to the shared nodes, and the engine does not refuse the workflow
-over it. It merges the two into one coarser loop over the union of their
-bodies, keyed by whichever head has the larger body, tied lexicographically.
-The merge is sound rather than a compromise: a coarser loop never claims two
-nodes are in different rounds where the topology cannot say so. Both a merge
-like this and a loopback edge that closes no cycle are surfaced to the
-author as static diagnostics on the workflow, not as run-time warnings —
-each is a property of the graph itself, not of any one run of it.
+Nesting has one condition: no tail of the outer loop may lie inside the inner
+loop's body. Such a tail does two things when it completes. It starts the
+outer loop's next round, which resets the inner loop, and it continues the
+inner loop's current round along its forward edges. The reset and the inner
+round it interrupts would race, so the two loops are merged instead. A
+ForEach inside a ForEach does not meet this: the outer tail sits after the
+inner loop, not inside it.
+
+Where two loops share nodes without one containing the other, including two
+heads whose bodies turn out identical, there is no consistent way to assign
+a round to the shared nodes. With bodies computed as SG-16 computes them,
+this happens where a cycle can be entered at two different nodes. The engine
+does not refuse the workflow over it. It merges the loops into one coarser
+loop over the union of their bodies, keyed by whichever head has the larger
+body, ties going to the head that sorts first. Every loopback edge of the
+merged loops then turns that one loop.
+
+Merging can make new overlaps, so it runs in steps: each step merges every
+group of loops that call for it at once, and steps repeat until none do.
+Merging a whole group at once, rather than pair by pair, keeps the result
+independent of the order the pairs were found in. The merge is sound rather
+than a compromise: a coarser loop never claims two nodes are in different
+rounds where the topology cannot say so. Every merge, and every loopback edge
+that closes no cycle, is surfaced to the author as a static diagnostic on the
+workflow, not as a run-time warning: each is a property of the graph itself,
+not of any one run of it.
 
 ## Example
 
 An inner loop nested inside an outer one:
 
 ```json title="An inner loop nested inside an outer one"
-[
-  {"source": "outer_head", "target": "inner_head"},
-  {"source": "inner_head", "target": "inner_tail"},
-  {"source": "inner_tail", "target": "outer_tail"},
-  {"source": "inner_tail", "target": "inner_head"},
-  {"source": "outer_tail", "target": "outer_head"}
-]
+{
+  "edges": [
+    {"source": "outer_head", "target": "inner_head"},
+    {"source": "inner_head", "target": "inner_tail"},
+    {"source": "inner_tail", "target": "outer_tail"}
+  ],
+  "loopbacks": [
+    {"source": "inner_tail", "target": "inner_head"},
+    {"source": "outer_tail", "target": "outer_head"}
+  ]
+}
 ```
 
 ```json title="The two loops the graph resolves to" verdict="distinct"
 {"inner_head": ["inner_head", "inner_tail"], "outer_head": ["inner_head", "inner_tail", "outer_head", "outer_tail"]}
 ```
 
-The shared node `inner_tail` belongs to both loops, `outer_head` and
-`inner_head`. Two loops that overlap without either containing the
-other resolve differently:
+The shared node `inner_tail` belongs to both loops, and the outer tail lies
+outside the inner body. A cycle that can be entered at two nodes resolves
+differently:
 
-```json title="Two loops sharing one node, neither containing the other"
-[
-  {"source": "head_a", "target": "shared"},
-  {"source": "head_b", "target": "shared"},
-  {"source": "shared", "target": "tail_a"},
-  {"source": "shared", "target": "tail_b"},
-  {"source": "tail_a", "target": "head_a"},
-  {"source": "tail_b", "target": "head_b"}
-]
+```json title="One cycle with two entries"
+{
+  "edges": [
+    {"source": "trigger", "target": "a"},
+    {"source": "trigger", "target": "b"},
+    {"source": "a", "target": "x"},
+    {"source": "b", "target": "x"}
+  ],
+  "loopbacks": [
+    {"source": "x", "target": "a"},
+    {"source": "x", "target": "b"}
+  ]
+}
 ```
 
-```json title="What the two merge into" verdict="merged"
-{"head_a": ["head_a", "head_b", "shared", "tail_a", "tail_b"]}
+```json title="What the two loops merge into" verdict="merged"
+{"a": ["a", "b", "x"]}
 ```
 
-Both bodies are the same size, so the lexicographic tie-break decides:
-`head_a` sorts first and survives as the merged loop's key.
+The bodies `{a, x}` and `{b, x}` share `x` and neither contains the other.
+Both hold two nodes, so the tie-break decides: `a` sorts first and keys the
+merged loop. An outer tail inside a nested loop merges as well:
+
+```json title="An outer loop whose tail lies inside the inner loop"
+{
+  "edges": [
+    {"source": "trigger", "target": "a"},
+    {"source": "a", "target": "b"},
+    {"source": "b", "target": "c"},
+    {"source": "c", "target": "d"}
+  ],
+  "loopbacks": [
+    {"source": "c", "target": "a"},
+    {"source": "d", "target": "b"}
+  ]
+}
+```
+
+```json title="What the two loops merge into" verdict="merged"
+{"a": ["a", "b", "c", "d"]}
+```
+
+The bodies are `{a, b, c, d}` and `{b, c, d}`, so the second is nested in the
+first, but `c`, a tail of the outer loop, lies inside it: when `c` completes,
+it would start the outer loop's next round and continue to `d` in the inner
+loop's current round. One merged loop, keyed by `a`, has a single round
+instead. A ForEach whose `completed` port is wired straight into the outer
+ForEach's loopback edge is this shape too: the inner head is then a tail of
+the outer loop.

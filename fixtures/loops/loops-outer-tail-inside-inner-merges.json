@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema.json",
+  "title": "An outer tail inside a nested loop merges the two loops",
+  "rules": [
+    "SG-16",
+    "SG-18"
+  ],
+  "operation": "resolve-loops",
+  "given": {
+    "edges": [
+      {
+        "source": "trigger",
+        "target": "a"
+      },
+      {
+        "source": "a",
+        "target": "b"
+      },
+      {
+        "source": "b",
+        "target": "c"
+      },
+      {
+        "source": "c",
+        "target": "d"
+      }
+    ],
+    "loopbacks": [
+      {
+        "source": "c",
+        "target": "a"
+      },
+      {
+        "source": "d",
+        "target": "b"
+      }
+    ]
+  },
+  "expect": {
+    "loops": {
+      "a": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    }
+  },
+  "note": "c is the outer loop's tail and lies in the inner loop's body, so its completion would both start the outer loop's next round and continue the inner loop's current one."
+}

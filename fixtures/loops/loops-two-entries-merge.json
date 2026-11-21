@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema.json",
+  "title": "A cycle entered at two heads is one merged loop",
+  "rules": [
+    "SG-18"
+  ],
+  "operation": "resolve-loops",
+  "given": {
+    "edges": [
+      {
+        "source": "trigger",
+        "target": "a"
+      },
+      {
+        "source": "trigger",
+        "target": "b"
+      },
+      {
+        "source": "a",
+        "target": "x"
+      },
+      {
+        "source": "b",
+        "target": "x"
+      }
+    ],
+    "loopbacks": [
+      {
+        "source": "x",
+        "target": "a"
+      },
+      {
+        "source": "x",
+        "target": "b"
+      }
+    ]
+  },
+  "expect": {
+    "loops": {
+      "a": [
+        "a",
+        "b",
+        "x"
+      ]
+    }
+  },
+  "note": "Both bodies hold two nodes, so the lexicographic tie-break keys the merged loop by a."
+}

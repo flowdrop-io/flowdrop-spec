@@ -25,8 +25,14 @@ decision: >-
   client prefix, matching STORE-2's floor for a name. Claims are kept at least 24
   hours, long enough for a client to retry after a crash or an outage through a
   night; support and retention are advertised in the discovery document (API-9) as
-  `idempotent_launch.retention_seconds`. "In flight" is read as "the claiming launch
-  has not been answered", which for an asynchronous launch is until the run is
-  persisted (API-10) and for a synchronous one until it finishes.
+  `idempotent_launch.retention_seconds`. A claim is in flight until the claiming
+  launch is answered or persists its run, whichever comes first. Ending it at persistence means a launch that saved its run and then
+  crashed before answering does not hold its key: its claim takes the answer API-10
+  gives for that run, and a retry gets that answer replayed. A claim with no persisted
+  run is released five minutes after it was made, a bound well above the time a
+  launch spends before it saves its run and close to how long a client's retries back
+  off, and the launch that made it may not persist a run afterwards, so the release
+  never lets two runs start. Retention counts from the moment a claim stops being in
+  flight.
 affects:
   - API-11

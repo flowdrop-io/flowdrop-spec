@@ -11,23 +11,29 @@ summary: >-
 
 normative: >-
   An implementation MUST publish a discovery document. The document MUST be a JSON
-  object, answered as the whole body of a `GET` request. An implementation MUST serve it
-  at the path `/.well-known/flowdrop` on its origin, unless it cannot serve that path,
-  as when it is mounted under a sub-path or is one of several on one origin. Such an
-  implementation MUST instead give its clients the document's URL directly. A client
-  MUST accept a configured discovery URL. A client with no configured URL MUST request
-  the default path. The document MUST carry `endpoints`, an object mapping route names
-  to URI templates. Each template MUST be a path-absolute URI template of level 1, and
-  MUST NOT carry a query component. A client MUST resolve an expanded template against
-  the discovery document's URL. An identifier an implementation issues for a route
-  variable MUST NOT be `.` or `..`. A client MUST refuse to expand a template with
-  either value, because level-1 expansion leaves both unencoded and resolution removes
-  them as dot-segments, so the request would reach another path. A route the
-  implementation does not serve MUST have no key in `endpoints`. A route name fixes the
-  route's HTTP method and its template variables. A template MUST use every variable its
-  route name lists, and no other. The route names, each with its method, variables and
-  the rules that define the route, are `workflow_run` (`POST`, `workflow_id`; MAN-13,
-  MAN-15, VAL-LAUNCH), `workflow_pipelines` (`GET`, `workflow_id`), `pipeline` and
+  object, served with the media type `application/json` as the whole body of the answer
+  to a `GET` request. It departs from the `{success, data}` envelope other answers carry
+  because it is not the result of an operation: a client reads it before it knows any
+  route, as it reads other well-known metadata documents, and it has no refusal of its
+  own to tell apart from a result. The document MUST be served to a request that carries
+  no credentials. An implementation MUST serve it at the path `/.well-known/flowdrop` on
+  its origin, unless it cannot serve that path, as when it is mounted under a sub-path
+  or is one of several on one origin. Such an implementation MUST instead give its
+  clients the document's URL directly. A client MUST accept a configured discovery URL.
+  A client with no configured URL MUST request the default path. The document MUST carry
+  `endpoints`, an object mapping route names to URI templates. Each template MUST be a
+  path-absolute URI template of level 1, and MUST NOT carry a query component. A client
+  MUST resolve an expanded template against the discovery document's URL, which is the
+  URL the client requested. A client MUST NOT follow a redirect of the discovery request
+  to another origin. An identifier an implementation issues for a route variable MUST
+  NOT be `.` or `..`. A client MUST refuse to expand a template with either value,
+  because level-1 expansion leaves both unencoded and resolution removes them as
+  dot-segments, so the request would reach another path. A route the implementation does
+  not serve MUST have no key in `endpoints`. A route name fixes the route's HTTP method
+  and its template variables. A template MUST use every variable its route name lists,
+  and no other. The route names, each with its method, variables and the rules that
+  define the route, are `workflow_run` (`POST`, `workflow_id`; MAN-13, MAN-15,
+  VAL-LAUNCH), `workflow_pipelines` (`GET`, `workflow_id`), `pipeline` and
   `pipeline_status` (`GET`, `pipeline_id`; PIPE-1), `pipeline_jobs` and
   `pipeline_job_status` (`GET`, `pipeline_id`; PIPE-5), `pipeline_logs` (`GET`,
   `pipeline_id`), `job` (`GET`, `job_id`; PIPE-5, PIPE-7), `pipeline_cancel`,

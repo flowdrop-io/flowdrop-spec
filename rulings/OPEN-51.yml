@@ -27,6 +27,10 @@ decision: >-
   recorded in DEFERRED.md, not rule text. No identifier is `.` or `..`, and a client refuses to expand a template
   with either: level-1 expansion leaves both unencoded, and resolution (RFC 3986
   section 5.2.4) removes them as dot-segments, which would send the request to
-  another path.
+  another path. The base URL is the URL the client requested, and a client does not follow
+  a redirect of the discovery request to another origin. The document is served as
+  `application/json` to a request without credentials, since by rule it carries
+  nothing secret, and without the `{success, data}` envelope: it is not the result of
+  an operation, and has no refusal to tell apart from a result.
 affects:
   - API-9

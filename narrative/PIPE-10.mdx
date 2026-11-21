@@ -1,6 +1,6 @@
 ---
 rule: PIPE-10
-rule_hash: 923955eec90f
+rule_hash: 5761faba5d6f
 ---
 
 ## What it means
@@ -35,6 +35,14 @@ that was handed out — claimed by a worker, executing, parked on outside work,
 or waiting on a question it asked — may have left a trace somewhere, and
 becomes `cancelled`. An interrupted job sits with the polling one for that
 reason: its question went out, just as the polling job's request did.
+
+A paused run has not ended, so none of this touches it: its waiting jobs stay
+as they are, ready for the resume. And a final status is final. A cancel lets
+the job in flight finish first, so that job keeps the status it earned. A run
+that fails does not wait for work still running beside the failure; those jobs
+are `cancelled` at once, and if one of them later comes back with a result, the
+result is dropped. It changes no state and wakes no downstream node: the run's
+outcome is already recorded and announced. At most it shows up in a log.
 
 Two words an execution can answer look like run statuses and are not.
 `queued` is what an asynchronous launch says at once (ORC-12): the run behind

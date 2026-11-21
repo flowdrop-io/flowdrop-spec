@@ -1,0 +1,83 @@
+---
+rule: API-11
+rule_hash: 444edfca604b
+---
+
+## What it means
+
+A client that launches a run on another implementation cannot always tell whether
+its launch arrived. The connection drops after the request went out, or the client
+crashes before it reads the answer. Retrying blindly may start the workflow twice;
+not retrying may start it never. A key sent with the launch settles it: the retry
+carries the same key, and the implementation answers it with the first launch's
+answer rather than a second run.
+
+The rule is optional, because keeping keys needs storage that not every
+implementation has. An implementation that keeps them says so in its discovery
+document (API-9), with how long it keeps them, so a client can tell an
+implementation that runs a retried launch exactly once from one that may run it
+again.
+
+**What counts as the same key.** A key belongs to one caller, one tenant and one
+workflow's launch route. Another caller sending the same string has sent a different
+key, and gets an ordinary launch, never a refusal: a refusal would tell that caller
+the key is already in use by someone.
+
+**What a retry gets.** A retry with the same body and query parameters starts
+nothing. If the first launch has been answered, the retry gets that answer again
+(status and body) with `Idempotent-Replayed: true`, even if the run has finished or
+been cancelled since: the answer says what the launch did, not where the run is
+now. If the first launch is still being handled, the retry is told so with `409`
+and tries again later. Bodies are compared as JSON values, so a client that
+re-serialises its body with its members in another order or `1.0` for `1` is still
+sending the same body.
+
+**What a mistake gets.** The same key with a different body is a client bug, most
+often a key reused for a second launch, and is refused with `422` rather than
+replayed, because replaying would hand back the answer to a request the client did
+not send this time.
+
+**What a refusal leaves.** Only a launch that started a run holds on to its key. A
+launch refused because its inputs were wrong or its workflow failed validation
+releases the key, so the client can fix the cause and launch again with the same
+key.
+
+## Example
+
+The `workflow_run` route, with a key, and a retry after the first answer was lost.
+
+```http title="The first launch" verdict="202 queued"
+POST /api/flowdrop/workflow/{workflow_id}/run
+Idempotency-Key: "6f1c2b8e-1d2a-4c55-9a51-0b7e4f1d9e20"
+
+{"success": true, "data": {"execution_id": "4711", "status": "queued"}}
+```
+
+```http title="The same launch, retried with the same key and body" verdict="202 replayed"
+POST /api/flowdrop/workflow/{workflow_id}/run
+Idempotency-Key: "6f1c2b8e-1d2a-4c55-9a51-0b7e4f1d9e20"
+
+{"success": true, "data": {"execution_id": "4711", "status": "queued"}}
+```
+
+The retry carries `Idempotent-Replayed: true` and names the same run; no second run
+exists. Sent with a different body, the same key is refused with `422`
+`IDEMPOTENCY_KEY_REUSED`.
+
+```json title="What the implementation adds to its discovery document"
+{"idempotent_launch": {"retention_seconds": 86400}}
+```
+
+## Why
+
+**At least 255 characters.** A key is usually a UUID, 36 characters, sometimes with
+a prefix the client adds to tell its own retries apart. 255 leaves room for both
+with a wide margin, and is the same floor a workflow's name has (STORE-2). A
+floor, not a ceiling: an implementation may accept longer keys, and a client that
+stays within 255 is accepted everywhere.
+
+**At least 24 hours.** The retries this rule exists for come after a timeout, a
+crash or an outage. A client that restarts reaches its unfinished launches within
+hours, and a day covers an outage that lasts through a night. A key kept for less
+would expire under exactly the retries it is for. An implementation that keeps keys
+longer says so in `retention_seconds`.

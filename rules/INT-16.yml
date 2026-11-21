@@ -12,9 +12,12 @@ summary: >-
 normative: >-
   The signal API MUST refuse in three distinguishable ways, all with `409`, each
   carrying a stable machine-readable code beside its human-readable message: the run
-  is in a terminal state and cannot be signalled or resumed (`PIPELINE_TERMINAL`); an
-  inward signal is already pending for the run (`INWARD_SIGNAL_ALREADY_PENDING`); and
-  there is no active pause to resume (`NO_ACTIVE_PAUSE`). A client can classify a
+  is in a terminal state and cannot be signalled or resumed (`PIPELINE_TERMINAL`); the
+  signal would join one already pending for the run (`INWARD_SIGNAL_ALREADY_PENDING`);
+  and there is no active pause to resume (`NO_ACTIVE_PAUSE`). A cancel MUST be refused
+  with `INWARD_SIGNAL_ALREADY_PENDING` only while another cancel signal is pending for
+  the run. A pause MUST be refused with it while any inward signal is pending for the
+  run. A cancel accepted for a paused run ends it at once (INT-25). A client can classify a
   refusal by that code; the message wording is not a contract and an implementation
   MAY change it. A refusal MUST answer with the error envelope (API-1). A newly
   created cancel or pause signal MUST be answered `202`. A resume that resolved a
@@ -31,13 +34,15 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-18
   - OPEN-25
+  - OPEN-48
 
 related:
   - API-1
   - API-8
   - INT-5
+  - INT-25

@@ -1,0 +1,26 @@
+id: OPEN-48
+headline: "A cancel ends a paused run at once instead of being refused."
+question: >-
+  INT-16 refused a new inward signal while any was pending, and a paused run keeps
+  its pause signal pending as its resume key (INT-5). So a cancel sent to a paused
+  run was refused with `INWARD_SIGNAL_ALREADY_PENDING`, and the operator had to
+  resume the run, letting its nodes execute again, before a cancel could land.
+decided: "2026-11-21"
+decision: >-
+  A cancel is refused with `INWARD_SIGNAL_ALREADY_PENDING` only while another cancel
+  is pending; a pause is still refused while any inward signal is pending. A cancel
+  accepted for a paused run, whatever paused it (a pause signal, a budget, an
+  outward interrupt), ends the run at once (INT-25): no engine loop is running to
+  observe it at a job boundary, and none is started. The cancel claims the run by one
+  atomic change from paused to cancelled, against a resume signal, an interrupt
+  answer and a worker's auto-resume alike; whichever claims the run first wins, and
+  a resume that loses is refused with `PIPELINE_TERMINAL`. Ending the run cancels its
+  pause signal, active jobs and pending outward interrupts, marks the cancel signal
+  `resolved`, and announces the outcome once as INT-5 announces a cancel, answering
+  `202`. The ending survives a crash without a second announcement. A run with a
+  cancel pending is never left paused: the cancel is observed instead.
+affects:
+  - INT-5
+  - INT-16
+  - INT-24
+  - INT-25

@@ -19,7 +19,8 @@ normative: >-
   signal MUST pause the run and MUST announce only the pause, with no completion
   announcement. The engine MUST then answer with status `paused` and the same metadata
   keys. It MUST leave the signal record pending, because that record is the run's
-  resume key.
+  resume key. A cancel accepted while the run is paused is not observed here, since no
+  loop is running: INT-25 ends that run at once.
 
 posture: normative-target
 level: core
@@ -27,11 +28,13 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-48
 
 related:
   - INT-17
   - ORC-15
+  - INT-25

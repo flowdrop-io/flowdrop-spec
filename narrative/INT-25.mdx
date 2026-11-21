@@ -1,0 +1,54 @@
+---
+rule: INT-25
+rule_hash: 15856a89b55b
+---
+
+## What it means
+
+A running run notices a cancel at the next job boundary (INT-5). A paused run
+has no boundary coming: nothing is executing, and nothing will until someone
+resumes it. Asking the operator to resume a run in order to cancel it would set
+its nodes running again, side effects included, in the window before the cancel
+is noticed. That is the opposite of what a cancel asks for, so the cancel ends a
+paused run itself.
+
+It does not matter what paused the run. A pause signal, a budget that ran out,
+a question waiting for an answer: in each case the run is cancelled where it
+stands. The pause signal that was its resume key is set `cancelled`, its open
+questions are withdrawn, its unfinished jobs are cancelled, and it is announced
+exactly as any other cancel, once.
+
+A paused run can be resumed in three ways at the moment someone cancels it: a
+resume request, an answer to the question it was waiting on, or a worker picking
+up a run its budget paused. Exactly one of them, or the cancel, gets the run. If
+a resume gets there first, the run is running again and the cancel lands at the
+next job boundary as usual. If the cancel gets there first, the run is over, and
+the resume is refused.
+
+The last clause closes a gap from the other side. A cancel accepted while the
+run was still running must not be swallowed by a pause that happens before the
+next boundary is checked. Whatever would have paused the run, the pending cancel
+wins.
+
+## Example
+
+A run paused by a pause signal, then cancelled.
+
+```http title="Cancelling the paused run" verdict="202 accepted"
+POST /flowdrop/api/pipelines/{pipeline}/cancel
+
+{}
+```
+
+```json title="The run straight afterwards, before any worker has looked at it" verdict="cancelled"
+{ "status": "cancelled" }
+```
+
+```http title="A resume sent a moment later" verdict="409 PIPELINE_TERMINAL"
+POST /flowdrop/api/pipelines/{pipeline}/resume
+
+{}
+```
+
+No job ran between the cancel and the run being cancelled, and the run's pause
+signal now reads `cancelled`.

@@ -26,7 +26,7 @@ POST /flowdrop/api/pipelines/{pipeline}/resume
 {}
 ```
 
-```http title="Cancelling a pipeline that already has a signal pending" verdict="409 INWARD_SIGNAL_ALREADY_PENDING"
+```http title="Cancelling a pipeline that already has a cancel pending" verdict="409 INWARD_SIGNAL_ALREADY_PENDING"
 POST /flowdrop/api/pipelines/{pipeline}/cancel
 
 {}

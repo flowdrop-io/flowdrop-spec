@@ -1,0 +1,57 @@
+id: INT-25
+family: RT-INT
+part: II
+
+title: A cancel ends a paused run at once
+
+summary: >-
+  A paused run has no engine loop to observe a cancel at a job boundary, and making
+  the operator resume it first would run its nodes again before the cancel lands. So
+  the cancel ends it directly, with nothing executed in between, and announces it
+  exactly as any other cancel.
+
+normative: >-
+  A paused run is one whose engine loop has stopped on a pause: by an inward pause
+  signal, by a budget (ORC-10), or by an outward interrupt. A cancel signal accepted
+  for a paused run MUST end the run without waiting for a job boundary, because no
+  engine loop is running to observe it (INT-5). The cancel MUST claim the run by one
+  atomic change from paused to cancelled. That claim MUST be atomic against every way
+  the run can resume: a resume signal (INT-16), an answer to an interrupt the run waits
+  on (INT-3), and a worker's auto-resume (INT-12). Where a resume claims the run first,
+  the run is running again, and the cancel MUST be observed at its next job boundary
+  (INT-5). Where the cancel claims the run first, a resume signal MUST be refused with
+  `PIPELINE_TERMINAL` (INT-16), an answer to one of the run's outward interrupts MUST
+  be refused with `409` (INT-24), and a worker MUST NOT auto-resume the run. Once the
+  cancel has claimed the run, a job of the run MUST NOT start. Ending the run MUST stamp its
+  execution time, set its pending pause signal, if any, `cancelled`, set the cancel
+  signal `resolved`, cancel its active jobs, and set its pending outward interrupts
+  `cancelled` (INT-24). The outcome MUST be announced as INT-5 announces a cancel: a
+  cancellation event and one completion announcement carrying the cancelled status
+  (ORC-15). The cancel MUST be answered `202` (INT-16). Ending the run MUST hold
+  across a crash: an implementation stopped part-way MUST complete the remaining steps
+  afterwards, and MUST NOT announce the outcome a second time. A run with a cancel
+  signal pending MUST NOT be left paused. Where it would pause, by a pause
+  signal, a budget or an interrupt, the cancel MUST be observed instead, ending the run
+  as INT-5 requires, with its pending pause signal, if any, set `cancelled`.
+
+posture: normative-target
+level: core
+profiles:
+  - runtime
+
+added: "1.1"
+changed: "1.1"
+
+rulings:
+  - OPEN-48
+
+related:
+  - INT-3
+  - INT-5
+  - INT-11
+  - INT-12
+  - INT-16
+  - INT-17
+  - INT-24
+  - ORC-10
+  - ORC-15

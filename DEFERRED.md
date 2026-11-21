@@ -84,7 +84,7 @@ a decision.
 | RT-ORC | 16 | 1 |
 | RT-BR | 7 | 0 |
 | RT-DATA | 12 | 0 |
-| RT-INT | 21 | 1 |
+| RT-INT | 22 | 1 |
 | RT-GATE | 14 | 1 |
 | RT-TOOL | 10 | 0 |
 | RT-SG | 20 | 0 |

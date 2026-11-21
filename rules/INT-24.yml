@@ -26,7 +26,7 @@ normative: >-
   with `403` to a caller who lacks the authority to cancel that run, because cancelling
   an outward interrupt ends the run it holds open (INT-18). A pending pause signal of a
   paused run MUST NOT be cancelled by a caller: it is that run's resume key (INT-5), and
-  only a resume settles it (INT-16). The callback route (INT-19) MUST NOT cancel an
+  only a resume (INT-16) or a cancel of the run (INT-25) settles it. The callback route (INT-19) MUST NOT cancel an
   interrupt: whatever a remote posts there is an answer, a refusal included. A declined
   confirmation gate is an answer too (RT-GATE-4), and leaves its interrupt `resolved`.
   A node that withdraws its own interrupt where a rule tells it to (INT-20, RT-GATE-3)
@@ -45,6 +45,7 @@ changed: "1.1"
 
 rulings:
   - OPEN-46
+  - OPEN-48
 
 related:
   - INT-16
@@ -56,3 +57,4 @@ related:
   - RT-GATE-3
   - RT-GATE-4
   - STORE-11
+  - INT-25

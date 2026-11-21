@@ -1,6 +1,6 @@
 ---
 rule: INT-16
-rule_hash: c061533e78df
+rule_hash: ed66f7c87d59
 ---
 
 ## What it means
@@ -11,6 +11,14 @@ the status alone cannot tell an operator which of the three happened; the
 forever — API-8 covers that guarantee for two of the three codes here; the
 third, `PIPELINE_TERMINAL`, is the same contract applied to a run that has
 already finished.
+
+The pending-signal refusal is not symmetrical. A pause is refused while any
+signal is pending, because a pause on top of a pending cancel or a pending pause
+has nothing left to do. A cancel is refused only while another cancel is
+pending. A paused run's pause signal stays pending as its resume key, and a
+cancel refused because of it would force the operator to resume the run, and run
+its nodes again, just to stop it. The cancel ends the paused run directly instead
+(INT-25).
 
 Success is not one code either: creating a new signal and resolving one
 that already existed are different events on the same endpoint, and they answer
@@ -40,6 +48,18 @@ POST /flowdrop/api/pipelines/{pipeline}/pause
 
 ```http title="Resuming that same pause" verdict="200 resolved"
 POST /flowdrop/api/pipelines/{pipeline}/resume
+
+{}
+```
+
+```http title="Cancelling a run that is paused, its pause signal still pending" verdict="202 accepted"
+POST /flowdrop/api/pipelines/{pipeline}/cancel
+
+{}
+```
+
+```http title="Cancelling a running run whose first cancel is not yet observed" verdict="409 INWARD_SIGNAL_ALREADY_PENDING"
+POST /flowdrop/api/pipelines/{pipeline}/cancel
 
 {}
 ```

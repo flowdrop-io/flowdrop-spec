@@ -1,6 +1,6 @@
 ---
 rule: SG-18
-rule_hash: 328b08a6ab05
+rule_hash: c819928d77fd
 ---
 
 ## What it means
@@ -48,9 +48,12 @@ independent of the order the pairs were found in. Merging rather than
 refusing is deliberate, and it is sound in one sense: a coarser loop never
 claims two nodes are in different rounds where the topology cannot say so, so
 no job ever mixes rounds. It is not free. A loopback edge into a head that
-needs a value from elsewhere in the merged body cannot turn the merged loop:
-the head's job on the new round waits for a source that only runs when the
-loop is entered at its key, and SG-21 skips it. Every merge, and every loopback
+needs a value from elsewhere in the merged body cannot turn the merged loop
+unless the same tail also takes round again a head that leads to that value:
+otherwise the head's job on the new round waits for a source that does not run
+on that round, and SG-21 skips it. With `a→p→b→d` and loopback edges from `d`
+to both `a` and `b`, the edge into `b` works, because `d` also starts `a`,
+which runs `p`; in the shape below it does not. Every merge, and every loopback
 edge that closes no cycle, is surfaced to the author as a static diagnostic on
 the workflow, not as a run-time warning, and the report of a merge names each
 loopback edge that can no longer turn the loop, so the author knows which of

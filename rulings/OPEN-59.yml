@@ -18,8 +18,9 @@ decision: >-
   largest body, ties going to the head that sorts first by code point, and every
   loopback edge of the merged loops advances its one round. One job following several
   of them goes round once, with a job for each head. The merge diagnostic names each
-  loopback edge whose head needs a source elsewhere in the merged body, since such an
-  edge cannot turn the merged loop: in the shape above, d to b. A ForEach inside a ForEach
+  loopback edge whose head needs a source in the merged body that none of the heads its
+  tail takes round again can reach, since such an edge cannot turn the merged loop: in
+  the shape above, d to b. A ForEach inside a ForEach
   still nests, because its outer tail lies after the inner loop, and so does an inner
   ForEach whose `completed` port is wired straight into the outer loopback edge: a
   nested head that is an outer tail starts or ends a nested round rather than

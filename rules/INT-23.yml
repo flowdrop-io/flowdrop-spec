@@ -16,7 +16,8 @@ normative: >-
   pending interrupt past its expiry is expired by whichever of two paths reaches it
   first: a sweep, or an answer that arrives after the expiry. Either path MUST set it
   `expired` (INT-24), record it, and announce the expiry. The answer path MUST also
-  refuse the answer with `409`. The path MUST make no difference to what follows: an
+  refuse the answer with `409` and the code
+  `INTERRUPT_NOT_PENDING` (INT-24). The path MUST make no difference to what follows: an
   expired outward interrupt ends the run it holds open (INT-18), whether a sweep or a
   late answer found it.
 
@@ -31,6 +32,7 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-47
+  - OPEN-46
 
 related:
   - INT-18

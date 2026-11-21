@@ -1,6 +1,6 @@
 ---
 rule: INT-24
-rule_hash: 591975223f64
+rule_hash: bf0998a33f68
 ---
 
 ## What it means
@@ -30,6 +30,18 @@ never went out, or when the arguments it asked about have changed, and a run tha
 ends some other way withdraws every question it left open. None of these ends a
 run a second time.
 
+Inward signals are mostly off limits to this cancel. A paused run's pause
+signal is its resume key, and a pending cancel signal is a cancellation already
+accepted: withdrawing either would strand the run or quietly undo a cancel, so
+both are refused with codes of their own. Only a pause request that a running
+run has not yet acted on can be withdrawn.
+
+The cancel route checks who is asking before it looks at anything else. A
+caller who may not cancel the run gets the same `403` whether the interrupt is
+settled, pending, or does not exist at all, so the route says nothing about
+interrupts to someone who could not act on them. Only a caller with authority
+over every run is told `404` for an identifier that does not exist.
+
 ## Example
 
 An approval prompt, answered and cancelled at the same moment.
@@ -40,9 +52,10 @@ An approval prompt, answered and cancelled at the same moment.
 
 The cancel is sent to the route API-9 names `interrupt_cancel`.
 
-```json title="The answer that arrived second, on whichever route it came" verdict="409 refused"
+```json title="The answer that arrived second, on whichever route it came" verdict="409 INTERRUPT_NOT_PENDING"
 {"value": true}
 ```
 
 Had the answer won, the interrupt would be `resolved`, the run would resume, and
-the cancel would have been the request refused with `409`.
+the cancel would have been the request refused with `409` and
+`INTERRUPT_NOT_PENDING`.

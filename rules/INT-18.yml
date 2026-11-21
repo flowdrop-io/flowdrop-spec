@@ -13,7 +13,7 @@ summary: >-
 normative: >-
   An outward interrupt holds open the run that raised it until it is settled
   (INT-24). When it expires (INT-23), or a caller cancels it (INT-24), while that run
-  is not in a terminal status, the run MUST be ended: its still-active jobs MUST be
+  is not in a terminal status, the run MUST be ended, claimed as every ending claims it (INT-11): its still-active jobs MUST be
   cancelled, the run MUST be marked cancelled, and the outcome MUST be announced like
   any other terminal outcome (ORC-15). A run that is not paused at that moment MUST be
   ended at its next job boundary, never mid-job (INT-5). The run's other pending
@@ -27,9 +27,10 @@ normative: >-
   (RT-GATE-4) and a refusal a remote posts to the callback route (INT-19) included. The
   expiry or cancelling of an inward signal MUST NOT end a run: it acts on a run it
   does not own, and a lapsed or withdrawn cancel or pause request is a request that
-  went unanswered, not a run that ended. A run that has already recorded an outcome
-  MUST keep it. A late expiry or cancel MUST NOT overwrite that outcome and MUST NOT
-  announce a second time. A failure while ending one run is recorded and never
+  went unanswered, not a run that ended. Where another path has claimed the run's ending
+  first (INT-11), a run cancel among them, the expiry or cancel MUST leave the run, its
+  outcome and its `terminalReason` untouched and MUST NOT announce anything about the
+  run; the interrupt itself is still settled (INT-24). A failure while ending one run is recorded and never
   raised, so a sweep is not aborted mid-backlog. An interrupt with no expiry (INT-23)
   is never swept, so an open-ended question to a human waits until it is answered or
   cancelled. A confirmation gate interrupt always carries an expiry (RT-GATE-1), so an
@@ -47,6 +48,7 @@ rulings:
   - OPEN-25
   - OPEN-46
   - OPEN-57
+  - OPEN-64
 
 related:
   - INT-5
@@ -59,3 +61,4 @@ related:
   - RT-GATE-1
   - RT-GATE-3
   - RT-GATE-4
+  - INT-11

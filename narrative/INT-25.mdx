@@ -1,6 +1,6 @@
 ---
 rule: INT-25
-rule_hash: 15856a89b55b
+rule_hash: 203bed828994
 ---
 
 ## What it means
@@ -35,7 +35,7 @@ wins.
 A run paused by a pause signal, then cancelled.
 
 ```http title="Cancelling the paused run" verdict="202 accepted"
-POST /flowdrop/api/pipelines/{pipeline}/cancel
+POST /api/flowdrop/pipeline/{pipeline_id}/cancel
 
 {}
 ```
@@ -45,10 +45,13 @@ POST /flowdrop/api/pipelines/{pipeline}/cancel
 ```
 
 ```http title="A resume sent a moment later" verdict="409 PIPELINE_TERMINAL"
-POST /flowdrop/api/pipelines/{pipeline}/resume
+POST /api/flowdrop/pipeline/{pipeline_id}/resume
 
 {}
 ```
 
 No job ran between the cancel and the run being cancelled, and the run's pause
 signal now reads `cancelled`.
+
+The paths are examples of the routes API-9 names `pipeline_cancel` and
+`pipeline_resume`.

@@ -1,6 +1,6 @@
 ---
 rule: INT-19
-rule_hash: 2e3e52455731
+rule_hash: 71879b98db12
 ---
 
 ## What it means
@@ -35,7 +35,7 @@ POST /api/flowdrop/interrupts/{interrupt_id}/callback
 {}
 ```
 
-```http title="The same body, against a human-facing prompt" verdict="409 refused"
+```http title="The same body, against a human-facing prompt" verdict="409 INTERRUPT_TYPE_NOT_CALLBACK"
 POST /api/flowdrop/interrupts/{interrupt_id}/callback
 
 {"value": true}

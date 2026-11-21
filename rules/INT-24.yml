@@ -18,17 +18,33 @@ normative: >-
   (its expiry passed before it was answered, INT-23). An interrupt MUST leave `pending`
   at most once. It MUST NOT leave `resolved`, `cancelled` or `expired`. The change from
   `pending` MUST be atomic, so that of an answer, a cancel and an expiry racing for one
-  interrupt, exactly one takes effect. An answer or a cancel that finds the interrupt no
-  longer `pending`, having lost that race or arrived after it, MUST be refused with
-  `409`. An implementation MAY let a caller cancel a pending interrupt.
-  A cancel that takes effect MUST set the interrupt `cancelled` and MUST answer `200`
-  with the interrupt's new status, `cancelled`, as `data.status` in the standard
-  `{success: true, data}` envelope. Cancelling an
-  interrupt that belongs to a run, raised by it or addressed to it, MUST be refused
-  with `403` to a caller who lacks the authority to cancel that run, because cancelling
-  an outward interrupt ends the run it holds open (INT-18). A pending pause signal of a
-  paused run MUST NOT be cancelled by a caller: it is that run's resume key (INT-5), and
-  only a resume (INT-16) or a cancel of the run (INT-25) settles it. The callback route (INT-19) MUST NOT cancel an
+  interrupt, exactly one takes effect. On every route, an answer or a cancel that the
+  caller is authorised to make, but that finds the interrupt no longer `pending`,
+  having lost that race or arrived after it, MUST be refused with `409` and the code
+  `INTERRUPT_NOT_PENDING`. An implementation MAY let a caller cancel a pending
+  interrupt, on the route API-9 names `interrupt_cancel`. Where it does, the request
+  MUST be authorised before anything about the interrupt's state is checked, so a
+  caller without authority learns nothing about it. Cancelling an interrupt that
+  belongs to a run, raised by it or addressed to it, requires the authority to cancel
+  that run, because cancelling an outward interrupt ends the run it holds open
+  (INT-18). A caller who lacks it MUST be refused with `403` and the code
+  `INTERRUPT_ACCESS_DENIED`. A cancel naming an interrupt that does not exist MUST be
+  answered `404` with the code `INTERRUPT_NOT_FOUND` for a caller holding the
+  authority to cancel any run, since existence is no secret from them. For every other
+  caller it MUST be answered with the same `403` as a caller without authority,
+  indistinguishable from it, so the route cannot be used to enumerate interrupts
+  (INT-16 answers unknown runs alike). A pending pause signal of a paused run MUST NOT
+  be cancelled by a caller: it is that run's resume key (INT-5), and only a resume
+  (INT-16) or a cancel of the run (INT-25) settles it. A cancel of one MUST be refused
+  with `409` and the code `PAUSE_SIGNAL_NOT_CANCELLABLE`. A pending cancel signal MUST
+  NOT be cancelled by a caller either: withdrawing it would undo a cancellation already
+  accepted for the run (INT-16), which a run that is not paused observes at its next
+  job boundary (INT-5). A cancel of one MUST be refused with `409` and the code
+  `CANCEL_SIGNAL_NOT_CANCELLABLE`. A pending pause signal of a run that is not paused
+  MAY be cancelled: it withdraws a request the run has not yet observed. A cancel that takes effect
+  MUST set the interrupt `cancelled` and MUST answer `200` with the interrupt's new
+  status, `cancelled`, as `data.status` in the standard `{success: true, data}`
+  envelope. The callback route (INT-19) MUST NOT cancel an
   interrupt: whatever a remote posts there is an answer, a refusal included. A declined
   confirmation gate is an answer too (RT-GATE-4), and leaves its interrupt `resolved`.
   A node that withdraws its own interrupt where a rule tells it to (INT-20, RT-GATE-3)

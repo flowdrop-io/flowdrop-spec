@@ -1,0 +1,20 @@
+id: OPEN-64
+headline: "Every path that ends a run claims its terminal status atomically; one winner announces."
+question: >-
+  INT-25 made a cancel's claim on a paused run atomic against the ways a run resumes,
+  but not against INT-18, which ends a run when an outward interrupt it waits on
+  expires or is cancelled. A run cancel and an expiry sweep could both mark one run
+  cancelled, each writing its own `terminalReason` and each announcing the outcome,
+  which ORC-15's single announcement forbids.
+decided: "2026-11-21"
+decision: >-
+  Ending a run is one atomic claim from a status that is not terminal to a terminal
+  one (INT-11), whichever path ends it: a run cancel, an interrupt's expiry or cancel,
+  or the run's own ending. Exactly one path wins. Only the winner records the terminal
+  status and `terminalReason` and announces. A loser leaves the run, its
+  `terminalReason` included, untouched and announces nothing; an interrupt it was
+  settling is still settled. INT-18 and INT-25 claim through that rule.
+affects:
+  - INT-11
+  - INT-18
+  - INT-25

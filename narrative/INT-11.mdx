@@ -1,6 +1,6 @@
 ---
 rule: INT-11
-rule_hash: 7fd4f66f717e
+rule_hash: 5b8498f71f21
 ---
 
 ## What it means
@@ -16,6 +16,13 @@ off. It carries the same input the dead run carried, but its own status
 begins at the beginning — nothing about a terminal run's outcome, progress or
 identity survives into the run created from it, beyond the input and a
 record of which run it was re-run from.
+
+Two things can try to end the same run at the same moment: an operator
+cancelling it while a sweep expires the question it waits on, say. Ending a run
+is one atomic claim, so only one of them gets it. The winner records the
+outcome and its reason and announces it; the other leaves the run exactly as the
+winner left it, and says nothing. A run is announced as finished once, with one
+reason.
 
 ## Example
 

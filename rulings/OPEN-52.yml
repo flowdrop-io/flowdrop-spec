@@ -18,6 +18,8 @@ decision: >-
   immediate poll never gets 404. A `Location` header should point at the run's
   `pipeline` route (API-9). The synchronous answer is left as it is. `execution_id` is
   a string, as PIPE-7 publishes `pipeline_id`, so the identifier compares equal
-  wherever it appears.
+  wherever it appears. How a launch requests a synchronous wait, and what a
+  synchronous launch answers, are implementation-defined until a rule defines them;
+  MAN-19 and API-10 say so, and the gap is recorded in DEFERRED.md.
 affects:
   - API-10

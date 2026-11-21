@@ -19,7 +19,8 @@ normative: >-
   sent. This is the answer OCX-7 gives an external invocation of a queued run, so a
   client reads both alike. The answer SHOULD carry a `Location` header whose value is
   the run's `pipeline` route (API-9), expanded with that identifier. A synchronous
-  launch is not answered by this rule.
+  launch is not answered by this rule: its answer is implementation-defined until a rule
+  defines it.
 
 posture: normative-target
 level: core

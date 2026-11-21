@@ -1,6 +1,6 @@
 ---
 rule: API-10
-rule_hash: e65fecc3103f
+rule_hash: d780d5822581
 ---
 
 ## What it means
@@ -29,7 +29,8 @@ identifier in the body is enough to build the same URL from discovery (API-9).
 
 A synchronous launch, one that waits for the run, is not answered this way; and a
 synchronous wait against a workflow declared asynchronous is refused before
-anything is created (MAN-19).
+anything is created (MAN-19). How a launch asks to wait, and what a synchronous
+launch answers, no rule says yet: both are each implementation's own until one does.
 
 ## Example
 

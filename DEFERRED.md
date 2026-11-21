@@ -72,6 +72,12 @@ a decision.
   order, but a run started while a client pages still shifts every later row by one.
   A cursor-paged form for such lists, beside the cursor-paged message poll (PLAY-3),
   is not yet specified.
+- **The synchronous launch** (2026-11-21, OPEN-52). MAN-19 refuses a launch that
+  requests a synchronous wait against a workflow declared asynchronous, and API-10
+  answers an asynchronous launch, but no rule says how a launch requests a
+  synchronous wait, or what a synchronous launch answers. Both are
+  implementation-defined until a rule defines them; an idempotent replay (API-11)
+  returns whatever the launch answered.
 - **Resuming a polling job from a snapshot** (2026-11-21, OPEN-56). INT-6 keeps a
   polling job `polling` in a snapshot, so a resumed run never starts its external
   work twice, but the state the job parked between checks (PIPE-11) is not part of

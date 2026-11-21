@@ -41,7 +41,8 @@ decision: >-
   whose body is optional; it is mapped to an empty object whatever its `Content-Type`,
   and STORE-1's 400 for an empty body applies only where a body is required.
   `application/json` with parameters such as `charset=utf-8` counts as
-  `application/json`.
+  `application/json`. MAN-19 says that how a launch requests a synchronous wait is
+  implementation-defined until a rule defines it (DEFERRED.md).
 affects:
   - conventions
   - STORE-1

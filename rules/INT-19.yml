@@ -22,13 +22,15 @@ normative: >-
   grant the authority to resolve interrupts as a human. The callback route MUST NOT
   resolve any interrupt other than an external-call interrupt (the one shape a remote
   system was invited to answer), because the route is scoped by interrupt type, not by
-  direction. It MUST refuse any other interrupt with `409`. Every human prompt shape
+  direction. It MUST refuse any other interrupt with `409` and the code
+  `INTERRUPT_TYPE_NOT_CALLBACK`. Every human prompt shape
   is stamped outward exactly as an external call is, so a direction-only guard would
   hand the callback credential a person's approval prompt and resume the run as though
   someone had answered; a direction check is kept behind the type check as defence in
-  depth. An unknown identifier MUST be answered `404`. An interrupt that is not
-  pending, or has expired, MUST be answered `409`, so a replayed callback never
-  resolves twice. A request omitting `value` MUST be refused `422` before the
+  depth. The caller MUST be authorised before the interrupt is looked up. An
+  unknown identifier MUST be answered `404` with the code `INTERRUPT_NOT_FOUND`. An
+  interrupt that is not pending, or has expired, MUST be answered `409` with the code
+  `INTERRUPT_NOT_PENDING` (INT-24), so a replayed callback never resolves twice. A request omitting `value` MUST be refused `422` before the
   interrupt is looked up, so a malformed request reveals nothing about which
   identifiers exist.
 
@@ -43,7 +45,9 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-49
+  - OPEN-46
 
 related:
   - INT-20
   - INT-22
+  - INT-24

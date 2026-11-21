@@ -24,7 +24,7 @@ normative: >-
   the run is running again, and the cancel MUST be observed at its next job boundary
   (INT-5). Where the cancel claims the run first, a resume signal MUST be refused with
   `PIPELINE_TERMINAL` (INT-16), an answer to one of the run's outward interrupts MUST
-  be refused with `409` (INT-24), and a worker MUST NOT auto-resume the run. Once the
+  be refused with `409` and the code `INTERRUPT_NOT_PENDING` (INT-24), and a worker MUST NOT auto-resume the run. Once the
   cancel has claimed the run, a job of the run MUST NOT start. Ending the run MUST stamp its
   execution time, set its pending pause signal, if any, `cancelled`, set the cancel
   signal `resolved`, cancel its active jobs, and set its pending outward interrupts
@@ -48,6 +48,7 @@ changed: "1.1"
 rulings:
   - OPEN-48
   - OPEN-64
+  - OPEN-46
 
 related:
   - INT-3

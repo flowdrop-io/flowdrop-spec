@@ -15,7 +15,7 @@ normative: >-
   the source job's node, the source job's round. On each other loop of its node it
   MUST carry that loop's current round, or round 0 where the source job's round is
   behind the current rounds on a loop enclosing that one. The current rounds are the
-  run's round counters (SG-7), and rounds are ordered as SG-19 orders them. A job
+  run's round counters (SG-17), and rounds are ordered as SG-19 orders them. A job
   created by following a loopback edge MUST instead carry the advanced round on the
   loop that the edge takes round again (SG-7). All the loopback edges that one job
   follows into one loop MUST take that loop round again once, and each of their
@@ -30,18 +30,17 @@ normative: >-
   created at that moment would carry. A job no edge ever reaches stays outside this
   rule, and BR-7 collects it when the run ends. A job of a node with no incoming
   execution dependency (DATA-5) MUST carry the current rounds when the run starts. A
-  round of a loop is that loop's round together with the rounds of the loops
-  enclosing it. It has ended once it is behind the current rounds, as it is once the
-  loop or a loop enclosing it has gone round again, or once no live job on that
-  round can still reach a tail of the loop for that round. A round that has ended
-  stays ended, whatever runs later. A job's round has ended once its round of any of
-  its loops has ended. A job reaches a node for a round over the forward graph and
-  over the loopback edges of every loop that the round does not name, and a node
-  reaches itself; a job whose round has ended reaches over the forward graph only,
-  since its loopback edges are not followed. A job is live while it has not reached
-  a terminal status (completed, failed, cancelled or skipped) and, where it is not
-  yet ready (DATA-4, ERR-10), while it can still be satisfied. An edge into a job
-  can still be satisfied when it is satisfied, or when a live job on that job's
+  round of a loop (SG-17) has ended once it is behind the current rounds, as it is
+  once the loop or a loop enclosing it has gone round again, or once no live job on
+  that round can still reach a tail of the loop for that round. A round that has
+  ended stays ended, whatever runs later. A job's round has ended once its round of
+  any of its loops has ended. A job reaches a node for a round over the forward
+  graph and over the loopback edges of every loop that the round does not name, and
+  a node reaches itself; a job whose round has ended reaches over the forward graph
+  only, since its loopback edges are not followed. A job is live while it has not
+  reached a terminal status (completed, failed, cancelled or skipped) and, where it
+  is not yet ready (DATA-4, ERR-10), while it can still be satisfied. An edge into a
+  job can still be satisfied when it is satisfied, or when a live job on that job's
   round (SG-19) reaches the edge's source for that job's round. A job that is not
   yet ready can still be satisfied when one of its error edges can, or, whatever its
   error edges, when it would be ready if every edge into it that can still be
@@ -63,8 +62,8 @@ normative: >-
   its `metadata` as `skip_reason`. Where BR-7's end-of-run collection meets a job
   this rule has skipped, the job MUST keep that reason. A loopback edge leaving a
   job whose round has ended MUST NOT be followed. That job's other edges MUST still
-  be followed, and the jobs they create carry its round as the first two sentences
-  of this rule require.
+  be followed, and the jobs they create carry their rounds like any job created by
+  following an edge: the late job's round on every loop they share with it.
 
 posture: normative-target
 level: core

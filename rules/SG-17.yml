@@ -8,23 +8,28 @@ normative: >-
   A run MUST compute its loops once, when it starts. It MUST work from that result,
   and from the graph it was computed on, for the rest of its life, so an author
   editing the workflow cannot redraw the body of a loop that is already several
-  rounds deep, nor change what SG-21 finds a live job can still reach. Every job
-  MUST carry a stamp of the rounds it belongs to from the moment it has a round
-  (SG-21), whether or not it ever runs, with one entry per loop, including round 0,
-  and an empty stamp for a node in no loop, so that an absent stamp cannot mean
-  "outside every loop" and "inside one at round 0" at the same time. When a paused
-  run resumes, its round counters MUST be rebuilt outermost loop first. The stamps
-  of every job of the run count, whether the job has run or not, so a head job
-  created for a new round but not yet run before the pause still records that round,
-  and the round is not started a second time. Each loop's counter MUST be its entry
-  in the greatest stamp, ordered as SG-19 orders rounds, among the stamps that name
-  the loop and agree with the counters already rebuilt for the loops enclosing it,
-  or 0 where no stamp does, as after an outer round has advanced and before the
+  rounds deep, nor change what SG-21 finds a live job can still reach. Terms used by
+  every round rule: a loop's round number counts, from 0, how often the loop has
+  gone round again (SG-7) since it was entered or last reset (SG-18). The run keeps
+  each loop's current round number as that loop's round counter; together the
+  counters are the current rounds. A job's stamp gives its round number on each loop
+  of its node, and a job's round is its stamp. A round of a loop is that loop's
+  round number together with the round numbers of the loops enclosing it. Every job
+  MUST carry a stamp of the round numbers it belongs to from the moment it has a
+  round (SG-21), whether or not it ever runs, with one entry per loop, including
+  round 0, and an empty stamp for a node in no loop, so that an absent stamp cannot
+  mean "outside every loop" and "inside one at round 0" at the same time. When a
+  paused run resumes, its round counters MUST be rebuilt outermost loop first. The
+  stamps of every job of the run count, whether the job has run or not, so a head
+  job created for a new round but not yet run before the pause still records that
+  round, and the round is not started a second time. Each loop's counter MUST be its
+  entry in the greatest stamp, ordered as SG-19 orders rounds, among the stamps that
+  name the loop and agree with the counters already rebuilt for the loops enclosing
+  it, or 0 where no stamp does, as after an outer round has advanced and before the
   nested loop has a job of its own. A counter MUST NOT be rebuilt as the highest
   round recorded for its loop alone, which is the high-water mark of some earlier
   outer round and would spend an inner loop's budget before the current outer round
-  had begun. Nor is the newest stamp in creation order the current one: a job of a
-  round that has ended can be created after its loop has gone round again (SG-21).
+  had begun.
 
 posture: normative-target
 level: core

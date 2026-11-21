@@ -11,12 +11,17 @@ summary: >-
 normative: >-
   The `workflow_pipelines` route (API-9) lists the runs of one workflow. It is paginated
   by offset: it MUST answer with the paginated envelope (API-5), and MUST page as API-6
-  says. The list MUST hold only the workflow's runs that the caller is allowed to view,
-  and `total` MUST count that set. Each row MUST carry the run's `id`, `status` and
-  `createdAt`, with the values the run's status document publishes (PIPE-1). Rows MUST
-  be ordered newest first, by `createdAt`. Runs with the same `createdAt` MUST be
-  ordered by `id`, the same way on every request, so that the order is total. A run
-  whose `createdAt` is null MUST come after every run that has one.
+  says. For a workflow that does not exist, the route MUST answer `404` with the code
+  `NOT_FOUND` to a caller holding blanket authority over workflows, and `403` with the
+  code `ACCESS_DENIED` to every other caller. For a workflow that exists but that the
+  caller is not allowed to view, it MUST answer `403` with the code `ACCESS_DENIED`. The
+  two `403` answers MUST be indistinguishable, so that the route cannot be used to learn
+  which workflows exist. The list MUST hold only the workflow's runs that the caller is
+  allowed to view, and `total` MUST count that set. Each row MUST carry the run's `id`,
+  `status` and `createdAt`, with the values the run's status document publishes
+  (PIPE-1). Rows MUST be ordered newest first, by `createdAt`. Runs with the same
+  `createdAt` MUST be ordered by `id`, the same way on every request, so that the order
+  is total. A run whose `createdAt` is null MUST come after every run that has one.
 
 posture: normative-target
 level: extended
@@ -29,6 +34,7 @@ changed: "1.1"
 
 rulings:
   - OPEN-54
+  - OPEN-61
 
 related:
   - API-5
@@ -36,3 +42,4 @@ related:
   - API-9
   - PIPE-1
   - PIPE-9
+  - INT-16

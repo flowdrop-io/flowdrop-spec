@@ -1,6 +1,6 @@
 ---
 rule: API-12
-rule_hash: 39e0bde84705
+rule_hash: bb794e147138
 ---
 
 ## What it means
@@ -24,6 +24,12 @@ A row carries at least what a client needs to show the run and to find it: its
 publishes. An implementation may carry more. The list holds only runs the caller is
 allowed to view, and `total` counts those, so the block never reveals how many runs
 someone else has.
+
+The workflow in the route is guarded the same way as a run (PIPE-1) or a signal
+(INT-16). A caller with authority over every workflow is told `404` for a workflow
+that does not exist. Anyone else gets the same `403` for a workflow that does not
+exist as for one they may not view, so the list cannot be used to probe which
+workflow identifiers are in use.
 
 ## Example
 

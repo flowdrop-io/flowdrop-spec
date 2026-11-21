@@ -1,0 +1,23 @@
+id: OPEN-61
+headline: "A read never reveals whether a run, snapshot or workflow exists to a caller who may not see it."
+question: >-
+  INT-16 answers a signal to a missing run with 404 only for a caller holding blanket
+  authority over runs, and with an opaque 403 for everyone else, so the signal API
+  cannot be used to enumerate runs. The run reads (PIPE-1) and the snapshot read and
+  delete (SNAP-2) answered 404 for a missing record and 403 for a denied one, to every
+  caller, which hands the same enumeration back through another door. The workflow
+  runs list (API-12) said nothing about an unknown or unviewable workflow.
+decided: "2026-11-21"
+decision: >-
+  PIPE-1, SNAP-2 and API-12 take INT-16's scheme. A record that does not exist is
+  answered 404 `NOT_FOUND` only to a caller holding blanket authority over that kind of
+  record (every run, every snapshot, every workflow), from whom its existence is no
+  secret. Every other caller gets 403 `ACCESS_DENIED`, indistinguishable from the
+  answer for a record that exists but is not theirs. SNAP-2's 404 for a record whose
+  payload cannot be read is kept for a caller allowed to reach it. The codes
+  `NOT_FOUND` and `ACCESS_DENIED` are defined here for these refusals, which named no
+  code before (API-8).
+affects:
+  - PIPE-1
+  - SNAP-2
+  - API-12

@@ -1,62 +1,152 @@
 ---
 rule: SG-16
-rule_hash: dd041fea13b5
+rule_hash: d5e1ff6f1b97
 ---
 
 ## What it means
 
 A loopback edge is drawn from one node back to an earlier one, but the loop
-it closes is not "everything the loopback edge touches" — it is the
-intersection of what the head can still reach and what can still reach the
-tail, over the forward graph alone. An edge type excluded from execution
-(a tool wire, the loopback edge itself) is excluded
-from that computation too, so a tool consumer downstream of the loop never
-pulls the loop's body wider than it is.
+it closes is not "everything the loopback edge touches". It is the head,
+plus every node the head can reach that can also reach the tail. The second
+half is the part that needs care: "can reach the tail" is decided by walking
+backwards from the tail, and that walk crosses other loops' loopback edges.
+This is the natural loop of the back edge, as compilers define it.
 
-Two clauses are easy to get backwards. First, a loop is keyed by its head,
-not by the loopback edge that closes it: two tails re-entering the same node
-are two continuations of one loop with one round counter, not two loops each
-counting its own rounds. Second, a loopback edge whose tail cannot reach its
-head closes no cycle at all — but that is not treated as if no loop existed;
-it yields a body containing only the head.
+Crossing other loopback edges is what lets loops nest. In a ForEach inside a
+ForEach, the inner loop's tail often has one outgoing edge: its own loopback
+edge. Over forward edges alone it reaches nothing, so it would not count as
+upstream of the outer tail, and the outer body would lose it. The walk back
+from the outer tail reaches the inner head, crosses the inner loopback edge
+to the inner tail, and so takes the whole inner loop into the outer body.
 
-Membership is topological, not observed. A node on a conditional arm inside
-the body is in the loop on every round, including the rounds it does not
-run, because what decides membership is whether the topology lets it
-influence a later round — not whether this particular round happened to
-reach it.
+Two limits keep the walk from taking too much. It stops at the head: it never
+walks back past it, so an inner loop never pulls in the outer loop around it.
+And it enters only nodes the head can reach. Without that second limit, a
+node that feeds the inner loop from the side (from the outer body, not from
+the inner head) would let the walk escape into the outer loop and pull the
+outer tail into the inner body.
+
+A loopback edge whose tail the head cannot reach closes no cycle. It still
+yields a loop, with the head as its only member, but it is left out of every
+other loop's walk, so it cannot drag nodes into a body through the back
+door. Tool wires and other edge types excluded from execution are left out
+of both computations, so a tool consumer downstream of the loop never widens
+it.
+
+Two clauses are easy to get backwards. A loop is keyed by its head, not by
+the loopback edge that closes it: two tails looping back to the same node
+are two continuations of one loop with one round counter. And membership is
+topological: a node on a conditional arm inside the body is in the loop on
+every round, including the rounds it does not run.
 
 ## Example
 
-A gateway's two arms both loop back into the same head:
+A ForEach inside a ForEach, as an author draws it. `log_inner` feeds only its
+own loopback edge, and the inner ForEach's `completed` port leads to
+`log_outer`:
 
-```json title="Two tails re-entering one head"
-[
-  {"source": "head", "target": "gateway"},
-  {"source": "gateway", "target": "tail_a"},
-  {"source": "gateway", "target": "tail_b"},
-  {"source": "tail_a", "target": "head"},
-  {"source": "tail_b", "target": "head"}
-]
+```json title="Nested ForEach nodes"
+{
+  "edges": [
+    {"source": "trigger", "target": "outer"},
+    {"source": "outer", "target": "inner"},
+    {"source": "inner", "target": "log_inner"},
+    {"source": "inner", "target": "log_outer"},
+    {"source": "outer", "target": "end"}
+  ],
+  "loopbacks": [
+    {"source": "log_inner", "target": "inner"},
+    {"source": "log_outer", "target": "outer"}
+  ]
+}
+```
+
+```json title="The loops it resolves to" verdict="nested"
+{"inner": ["inner", "log_inner"], "outer": ["inner", "log_inner", "log_outer", "outer"]}
+```
+
+The walk back from `log_outer` reaches `inner`, crosses the loopback edge into
+`log_inner`, and stops at `outer`. Over forward edges alone the outer body
+would lack `log_inner`, the two bodies would overlap without either
+containing the other, and SG-18 would merge them, so the inner loop would
+never start over for each outer item. The same holds one level deeper: three
+ForEach nodes inside each other give three nested loops.
+
+A node that feeds a nested loop from the side:
+
+```json title="An outer loop whose body feeds the inner loop from the side"
+{
+  "edges": [
+    {"source": "trigger", "target": "outer"},
+    {"source": "outer", "target": "prepare"},
+    {"source": "outer", "target": "inner"},
+    {"source": "inner", "target": "check"},
+    {"source": "prepare", "target": "check"},
+    {"source": "check", "target": "inner_tail"},
+    {"source": "inner_tail", "target": "outer_tail"},
+    {"source": "inner", "target": "outer_tail"}
+  ],
+  "loopbacks": [
+    {"source": "inner_tail", "target": "inner"},
+    {"source": "outer_tail", "target": "outer"}
+  ]
+}
+```
+
+```json title="The inner loop's body" verdict="restricted"
+["check", "inner", "inner_tail"]
+```
+
+Walking back from `inner_tail`, the walk reaches `check` and then `prepare`,
+which `inner` cannot reach, so the walk does not enter it. Allowed in, it would
+go on through `prepare` to `outer`, cross the outer loopback edge to
+`outer_tail`, and report `outer_tail`, which `inner` does reach, as part of the
+inner loop.
+
+A gateway's two arms both looping back into the same head make one loop:
+
+```json title="Two tails looping back to one head"
+{
+  "edges": [
+    {"source": "trigger", "target": "head"},
+    {"source": "head", "target": "gateway"},
+    {"source": "gateway", "target": "tail_a"},
+    {"source": "gateway", "target": "tail_b"}
+  ],
+  "loopbacks": [
+    {"source": "tail_a", "target": "head"},
+    {"source": "tail_b", "target": "head"}
+  ]
+}
 ```
 
 ```json title="The loop the two tails resolve to" verdict="unioned"
 {"head": ["gateway", "head", "tail_a", "tail_b"]}
 ```
 
-One loop, one body — not two loops sharing a head. A loopback edge whose tail
-cannot reach its head behaves differently again:
+A loopback edge whose tail the head cannot reach yields the head alone, and
+lends no edge to another loop's walk:
 
-```json title="A loopback edge whose tail cannot reach the head"
-[
-  {"source": "a", "target": "b"},
-  {"source": "elsewhere", "target": "head"}
-]
+```json title="A loopback edge that closes no cycle, beside one that does"
+{
+  "edges": [
+    {"source": "trigger", "target": "h1"},
+    {"source": "h1", "target": "s"},
+    {"source": "trigger", "target": "x"},
+    {"source": "x", "target": "h2"},
+    {"source": "h2", "target": "y"},
+    {"source": "y", "target": "s"}
+  ],
+  "loopbacks": [
+    {"source": "y", "target": "h2"},
+    {"source": "x", "target": "h1"}
+  ]
+}
 ```
 
-```json title="The body it resolves to" verdict="head-only"
-["head"]
+```json title="The loops they resolve to" verdict="head-only"
+{"h1": ["h1"], "h2": ["h2", "y"]}
 ```
 
-The loop still exists — it is not discarded — its body is simply the head
-alone, with nothing between it and itself to re-run.
+These shapes, and the ones SG-18 merges, are conformance cases in
+`fixtures/loops/`.

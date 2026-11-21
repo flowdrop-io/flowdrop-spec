@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema.json",
+  "title": "A side feed into a nested loop does not pull the outer tail in",
+  "rules": [
+    "SG-16",
+    "SG-18"
+  ],
+  "operation": "resolve-loops",
+  "given": {
+    "edges": [
+      {
+        "source": "trigger",
+        "target": "outer"
+      },
+      {
+        "source": "outer",
+        "target": "prepare"
+      },
+      {
+        "source": "outer",
+        "target": "inner"
+      },
+      {
+        "source": "inner",
+        "target": "check"
+      },
+      {
+        "source": "prepare",
+        "target": "check"
+      },
+      {
+        "source": "check",
+        "target": "inner_tail"
+      },
+      {
+        "source": "inner_tail",
+        "target": "outer_tail"
+      },
+      {
+        "source": "inner",
+        "target": "outer_tail"
+      }
+    ],
+    "loopbacks": [
+      {
+        "source": "inner_tail",
+        "target": "inner"
+      },
+      {
+        "source": "outer_tail",
+        "target": "outer"
+      }
+    ]
+  },
+  "expect": {
+    "loops": {
+      "inner": [
+        "check",
+        "inner",
+        "inner_tail"
+      ],
+      "outer": [
+        "check",
+        "inner",
+        "inner_tail",
+        "outer",
+        "outer_tail",
+        "prepare"
+      ]
+    }
+  },
+  "note": "The walk back from the inner tail reaches the outer loop's nodes only through prepare, which the inner head cannot reach, so it stops there."
+}

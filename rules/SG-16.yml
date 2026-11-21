@@ -6,23 +6,27 @@ title: What a loop is (its body, and that it is keyed by its head)
 
 summary: >-
   A loopback edge on a canvas draws a cycle, but the loop is the set of nodes that
-  cycle actually turns. Nearly everything about rounds, budgets and staleness rests
-  on this definition.
+  cycle actually turns, loops nested inside it included. Nearly everything about
+  rounds, budgets and staleness rests on this definition.
 
 normative: >-
-  For a loopback edge running from tail S back to head H, the loop's body MUST
-  be `({H} ∪ descendants(H)) ∩ ({S} ∪ ancestors(S))`, computed over the forward
-  graph alone. Every edge type excluded from execution MUST be excluded from
-  this computation too. The bodies of loopback edges sharing a head MUST be
-  unioned. A loop MUST be keyed by its head, so two tails re-entering one node
+  The forward graph is the workflow's edges without its loopback edges and without
+  every edge type excluded from execution. A loopback edge running from tail S back
+  to head H closes a cycle when S is H or S is reachable from H over the forward
+  graph. A loopback edge that closes no cycle MUST yield a body containing only its
+  head, rather than being discarded. It MUST take no part in computing any other
+  loop's body. For a loopback edge that closes a cycle, the loop's body MUST be
+  `{H} ∪ (descendants(H) ∩ back(S, H))`. `descendants(H)` is the set of nodes
+  reachable from H over the forward graph. `back(S, H)` is the set of nodes reached
+  by walking backwards from S, starting at S, over the forward graph and over the
+  loopback edges that close a cycle, entering only nodes in `descendants(H)`, so the
+  walk never passes through H. The bodies of loopback edges sharing a head MUST be
+  unioned. A loop MUST be keyed by its head, so two tails looping back to one node
   are two continuations of one loop with one round counter, and not two loops.
-  Membership is topological, not observed: a node on a conditional arm inside
-  the body is in the loop even on rounds it does not run, while a node
-  downstream of the tail but not upstream of it, and a dead end that cannot
-  reach the tail, are both outside it, since neither can influence a later
-  round. A loopback edge whose tail is not downstream of its head closes no
-  cycle and MUST yield a body containing only the head, rather than being
-  discarded.
+  Membership is topological, not observed: a node on a conditional arm inside the
+  body is in the loop even on rounds it does not run, while a node that cannot reach
+  the tail over those edges, such as a node downstream of the tail only or a dead
+  end, is outside it, since it cannot influence a later round.
 
 posture: normative-target
 level: core
@@ -30,10 +34,11 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-58
 
 related:
   - SG-17

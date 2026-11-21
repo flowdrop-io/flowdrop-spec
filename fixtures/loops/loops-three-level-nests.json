@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema.json",
+  "title": "Three ForEach loops inside each other give three nested loops",
+  "rules": [
+    "SG-16",
+    "SG-18"
+  ],
+  "operation": "resolve-loops",
+  "given": {
+    "edges": [
+      {
+        "source": "trigger",
+        "target": "a"
+      },
+      {
+        "source": "a",
+        "target": "b"
+      },
+      {
+        "source": "b",
+        "target": "c"
+      },
+      {
+        "source": "c",
+        "target": "log_c"
+      },
+      {
+        "source": "c",
+        "target": "log_b"
+      },
+      {
+        "source": "b",
+        "target": "log_a"
+      },
+      {
+        "source": "a",
+        "target": "end"
+      }
+    ],
+    "loopbacks": [
+      {
+        "source": "log_c",
+        "target": "c"
+      },
+      {
+        "source": "log_b",
+        "target": "b"
+      },
+      {
+        "source": "log_a",
+        "target": "a"
+      }
+    ]
+  },
+  "expect": {
+    "loops": {
+      "a": [
+        "a",
+        "b",
+        "c",
+        "log_a",
+        "log_b",
+        "log_c"
+      ],
+      "b": [
+        "b",
+        "c",
+        "log_b",
+        "log_c"
+      ],
+      "c": [
+        "c",
+        "log_c"
+      ]
+    }
+  }
+}

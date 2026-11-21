@@ -3,7 +3,7 @@
 The rules a FlowDrop workflow obeys (how a workflow is written, stored,
 validated, and executed), stated independently of any one implementation.
 
-**Status: version 1.0.** 386 rules are in force: 217 core, 167 extended and 2
+**Status: version 1.0.** 395 rules are in force: 224 core, 168 extended and 3
 optional. They were first written in [FlowDrop for Drupal][fddo] and migrated out of
 it. Published at <https://flowdrop.io/spec>.
 

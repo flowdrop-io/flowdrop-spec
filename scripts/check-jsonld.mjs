@@ -8,7 +8,7 @@
  *   2. every {"@id": ...} reference resolves: to a node in the page's own graph, to
  *      an id in `knownIds` of shared-entities.json, or to a node defined on another
  *      page of this site (a rule's isPartOf names its family, which is defined on the
- *      family's page — `knownIds` cannot list 30 families and 399 rules);
+ *      family's page — `knownIds` cannot list 30 families and 416 rules);
  *   3. WebPage.url == <link rel="canonical"> == the sitemap <loc>; and the WebPage's
  *      name and description equal the page's <title> and meta description;
  *   4. no field is empty or holds "TODO", "lorem" or "placeholder". The word check

@@ -1,6 +1,6 @@
 # Deferred rules
 
-These 22 of the registry's 421 rules are **not** in the specification. Each was
+These 22 of the registry's 438 rules are **not** in the specification. Each was
 either bound to one implementation's framework surface, a record of how one product
 moved its own data across a version boundary, or a sentence that would generalise
 into something nothing could break.
@@ -95,15 +95,15 @@ a decision.
 | Family | In the spec | Deferred |
 |---|---:|---:|
 | GR-STORE | 15 | 0 |
-| GR-API | 8 | 0 |
-| GR-VAL | 40 | 1 |
+| GR-API | 12 | 0 |
+| GR-VAL | 42 | 1 |
 | GR-EDGE | 9 | 0 |
-| GR-SCHEMA | 47 | 0 |
-| GR-CFG | 18 | 0 |
+| GR-SCHEMA | 48 | 0 |
+| GR-CFG | 20 | 0 |
 | GR-EXPO | 16 | 3 |
-| GR-DYN | 7 | 0 |
+| GR-DYN | 8 | 0 |
 | GR-MEM | 16 | 0 |
-| GR-MAN | 20 | 1 |
+| GR-MAN | 22 | 1 |
 | GR-LANG | 28 | 1 |
 | RT-CMP | 11 | 0 |
 | RT-ERR | 13 | 0 |
@@ -113,8 +113,8 @@ a decision.
 | RT-INT | 22 | 1 |
 | RT-GATE | 14 | 1 |
 | RT-TOOL | 10 | 0 |
-| RT-SG | 20 | 0 |
-| RT-PIPE | 9 | 0 |
+| RT-SG | 21 | 0 |
+| RT-PIPE | 11 | 0 |
 | RT-PLAY | 5 | 0 |
 | RT-SNAP | 2 | 0 |
 | RT-META | 8 | 1 |
@@ -126,7 +126,7 @@ a decision.
 | RT-ST | 9 | 1 |
 | RT-MIG | 0 | 7 |
 | RT-UPD | 0 | 4 |
-| **total** | **399** | **22** |
+| **total** | **416** | **22** |
 
 Two entries below describe a clause of a rule that is otherwise in the
 specification (`INT-13`) or a section preamble rather than a numbered rule, which is

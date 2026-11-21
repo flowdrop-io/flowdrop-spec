@@ -1,7 +1,7 @@
 /**
  * The top bar and the section strip under it are the whole navigation apparatus:
  * there is no sidebar tree.
- * 387 rules do not fit in one, and the faceted index plus search do the job
+ * 395 rules do not fit in one, and the faceted index plus search do the job
  * a tree would do badly. Nothing here may point at a page that does not
  * exist; a changelog is planned, and so is absent until it is built.
  */

@@ -1,6 +1,6 @@
 ---
 rule: INT-5
-rule_hash: e827c9ab26f7
+rule_hash: 3ff491146787
 ---
 
 ## What it means
@@ -35,3 +35,6 @@ The same kind of poll, answered with a cancel and with a pause.
 
 Only the cancel is followed by a second, completion announcement; the pause
 produces exactly one.
+
+A run that is only polling (PIPE-11) has no job in flight and no
+boundary coming, so there a signal takes effect at once.

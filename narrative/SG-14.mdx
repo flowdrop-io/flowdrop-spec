@@ -1,6 +1,6 @@
 ---
 rule: SG-14
-rule_hash: d0656aeec770
+rule_hash: 08f9f5547d7d
 ---
 
 ## What it means
@@ -10,22 +10,40 @@ A caller who sets the budget expecting the last permitted iteration to still
 happen is right — the guard only trips on the update that would push the
 count strictly beyond the maximum.
 
-Where it does trip, the run does not pause. Nothing about the verdict looks
-like the pause a run takes to wait on an interrupt or a deferred step: no
-resume handle is offered, and the status reported is never `paused`. The
-response carries no partial results, only the terminal status together with
-the maximum that was configured, the count actually reached, and which node's
-update reached it.
+Where it does trip, the run fails. Its status is `failed`, the same terminal
+status every client already knows, so nothing keeps polling a run that is over.
+The reason is not a status of its own; it is a code. The node whose update
+would have gone over is the one whose job fails, with
+`MAX_ITERATIONS_EXCEEDED`, the maximum, the count it would have reached and
+its own id. Its update is not applied, so the run's state is the state of the
+last permitted iteration. The run carries the same code and details in its
+`failure` (PIPE-1), so a client reads the reason without walking the jobs.
+
+The failure escapes the node. An error edge cannot catch it and a retry cannot
+repeat it, for the same reason: a handler or a retry inside the loop would only
+spend another iteration and trip the budget again. What else was left to run is
+dealt with as for any unhandled failure (ORC-11).
+
+Nothing about the verdict looks like a pause: no resume handle is offered, and
+the status is never `paused`. Nor is this a loop's own round budget (SG-7). A
+loop that has run its rounds simply stops going round, and the run carries on;
+this budget counts the whole run, and spending it ends the run.
 
 ## Example
 
-A run configured with a maximum of 5, whose current node pushes the count to
-999:
+A run configured with a maximum of 5, whose node `agent` makes the update that
+would be the sixth iteration.
 
-```json title="What the run reports" verdict="terminal"
+```json title="The run's status document" verdict="failed"
 {
-  "status": "max_iterations_exceeded",
-  "results": [],
-  "metadata": { "max_iterations": 5, "current_iterations": 999, "node_id": "loop_node" }
+  "id": "6918",
+  "status": "failed",
+  "failure": {
+    "code": "MAX_ITERATIONS_EXCEEDED",
+    "details": { "max_iterations": 5, "iteration_count": 6, "node_id": "agent" }
+  }
 }
 ```
+
+The job of `agent` is `failed` with the same code and details, and its sixth
+update is not in the run's state.

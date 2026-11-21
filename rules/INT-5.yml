@@ -21,6 +21,8 @@ normative: >-
   keys. It MUST leave the signal record pending, because that record is the run's
   resume key. A cancel accepted while the run is paused is not observed here, since no
   loop is running: INT-25 ends that run at once.
+  A run that is only polling (PIPE-11) has no job boundary to wait for, and PIPE-11
+  says how a signal takes effect on it.
 
 posture: normative-target
 level: core
@@ -33,8 +35,10 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-48
+  - OPEN-56
 
 related:
   - INT-17
   - ORC-15
   - INT-25
+  - PIPE-11

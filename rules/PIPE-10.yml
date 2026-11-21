@@ -1,0 +1,64 @@
+id: PIPE-10
+family: RT-PIPE
+part: II
+
+title: The job and run statuses, and what each one means
+summary: >-
+  STORE-11 says the status vocabularies are closed; this is where the job and run
+  vocabularies are listed. A consumer that knows these values can tell from a status
+  alone whether a job or a run is over.
+
+normative: >-
+  A job's status MUST be one of these values: `idle`, the job exists and its
+  dependencies are not met (ORC-9); `pending`, the job is ready and waits to be
+  executed (ORC-9); `dispatched`, a worker has claimed the job and it has not started
+  executing (ORC-14); `running`, the job is executing; `polling`, the job is parked
+  between checks of external work that the engine makes itself (PIPE-11);
+  `interrupted`, the job raised an interrupt and waits for its answer (INT-1, INT-3);
+  `completed`, the job finished and recorded its result (ERR-1, ERR-5); `failed`, the
+  job finished with a failure that escaped it or that nothing routed (ERR-3, ERR-8);
+  `cancelled`, a cancel ended the job before it finished; `skipped`, the job was not
+  executed and will not be (BR-7, ORC-11). Of these, `completed`, `failed`,
+  `cancelled` and `skipped` are terminal. An implementation MAY use `dispatched` and
+  `polling`: one that never hands a job to a worker before it executes never reports
+  `dispatched`, and one that makes no checks of its own never reports `polling`. A
+  `dispatched` job whose run is cancelled before the job starts MUST become
+  `cancelled`. Such a job MUST NOT then start. A consumer that meets a job status it
+  does not recognise MUST NOT treat the job as ended. A run's status MUST be one of
+  these values: `pending`, the run exists and has not started executing; `running`,
+  the run is executing, or is only polling (PIPE-11); `paused`, the run holds and
+  executes nothing until it is resumed (INT-5, INT-12, ORC-11); `completed`, `failed`
+  and `cancelled`, its terminal outcomes (ORC-11, INT-11). Both lists are closed
+  (STORE-11), because a consumer decides from a status alone whether a job or a run
+  has ended, and PIPE-2 publishes one counter per job status. An execution's answer is
+  not a run status: the `queued` that an asynchronous launch answers (ORC-12)
+  describes a run that is `pending` or `running`, and the `interrupted` that an
+  execution answers for a run waiting on an interrupt (INT-1, OCX-7) describes a run
+  that is `paused`.
+
+posture: normative-target
+level: core
+profiles:
+  - runtime
+  - storage-api
+  - editor-client
+
+added: "1.1"
+changed: "1.1"
+
+rulings:
+  - OPEN-55
+  - OPEN-56
+
+related:
+  - STORE-11
+  - PIPE-2
+  - PIPE-3
+  - ORC-9
+  - ORC-11
+  - ORC-12
+  - INT-1
+  - INT-11
+  - OCX-7
+  - ORC-14
+  - PIPE-11

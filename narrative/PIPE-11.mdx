@@ -1,0 +1,52 @@
+---
+rule: PIPE-11
+rule_hash: a256af8caf53
+---
+
+## What it means
+
+Some nodes start work somewhere else and then have to wait for it: a batch job,
+a render, a long export. One way to wait is to ask the remote to call back,
+which is an interrupt (INT-20). The other is for the engine to look again
+itself, every so often, until the work is done or a deadline passes. That
+second way is `polling`. Between two looks the job is parked: nothing executes
+it, and no worker is tied up holding it.
+
+Nobody answers a poll, so it borrows nothing from interrupts. It does not show
+up in an inbox or an interrupt listing, an interrupt answer or cancel cannot
+reach it, and the run is not paused by it. A run that is only polling, with
+nothing ready, in flight or waiting on an interrupt, is `running`, with no
+pending interrupt, because it is doing what it was asked to do. Jobs that wait
+for the polling job's result stay `idle` meanwhile, as they would behind any
+other job.
+
+How often the engine looks, how it backs off and when it gives up are the
+implementation's own. Giving up is an ordinary node failure, so an error edge
+from the node catches it like any other.
+
+Signals are where a polling run differs from a busy one. INT-5 waits for the
+job in flight to finish before it looks at a signal. A run that only polls has
+no job in flight, and the next look could be an hour away, so a pause or a
+cancel acts at once. A cancel marks the polling job `cancelled`, like any other
+unfinished job of a cancelled run. A pause holds the polling job too: no look
+is made while the run is paused, and one that falls due meanwhile is made after
+the resume.
+
+## Example
+
+A run that is only polling: its one open job is an export the engine checks every few minutes.
+
+```json title="The run's jobs" verdict="polling"
+{ "start_export": "polling", "notify": "idle" }
+```
+
+```json title="The run's status document" verdict="running"
+{ "id": "6918", "status": "running", "pendingInterrupt": null, "pausedReason": null }
+```
+
+A cancel accepted for this run ends it at once, without waiting for the next
+look.
+
+```json title="The polling job after the cancel" verdict="cancelled"
+{ "start_export": "cancelled" }
+```

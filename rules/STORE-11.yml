@@ -6,10 +6,11 @@ title: Status vocabularies are closed sets of strings
 
 normative: >-
   Job, pipeline, session, message and interrupt status MUST each take their value
-  from a closed vocabulary. A status MUST be a string, and one spelling MUST serve
-  everywhere: what is persisted is what every JSON payload carries and what every
-  event carries. An implementation MUST NOT persist one spelling and publish
-  another.
+  from a closed vocabulary. The job and pipeline (run) vocabularies are listed in
+  PIPE-10. An implementation MUST NOT persist a status outside its vocabulary. A
+  status MUST be a string, and one spelling MUST serve everywhere: what is persisted
+  is what every JSON payload carries and what every event carries. An implementation
+  MUST NOT persist one spelling and publish another.
 
 posture: normative-target
 level: core
@@ -18,11 +19,14 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
   - OPEN-44
+  - OPEN-55
 
 related:
   - STORE-12
+  - PIPE-10
+  - PIPE-3

@@ -1,0 +1,50 @@
+---
+rule: PIPE-10
+rule_hash: 1d77a64ab581
+---
+
+## What it means
+
+A status is the one thing every reader of a run looks at first, and the
+question it is asked most is the simplest: is this over? The answer has to come
+from the status alone, without knowing which implementation wrote it. That is
+why both lists are closed. A reader that knows the values below can classify
+every job and every run it meets, and the job status summary (PIPE-2) can carry
+one counter per value with nothing left over.
+
+Two job statuses are there for implementations that need them. `dispatched`
+is a job a worker has claimed and not yet started; an engine that runs its jobs
+itself never has one. `polling` is a job parked between two checks of outside
+work the engine makes itself (PIPE-11). Both still count in the job status
+summary, at zero where they are never used. A reader that meets a job status
+it does not know, perhaps from a later version of this list, treats the job as
+not yet over: guessing "over" is the guess that can hide live work.
+
+For a job, four values are terminal: `completed`, `failed`, `cancelled` and
+`skipped`. `interrupted` is not one of them. The job waits for an answer, and
+answering it returns the job to `pending` (INT-3). For a run, the terminal
+values are `completed`, `failed` and `cancelled`, and nothing else. A run that
+stopped to wait, for a person or because its budget ran out, is `paused`.
+
+Two words an execution can answer look like run statuses and are not.
+`queued` is what an asynchronous launch says at once (ORC-12): the run behind
+it is `pending`, or already `running`, and a status read reports which.
+`interrupted` is what an execution says when the run stopped at an interrupt:
+the run itself is `paused`, and the job that raised the interrupt is the one
+whose status is `interrupted`.
+
+## Example
+
+A run that stopped at an approval step. Two nodes ran, one asks a question, and
+one has not started.
+
+```json title="The jobs' statuses" verdict="defined"
+{ "fetch": "completed", "classify": "completed", "approve": "interrupted", "publish": "idle" }
+```
+
+```json title="The run's status" verdict="paused"
+"paused"
+```
+
+Neither `approve` nor `publish` is terminal, and the run is not terminal
+either: it waits for the answer to `approve`.

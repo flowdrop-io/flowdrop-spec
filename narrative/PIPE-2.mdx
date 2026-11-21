@@ -1,6 +1,6 @@
 ---
 rule: PIPE-2
-rule_hash: a187b9d7f92a
+rule_hash: 256d6fb39fce
 ---
 
 ## What it means
@@ -12,14 +12,16 @@ populated. That parity is what lets a caller treat "we do not know yet" and
 "there is genuinely nothing" the same way it treats "there were zero of
 every status," rather than having to branch on which of several build paths
 happened to answer. The counter set itself is derived from nothing narrower
-than every defined job status, so a status added to the vocabulary later
-cannot be forgotten by one path while another remembers it.
+than the whole job-status vocabulary of PIPE-10, so no path can leave out a
+status that another path counts.
 
 ## Example
 
 No jobs have run yet, so every counter is zero and none of the vocabulary's
-statuses is missing.
+statuses is missing, including `dispatched` and `polling`, which an
+implementation that never uses them still counts at zero. The keys carry no
+order.
 
 ```json title="The zeroed summary" verdict="zeroed"
-{"total": 0, "idle": 0, "pending": 0, "running": 0, "completed": 0, "failed": 0, "cancelled": 0, "skipped": 0, "interrupted": 0}
+{"total": 0, "idle": 0, "pending": 0, "dispatched": 0, "running": 0, "polling": 0, "interrupted": 0, "completed": 0, "failed": 0, "cancelled": 0, "skipped": 0}
 ```

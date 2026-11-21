@@ -8,14 +8,16 @@ summary: >-
   consumer that reads one as if it were the other draws the wrong conclusion.
 
 normative: >-
-  In `job_status_summary` and the job API's `status_summary`, `total` MUST count
-  every job. A bucket MUST be incremented only for a persisted value that is a
-  defined job status. The buckets can therefore sum to less than `total`. A value
-  outside the vocabulary MUST NOT appear as a key there. Each read reports the
-  distinct unrecognised values once. The per-node `node_statuses[*].status_counts`
-  is not guarded: it MUST count persisted values as they are. A value outside the
-  vocabulary MUST therefore appear both as a key there and as
-  `node_statuses[*].status`.
+  STORE-11 forbids persisting a job status outside PIPE-10. A read can still meet
+  one, in a record it did not write, and this rule says only how such a value is
+  reported: it permits no implementation to persist one. In `job_status_summary` and
+  the job API's `status_summary`, `total` MUST count every job. A bucket MUST be
+  incremented only for a persisted value that is a job status of PIPE-10. The
+  buckets can therefore sum to less than `total`. A value outside the vocabulary
+  MUST NOT appear as a key there. Each read reports the distinct unrecognised values
+  once. The per-node `node_statuses[*].status_counts` is not guarded: it MUST count
+  persisted values as they are. A value outside the vocabulary MUST therefore appear
+  both as a key there and as `node_statuses[*].status`.
 
 posture: normative-target
 level: extended
@@ -23,11 +25,14 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-55
 
 related:
   - PIPE-2
   - PIPE-4
+  - PIPE-10
+  - STORE-11

@@ -12,15 +12,17 @@ normative: >-
   A snapshot of a run MUST carry the workflow identifier, the structural workflow
   version (INT-7), the execution identifier, the caller-supplied status, the run's
   initial input, metadata naming the engine and the run, and one node snapshot per job
-  keyed by node identifier. Where the run has no workflow, the workflow identifier MUST
-  be the literal `unknown` and the workflow version MUST be absent. Per node, job status
-  MUST map one-to-one onto node status, except that both `skipped` and `cancelled` MUST
-  become `skipped`, and any unrecognised status MUST become `idle`. A node's output MUST
-  be carried only for a completed job, and its error only for a failed one. Each node
-  snapshot MUST also carry whether the node was injected, its execution order, and its
-  job identifier. Snapshot generation MUST NOT fail the run: where no state is
-  available, or generation raises an error, the result MUST be no snapshot, recorded in
-  the log.
+  keyed by node identifier. Where the run has no workflow, the workflow identifier
+  MUST be the literal `unknown` and the workflow version MUST be absent. Per node, job
+  status MUST map one-to-one onto node status, except that both `skipped` and
+  `cancelled` MUST become `skipped`, `dispatched` MUST become `pending`, and any
+  unrecognised status MUST become `idle`. A `polling` job MUST stay `polling`. A run
+  resumed from the snapshot MUST NOT execute a polling node as new work, which would
+  start its external work a second time. A node's output MUST be carried only for a
+  completed job, and its error only for a failed one. Each node snapshot MUST also
+  carry whether the node was injected, its execution order, and its job identifier.
+  Snapshot generation MUST NOT fail the run: where no state is available, or
+  generation raises an error, the result MUST be no snapshot, recorded in the log.
 
 posture: normative-target
 level: extended
@@ -28,13 +30,16 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
   - OPEN-26
+  - OPEN-56
 
 related:
   - INT-7
   - INT-9
   - INT-13
+  - PIPE-10
+  - PIPE-11

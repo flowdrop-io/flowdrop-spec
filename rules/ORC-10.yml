@@ -17,6 +17,8 @@ normative: >-
   resume, which is what makes a budget-paused run resumable. A per-loop round count is a
   separate bound; it MUST be restored from the run's own record and MUST keep accumulating
   across resumes.
+  Time during which the run is only polling (PIPE-11) MUST NOT count against the
+  maximum execution time.
 
 posture: normative-target
 level: core
@@ -24,11 +26,12 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-9
   - OPEN-25
+  - OPEN-56
 
 related:
   - ORC-9
@@ -37,3 +40,4 @@ related:
   - SG-7
   - SG-14
   - SG-16
+  - PIPE-11

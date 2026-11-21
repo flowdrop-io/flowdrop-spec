@@ -1,0 +1,50 @@
+id: PIPE-11
+family: RT-PIPE
+part: II
+
+title: A polling job is a wait the engine checks itself, not an interrupt
+summary: >-
+  Nobody answers a poll. The engine goes back to the outside work on its own, so the
+  run is still running, nothing about the wait looks like an interrupt, and a signal
+  does not sit waiting for a job boundary that will not come.
+
+normative: >-
+  A job is `polling` (PIPE-10) while it waits on external work that it started and
+  that the engine checks for itself, by executing the job again with the state it
+  parked. Between checks a polling job MUST NOT be in flight. Between checks it MUST
+  NOT hold a worker. The interval between checks, any backoff and the deadline are the
+  implementation's own. A polling job whose deadline passes MUST fail, and that
+  failure is routed like any other node failure (ERR-1, ERR-3, EDGE-6). A polling job
+  is not an interrupt: it MUST NOT appear on any surface that publishes interrupts,
+  and a request to answer or to cancel an interrupt MUST NOT act on it. A run is only
+  polling when at least one of its jobs is `polling` and none is `pending`,
+  `dispatched`, `running` or `interrupted`. A run that is only polling, and that no
+  pause holds, MUST have the status `running`. Its `pendingInterrupt` (PIPE-1) MUST be
+  null. A pause or a cancel accepted for a run that is only polling MUST take effect
+  without waiting for a check. This is the exception to INT-5, which waits for a job
+  boundary that this run does not have; the signal is otherwise handled and announced
+  as INT-5 says. When a run is cancelled, each of its polling jobs MUST be marked
+  `cancelled`. While a run is paused, its polling jobs MUST NOT be checked; a check
+  that falls due during the pause is made after the run resumes.
+
+posture: normative-target
+level: core
+profiles:
+  - runtime
+
+added: "1.1"
+changed: "1.1"
+
+rulings:
+  - OPEN-56
+
+related:
+  - PIPE-10
+  - PIPE-1
+  - INT-5
+  - INT-6
+  - ORC-9
+  - ORC-10
+  - ORC-11
+  - INT-1
+  - INT-20

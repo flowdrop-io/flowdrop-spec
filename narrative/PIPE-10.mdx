@@ -1,6 +1,6 @@
 ---
 rule: PIPE-10
-rule_hash: 1d77a64ab581
+rule_hash: 923955eec90f
 ---
 
 ## What it means
@@ -25,6 +25,16 @@ For a job, four values are terminal: `completed`, `failed`, `cancelled` and
 answering it returns the job to `pending` (INT-3). For a run, the terminal
 values are `completed`, `failed` and `cancelled`, and nothing else. A run that
 stopped to wait, for a person or because its budget ran out, is `paused`.
+
+When a run ends, no job is left in a status that says it might still move.
+Each unfinished job gets one final status, and the run's ending does not
+change which: a cancel, a failure and a completion all leave the same mark. The
+question is whether the job could have done anything. A job that was only
+waiting its turn, `idle` or `pending`, did nothing and becomes `skipped`. A job
+that was handed out — claimed by a worker, executing, parked on outside work,
+or waiting on a question it asked — may have left a trace somewhere, and
+becomes `cancelled`. An interrupted job sits with the polling one for that
+reason: its question went out, just as the polling job's request did.
 
 Two words an execution can answer look like run statuses and are not.
 `queued` is what an asynchronous launch says at once (ORC-12): the run behind

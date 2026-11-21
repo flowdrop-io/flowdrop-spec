@@ -1,6 +1,6 @@
 ---
 rule: PIPE-11
-rule_hash: 7a9067d8372c
+rule_hash: 90f89cd527d1
 ---
 
 ## What it means
@@ -27,13 +27,10 @@ from the node catches it like any other.
 Signals are where a polling run differs from a busy one. INT-5 waits for the
 job in flight to finish before it looks at a signal. A run that only polls has
 no job in flight, and the next look could be an hour away, so a pause or a
-cancel acts at once. A cancel marks the polling job `cancelled`, like any other
-unfinished job of a cancelled run. A run that ends any other way, say because
-another branch fails with nothing to catch it, marks its polling job
-`cancelled` too, not `skipped` as ORC-11 marks the work that never began: the
-export was already started, and `skipped` would say it never ran. A pause holds the polling job too: no look
-is made while the run is paused, and one that falls due meanwhile is made after
-the resume.
+cancel acts at once. However the run ends, cancelled or failed, the polling job becomes
+`cancelled` (PIPE-10): the export was already started, and `skipped` would say
+it never ran. A pause holds the polling job too: no look is made while the run
+is paused, and one that falls due meanwhile is made after the resume.
 
 ## Example
 

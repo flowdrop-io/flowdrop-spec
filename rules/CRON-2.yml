@@ -11,11 +11,11 @@ summary: >-
 normative: >-
   An absent next run, reported on its own, MUST mean only that nothing is currently
   due, the answer a perfectly healthy schedule gives between fires. Every other reason
-  a schedule yields no next run MUST be reported with a stable code: `no_expression`
-  where the expression is cleared, `invalid_expression` where it is malformed, or
+  a schedule yields no next run MUST be reported with a stable code: `NO_EXPRESSION`
+  where the expression is cleared, `INVALID_EXPRESSION` where it is malformed, or
   well-formed but unsatisfiable. Severity MUST NOT be flattened: an unusable timezone
   does not stop a trigger, since UTC is used in its place, so such a schedule MUST
-  still report a real next run alongside the code `invalid_timezone`; an expression
+  still report a real next run alongside the code `INVALID_TIMEZONE`; an expression
   problem, being the more consequential of the two, MUST take its place. A broken
   stored schedule is not a broken request, so the report MUST be answered with 200. It
   MUST carry the diagnosis.
@@ -26,10 +26,11 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-50
 
 related:
   - CRON-1

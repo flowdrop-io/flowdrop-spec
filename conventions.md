@@ -60,6 +60,18 @@ state (a workflow's declared inputs, its validation) MUST run after the caller i
 authorised, so that a `422` never tells a caller who may not see a workflow anything
 about it.
 
+## Codes
+
+Every machine-readable code this specification defines is written in
+**UPPER_SNAKE_CASE**: it starts with an upper-case ASCII letter and holds only
+upper-case ASCII letters, digits and underscores (`ASYNC_DECLARED`,
+`R4_NAME_FORMAT`). That covers a refusal's `error_code` (API-8), a validation
+error's `code`, the `code` of an error output, and a diagnostic code in a report. A
+code an implementation or a node type adds SHOULD take the same form. Codes are
+compared as strings ([Equal values](#payloads)), so `CONFIRMATION_DECLINED` and
+`confirmation_declined` are two different codes, and an implementation MUST NOT emit
+a code this specification defines in any other case.
+
 ## Validation results
 
 A validation result's errors carry **no defined order**. Two implementations

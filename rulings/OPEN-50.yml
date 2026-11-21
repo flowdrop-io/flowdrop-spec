@@ -1,0 +1,25 @@
+id: OPEN-50
+headline: "Codes the specification defines are UPPER_SNAKE_CASE; the lower-case ones change case."
+question: >-
+  No convention said how a machine-readable code is spelled. INT-16 and the validation
+  codes used upper case (`INWARD_SIGNAL_ALREADY_PENDING`, `R4_NAME_FORMAT`), while
+  RT-GATE-4 used `confirmation_declined` and CRON-2 used `no_expression`,
+  `invalid_expression` and `invalid_timezone`. Codes are compared as strings, so a
+  client or a test had to know each code's case one by one, and an implementation
+  adding a code had no form to follow.
+decided: "2026-11-21"
+decision: >-
+  The conventions now state that every code this specification defines (a refusal's
+  `error_code`, a validation error's `code`, an error output's `code`, a diagnostic
+  code in a report) is UPPER_SNAKE_CASE, that a code an implementation or a node type
+  adds should take the same form, and that a defined code is never emitted in another
+  case. RT-GATE-4's decline code becomes `CONFIRMATION_DECLINED`, and CRON-2's codes
+  become `NO_EXPRESSION`, `INVALID_EXPRESSION` and `INVALID_TIMEZONE`. Their meaning
+  is unchanged; API-8's rule that a published code keeps its meaning is about meaning,
+  and a client compares codes as strings, so the new spellings are new codes that
+  carry the old meanings. Upper case was chosen because most codes in the
+  specification already used it.
+affects:
+  - conventions
+  - RT-GATE-4
+  - CRON-2

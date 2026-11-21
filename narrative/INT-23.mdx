@@ -1,6 +1,6 @@
 ---
 rule: INT-23
-rule_hash: 3e40f25cf9ec
+rule_hash: c7e3e3a2f915
 ---
 
 ## What it means
@@ -10,12 +10,13 @@ one set to zero — and a sweep has to exclude both, or an open-ended question
 to a human would be reaped the first time the sweep runs. Treating only one
 of the two as the sentinel is the mistake this rule rules out.
 
-Several paths can find an interrupt past its expiry: a sweep that looks for overdue
-rows, and a caller whose answer arrives too late. A late cancel can find it too. Whichever gets there first sets
+Several paths can find an outward interrupt past its expiry: a sweep that looks
+for overdue rows, and a caller whose answer or cancel arrives too late. Whichever gets there first sets
 the interrupt `expired`, records it and announces it; the late answer or cancel
 is refused with 409 `INTERRUPT_NOT_PENDING` either way. What follows does not depend on the path. A run waiting on an
 outward interrupt that has expired can never be resumed by it, so the run ends
-(INT-18). Letting a late answer expire the question but leave the run paused
+(INT-18). An inward signal is different: a paused run's pause signal is its resume key,
+so it is settled only by the signal rules, whatever its expiry. Letting a late answer expire the question but leave the run paused
 would only strand the run until the next sweep, or forever if the sweep no
 longer sees the row as pending.
 

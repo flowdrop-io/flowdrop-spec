@@ -13,7 +13,10 @@ decision: >-
   with credentials the implementation does not accept, is refused with 401
   `UNAUTHENTICATED` and a `WWW-Authenticate` header, before any record is looked up,
   so the answer says nothing about any record. The 403 that hides existence is for a
-  caller the implementation has identified. A route served to callers it does not
+  caller the implementation has identified, and every rule that hides existence says
+  so. A route served to callers without credentials still answers 401 to a request
+  whose credentials it does not accept, so an expired credential is never silently
+  treated as none. A route served to callers it does not
   identify, such as the discovery document, never answers 401. The update stays a
   `PUT` with the member-wise semantics of STORE-4, now stated in that rule: a client
   sends the members it changes, and `null` clears one. Moving the route to `PATCH`
@@ -21,4 +24,13 @@ decision: >-
   implementation and client serves the route today.
 affects:
   - conventions
+  - API-12
+  - INT-16
+  - INT-19
+  - INT-24
+  - META-5
+  - PIPE-1
+  - PIPE-6
+  - SNAP-2
+  - STORE-14
   - STORE-4

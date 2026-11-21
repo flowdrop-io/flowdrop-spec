@@ -7,16 +7,17 @@ title: A loop's budget counts rounds of the loop, not executions of a node
 normative: >-
   A loop goes round again when one of its loopback edges is followed: its round
   advances by one. A loopback edge MUST NOT be followed unless its branch is active
-  and the loop still has budget: either its iterator has more items, or the number of
-  rounds the loop has run is below the configured maximum. The rounds a loop has run
-  are counted since its round number (SG-17) was last 0, so they are its round number
-  plus one, and a reset by an enclosing loop (SG-18) gives the loop its whole budget
-  again. That bound MUST be kept per loop, keyed by the loop's head. The bound MUST
-  count rounds, not executions of any one node in the body. The two coincide only on a
-  body where every node runs every round; on a body with a conditional arm, a node
-  that runs on some rounds only lags behind, and counting its executions would let the
-  loop keep going round after the author's budget was spent. The round counters MUST
-  be restored when a paused run resumes, so the bound holds across a pause.
+  and the loop still has budget: either the edge's head is a ForEach node whose
+  iterator has more items (SG-4), or the number of rounds the loop has run is below
+  the configured maximum. The rounds a loop has run are counted since its round number
+  (SG-17) was last 0, so they are its round number plus one, and a reset by an
+  enclosing loop (SG-18) gives the loop its whole budget again. That bound MUST be
+  kept per loop, keyed by the loop's head. The bound MUST count rounds, not executions
+  of any one node in the body. The two coincide only on a body where every node runs
+  every round; on a body with a conditional arm, a node that runs on some rounds only
+  lags behind, and counting its executions would let the loop keep going round after
+  the author's budget was spent. The round counters MUST be restored when a paused run
+  resumes, so the bound holds across a pause.
 
 posture: normative-target
 level: core

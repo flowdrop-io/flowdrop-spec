@@ -19,8 +19,8 @@ decision: >-
   loopback edges from d to a ("restart") and to b ("retry"), each edge works as
   drawn, and where both are followed the outer loop goes round first and the edge
   into b, leaving a job whose round has ended, is not followed. A head of a merged
-  loop is any head of the loops merged into it, so a merged inner loop whose heads
-  include an outer tail stays nested. Merging proceeds in steps, each merging every
+  loop is any head of the loops merged into it. Where one job takes several nested
+  loops round, the outermost goes round first. Merging proceeds in steps, each merging every
   linked set of loops at once until no pair calls for a merge, so the result does not
   depend on the order pairs are found in. The merged loop is keyed by the head of the
   largest body, ties going to the head that sorts first by code point, and every

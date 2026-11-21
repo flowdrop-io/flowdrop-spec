@@ -7,13 +7,14 @@ title: A refused schema read is a bare error document that hides existence
 normative: >-
   A schema read for a workflow that does not exist MUST answer `404` with the code
   `NOT_FOUND` to a caller holding blanket authority over workflows, and `403` with the
-  code `ACCESS_DENIED` to every other caller. A schema read for a workflow that exists
-  but that the caller may not view MUST answer `403` with the code `ACCESS_DENIED`. The
+  code `ACCESS_DENIED` to every other identified caller (a request without accepted
+  credentials gets `401`, conventions). A schema read for a workflow that exists but
+  that the caller may not view MUST answer `403` with the code `ACCESS_DENIED`. The
   two `403` answers MUST be indistinguishable, so that the schema route cannot be used
   to learn which workflows exist. Each refusal MUST be a bare error document like
   META-4's bare success document: an object carrying `error` and `error_code`, with no
-  `success` key. Each MUST be answered before anything else about the workflow is read,
-  so a refused identifier never reaches the schema version or the entity tag.
+  `success` key. Each MUST be answered before anything else about the workflow is
+  read, so a refused identifier never reaches the schema version or the entity tag.
 
 posture: normative-target
 level: extended
@@ -27,6 +28,7 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-61
+  - OPEN-65
 
 related:
   - META-4

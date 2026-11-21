@@ -9,10 +9,12 @@ question: >-
   each applies. The three disagreed on what an expiry found on the answer path does.
 decided: "2026-11-21"
 decision: >-
-  The path makes no difference. A sweep, a late answer and a late cancel all set the
-  interrupt `expired`, record it and announce it, and the late answer or cancel is
+  The path makes no difference. A sweep, a late answer and a late cancel all set an
+  outward interrupt `expired`, record it and announce it, and the late answer or cancel is
   refused with `409`: an interrupt past its expiry is expired, whoever reaches it
-  first, so its run ends with the expiry's reason whatever the timing.
+  first, so its run ends with the expiry's reason whatever the timing. An inward signal is
+  settled by the signal rules, whatever its expiry, so a paused run's resume key is
+  never expired out from under it.
   An expired outward interrupt ends the run it holds open (INT-18) either way: once
   the expiry has passed, nothing can resume that run, and leaving it paused only
   hides it. RT-GATE-1 follows: a gate a run waits on ends that run when it expires.

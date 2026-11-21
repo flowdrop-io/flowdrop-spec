@@ -1,6 +1,6 @@
 ---
 rule: SG-18
-rule_hash: 5960da2140ca
+rule_hash: 3a75df19cc1f
 ---
 
 ## What it means
@@ -32,8 +32,8 @@ inner loop also takes the outer loop round. The other is a tail with no forward
 edge into the inner body, which has no inner round to continue. In both cases
 the order is fixed: when a job's completion takes a loop round again, that loop
 goes round first and resets every loop nested in it, and only then are the
-job's other edges followed. The job's round has then ended, so its loopback
-edges into a nested loop are not followed, and what its other edges start
+job's other edges followed. The job's round on that loop has then ended, so its loopback
+edges into a nested loop are not followed, and what its edges into that loop's body start
 belongs to a round that has just ended: SG-21 lets it finish without turning
 either loop.
 

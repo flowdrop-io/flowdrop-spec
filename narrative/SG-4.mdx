@@ -1,6 +1,6 @@
 ---
 rule: SG-4
-rule_hash: 2313bb81ee36
+rule_hash: 12b9a36880f6
 ---
 
 ## What it means
@@ -12,10 +12,10 @@ an array at all is not refused either: it is wrapped as the one item a single
 round iterates, re-indexed the same way any array would be, so a round that
 receives a bare scalar behaves exactly like a round over a one-item array.
 
-Each ForEach node keeps its own iterator, belonging to the loop it heads, so
-two ForEach nodes in one workflow never share one. When an enclosing loop goes
-round, it clears the iterator of every loop nested in it, and a nested ForEach
-starts again from its first item.
+Each ForEach node keeps its own iterator, so two ForEach nodes in one workflow
+never share one, even where their loops merge. When an enclosing loop goes
+round, it clears the iterators of the ForEach nodes nested in it, and a nested
+ForEach starts again from its first item.
 
 ## Example
 

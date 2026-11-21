@@ -111,13 +111,23 @@ a decision.
   flow never reaches can be skipped with `SUPERSEDED_ROUND` in one run and not exist
   in another with the same branch choices, and BR-7's skipped count differs between
   them.
+- **ForEach iterators in merged loops and on late jobs** (2026-11-22, OPEN-58).
+  Each ForEach node keeps its own iterator (SG-4), and a node reads the iterator of
+  the ForEach heading its innermost loop (SG-2). Where a merged loop has several
+  ForEach heads, which iterator a node of that loop reads is not yet specified. The
+  iterator lives in the run's state rather than per round, so a late job of a round
+  that has ended reads the iterator as the new round left it.
+- **Precedence of the idempotency refusals** (2026-11-22, OPEN-53). Which of
+  `IDEMPOTENCY_KEY_NOT_ACCEPTED`, `INVALID_IDEMPOTENCY_KEY` and a refusal for
+  authority answers a launch that earns more than one is not yet fixed.
 - **A conformance case for cancelling an outward interrupt** (2026-11-22, OPEN-46).
   The fixture format has no operation that starts a run, so the case "cancel an
   outward interrupt; the run ends cancelled and is announced once" cannot yet be
   written.
 - **Partial update with `PATCH`** (2026-11-22, OPEN-65). `workflow_update` uses
-  `PUT` with the member-wise semantics of STORE-4, which are JSON Merge Patch in all
-  but name. Moving it to `PATCH` with `application/merge-patch+json` is not yet
+  `PUT` with the member-wise semantics of STORE-4, which are close to JSON Merge Patch:
+  STORE-4 replaces `interface` and `metadata` whole, where RFC 7396 merges objects
+  member by member, and refuses `name: null`. Moving it to `PATCH` with `application/merge-patch+json` is not yet
   decided.
 - **API contracts the runtime rules lean on** (2026-11-22). No rule yet fixes: the
   shape of a launch body (top-level inputs, or an `inputs` member), which API-11's
@@ -140,8 +150,8 @@ a decision.
   the skip but not its moment. Inside a loop SG-19 keeps such a job waiting and SG-21
   skips it with `SUPERSEDED_ROUND` once its round ends; outside a loop the moment,
   and so the reason, is left to the implementation.
-- **Core round rules on extended-level nesting** (2026-11-22). SG-17, SG-19 and
-  SG-21 are core and order rounds outermost loop first, which needs loops to be
+- **Core round rules on extended-level nesting** (2026-11-22). SG-2, SG-7, SG-17,
+  SG-19 and SG-21 are core and order rounds outermost loop first, which needs loops to be
   nested or disjoint. Only SG-18, at extended level, guarantees that, so a core-only
   implementation's loops are not yet guaranteed to have that shape.
 

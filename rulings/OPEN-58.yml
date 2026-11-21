@@ -22,9 +22,10 @@ decision: >-
   of every walk, so it cannot pull nodes into another body. A loopback edge from a
   head to itself closes a cycle. Edge types excluded from execution stay excluded,
   bodies sharing a head are still unioned. A ForEach node's iterator belongs to the
-  loop it heads, so two ForEach nodes never share one, and the node reads the
-  iterator of its innermost loop that has one. Resetting a nested loop (SG-18) clears
-  its iterator, and its budget counts the rounds run since its round was last 0, so
+  node, so two ForEach nodes never share one, even where their loops merge, and a
+  node reads the iterator of the ForEach heading its innermost loop that has one.
+  Resetting a nested loop (SG-18) clears the iterators of the ForEach nodes in it,
+  and its budget counts the rounds run since its round was last 0, so
   a ForEach inside a ForEach goes through all its items again for each outer item.
   Conformance cases for the key shapes are in
   `fixtures/loops/`, with a `resolve-loops` operation.

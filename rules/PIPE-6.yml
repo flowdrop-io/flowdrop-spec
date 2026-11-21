@@ -19,7 +19,7 @@ normative: >-
   A request naming a run that does not exist MUST be answered `404` with the code
   `NOT_FOUND` only to a caller holding blanket authority over runs, and one naming a
   job that does not exist only to a caller holding blanket authority over jobs
-  (conventions); every other caller MUST get the same `403` with the code
+  (conventions); every other identified caller MUST get the same `403` with the code
   `ACCESS_DENIED` that a run or job it may not view gets, so these surfaces cannot be
   used to learn which runs or jobs exist (PIPE-1).
 
@@ -34,6 +34,7 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-61
+  - OPEN-65
 
 related:
   - PIPE-5

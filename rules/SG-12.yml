@@ -13,10 +13,10 @@ normative: >-
   ended MUST keep what the thread accumulated (its messages, data, metadata and thread
   identifier). Seeding from a thread whose last run ended MUST clear everything the
   finished run owned: its outcome, so the new run reports its own, and its execution
-  position, including every loop's iterator, the iteration count and the current node,
-  so the new run starts its loops from the beginning. Seeding from a run that is
-  paused rather than ended MUST restore it untouched, which is what keeps a pause
-  taken mid-loop resumable.
+  position, including every ForEach node's iterator, the iteration count and the
+  current node, so the new run starts its loops from the beginning. Seeding from a run
+  that is paused rather than ended MUST restore it untouched, which is what keeps a
+  pause taken mid-loop resumable.
 
 posture: normative-target
 level: extended

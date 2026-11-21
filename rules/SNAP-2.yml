@@ -5,17 +5,19 @@ part: II
 title: Snapshot access is decided on the snapshot, and absence is no oracle
 
 normative: >-
-  Reading or deleting a snapshot loads it by execution id and asks it for view or delete
-  authority. A snapshot that does not exist MUST be answered `404` with the code
-  `NOT_FOUND` to a caller holding blanket authority over snapshots, and `403` with the
-  code `ACCESS_DENIED` to every other caller. A snapshot that exists but that the caller
-  is not allowed to reach MUST be answered `403` with the code `ACCESS_DENIED`. The two
-  `403` answers MUST be indistinguishable, so that the endpoints cannot be used to learn
-  which snapshots exist. A read by a caller allowed to reach the snapshot that finds the
-  record but no readable payload MUST answer `404` with the code `NOT_FOUND`. A read
-  MUST NOT answer a partial document. The list endpoint does not ask per record: it
-  narrows the query by ownership. A snapshot belonging to another principal MUST be
-  absent from the list. The list MUST NOT carry a denial on such a snapshot.
+  Reading or deleting a snapshot loads it by execution id and asks it for view or
+  delete authority. A snapshot that does not exist MUST be answered `404` with the
+  code `NOT_FOUND` to a caller holding blanket authority over snapshots, and `403`
+  with the code `ACCESS_DENIED` to every other identified caller (a request without
+  accepted credentials gets `401`, conventions). A snapshot that exists but that the
+  caller is not allowed to reach MUST be answered `403` with the code `ACCESS_DENIED`.
+  The two `403` answers MUST be indistinguishable, so that the endpoints cannot be
+  used to learn which snapshots exist. A read by a caller allowed to reach the
+  snapshot that finds the record but no readable payload MUST answer `404` with the
+  code `NOT_FOUND`. A read MUST NOT answer a partial document. The list endpoint does
+  not ask per record: it narrows the query by ownership. A snapshot belonging to
+  another principal MUST be absent from the list. The list MUST NOT carry a denial on
+  such a snapshot.
 
 posture: normative-target
 level: core
@@ -29,6 +31,7 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-61
+  - OPEN-65
 
 related:
   - SNAP-1

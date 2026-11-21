@@ -71,15 +71,16 @@ shape or members are refused, `INVALID_INPUTS` for refused launch or turn inputs
 or else the one this section gives.
 
 **Blanket authority.** A caller holds blanket authority over a kind of record (runs,
-jobs, workflows, snapshots, interrupts) when it holds, for every record of that kind
+jobs, workflows, snapshots) when it holds, for every record of that kind
 whoever owns it, the authority the request needs: to view it for a read, to cancel it
 for a cancel, to signal it for a pause or a resume. Authority over runs is not
-authority over jobs (PIPE-5). Whether a record exists is no secret from such a caller.
+authority over jobs (PIPE-5). An interrupt counts as a record of the run it belongs to (INT-24). Whether a record
+exists is no secret from such a caller.
 
 **Hiding whether a record exists.** A request naming a record by its identifier that
 does not exist MUST be answered `404` with the code `NOT_FOUND` only to a caller
-holding blanket authority over that kind of record. Every other caller MUST get the
-`403` with the code `ACCESS_DENIED` that a record it may not act on gets, so that no
+holding blanket authority over that kind of record. Every other identified caller MUST get
+the `403` with the code `ACCESS_DENIED` that a record it may not act on gets, so that no
 route can be used to learn which records exist. This holds on every route that names
 a record, unless the route's own rule gives another answer; PIPE-1, PIPE-6, INT-16,
 INT-24, STORE-14, META-5, SNAP-2 and API-12 state it for their routes. The callback
@@ -96,8 +97,11 @@ MUST be refused with `401` and the code `UNAUTHENTICATED`, with the
 `WWW-Authenticate` header RFC 9110 requires, before any record is looked up, so the
 answer says nothing about any record. The `403` that hides a record's existence is
 for a caller the implementation has identified. A route an implementation serves to
-callers it does not identify, such as the discovery document (API-9), never answers
-`401`.
+callers it does not identify, such as the discovery document (API-9), MUST NOT answer
+`401` to a request that carries no credentials. It MUST still answer `401` to a
+request that carries credentials it does not accept, rather than serve it as an
+unidentified caller, so that a client with an expired credential is told to renew
+it.
 
 Checks of the request alone MAY run before the caller is authorised. A check that
 reads stored state (a workflow's declared inputs, its validation) MUST run after the

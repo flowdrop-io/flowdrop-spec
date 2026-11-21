@@ -1,0 +1,23 @@
+id: OPEN-59
+headline: "An outer tail inside a nested loop merges the two loops; merging runs in whole steps."
+question: >-
+  With a→b→c→d and loopback edges c to a and d to b, the second loop is nested in the
+  first, yet c, a tail of the outer loop, lies inside the inner body. When c completes
+  it both starts the outer loop's next round, which resets the inner loop, and
+  continues the inner loop's current round towards d, so the two rounds race. SG-18
+  let such loops stand as nested. Its examples also used overlapping shapes that the
+  body definition of OPEN-58 changes, and it left open the order of several merges and
+  which loopback edges turn a merged loop.
+decided: "2026-11-21"
+decision: >-
+  A loop with a tail inside the body of a loop nested within it is merged with that
+  loop, like loops that overlap without one containing the other, and the merge is
+  reported as a static diagnostic. Merging proceeds in steps, each merging every
+  linked set of loops at once until no pair calls for a merge, so the result does not
+  depend on the order pairs are found in. The merged loop is keyed by the head of the
+  largest body, ties going to the head that sorts first by code point, and every
+  loopback edge of the merged loops advances its one round. A ForEach inside a ForEach
+  still nests, because its outer tail lies after the inner loop. The examples move to
+  shapes that merge under OPEN-58: a cycle entered at two nodes, and the shape above.
+affects:
+  - SG-18

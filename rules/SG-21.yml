@@ -1,0 +1,76 @@
+id: SG-21
+family: RT-SG
+part: II
+
+title: A round never mixes, and a job its round can no longer satisfy is skipped
+
+summary: >-
+  Every job reads one round's values, early or late. When a round ends, a job of
+  that round still waiting on inputs that can no longer come is skipped, so an
+  untaken arm inside a loop ends cleanly with its round, rather than hanging,
+  failing, or running on another round's values.
+
+normative: >-
+  A job created by following an edge MUST carry, on each loop its node shares with
+  the source job's node, the source job's round. On each other loop of its node it
+  MUST carry that loop's current round, or round 0 where the source job's round is
+  behind the current rounds on a loop enclosing that one. The current rounds are the
+  run's round counters (SG-7), and rounds are ordered as SG-19 orders them. A job
+  created by following a loopback edge MUST instead carry the advanced round on the
+  loop that the edge takes round again (SG-7). Loopback edges MUST be followed one at
+  a time, each checked against the current rounds as the one before it left them. A
+  dispatch MUST NOT be absorbed by a job of another round, so SG-6's single dispatch
+  per target holds within one round. A round of a loop is that loop's round together
+  with the rounds of the loops enclosing it. It has ended once it is behind the
+  current rounds, as it is once the loop or a loop enclosing it has gone round again,
+  or once no live job on that round can still reach a tail of the loop for that round.
+  A job's round has ended once its round of any of its loops has ended. A job reaches
+  a node for a round over the forward graph and over the loopback edges of every loop
+  that the round does not name, and a node reaches itself; a job whose round is behind
+  the current rounds reaches over the forward graph only, since its loopback edges are
+  not followed. A job is live while it has not reached a terminal status (completed,
+  failed, cancelled or skipped) and, where it is not yet ready (DATA-4, ERR-10), while
+  it can still be satisfied. An edge into a job can still be satisfied when it is
+  satisfied, or when a live job on that job's round (SG-19) reaches the edge's source
+  for that job's round. A job that is not yet ready can still be satisfied when one of
+  its error edges can, or, whatever its error edges, when it would be ready if every
+  edge into it that can still be satisfied were: one trigger edge for a job with an
+  incoming trigger edge, and otherwise one edge on every data port, for a job that has
+  one. Liveness and satisfiability are the least that meet these definitions: a job
+  that is not yet ready counts as live only through jobs that are ready or have
+  started. A job MUST NOT count as finished for this rule before the jobs its followed
+  edges create exist. A job that is not yet ready, can no longer be satisfied, and
+  whose round has ended MUST be skipped before the next scheduler pass begins. This
+  MUST hold before every scheduler pass, including the first after a run resumes, and
+  not only at the moment a round ends. A job that is ready belongs to its round and
+  MUST NOT be skipped on this ground, even after its round has ended. The skip MUST be
+  announced and recorded as BR-7 requires of a skip, with the reason
+  `SUPERSEDED_ROUND` in place of `branch_not_active`. The job's entry (PIPE-7) MUST
+  carry that reason in its `metadata` as `skip_reason`. Where BR-7's end-of-run
+  collection meets a job this rule has skipped, the job MUST keep that reason. A
+  loopback edge leaving a job whose round is behind the current rounds MUST NOT be
+  followed. That job's other edges MUST still be followed, and the jobs they create
+  carry its round as the first two sentences of this rule require.
+
+posture: normative-target
+level: core
+profiles:
+  - runtime
+
+added: "1.1"
+changed: "1.1"
+
+rulings:
+  - OPEN-60
+
+related:
+  - SG-6
+  - SG-7
+  - SG-16
+  - SG-17
+  - SG-18
+  - SG-19
+  - SG-20
+  - DATA-4
+  - BR-7
+  - ERR-10

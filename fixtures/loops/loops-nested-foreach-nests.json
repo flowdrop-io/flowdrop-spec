@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema.json",
+  "title": "A ForEach inside a ForEach nests rather than merging",
+  "rules": [
+    "SG-16",
+    "SG-18"
+  ],
+  "operation": "resolve-loops",
+  "given": {
+    "edges": [
+      {
+        "source": "trigger",
+        "target": "outer"
+      },
+      {
+        "source": "outer",
+        "target": "inner"
+      },
+      {
+        "source": "inner",
+        "target": "log_inner"
+      },
+      {
+        "source": "inner",
+        "target": "log_outer"
+      },
+      {
+        "source": "outer",
+        "target": "end"
+      }
+    ],
+    "loopbacks": [
+      {
+        "source": "log_inner",
+        "target": "inner"
+      },
+      {
+        "source": "log_outer",
+        "target": "outer"
+      }
+    ]
+  },
+  "expect": {
+    "loops": {
+      "inner": [
+        "inner",
+        "log_inner"
+      ],
+      "outer": [
+        "inner",
+        "log_inner",
+        "log_outer",
+        "outer"
+      ]
+    }
+  },
+  "note": "The inner tail's only outgoing edge is its loopback edge; the backward walk from the outer tail crosses it, so the inner loop lies inside the outer one."
+}

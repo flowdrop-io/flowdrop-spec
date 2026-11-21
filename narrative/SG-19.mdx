@@ -1,51 +1,65 @@
 ---
 rule: SG-19
-rule_hash: 43f8951dfbff
+rule_hash: ae2d4ae8d467
 ---
 
 ## What it means
 
 Inside a loop, a completed source is not automatically a current one. A
 consumer on round two that reads a source's value from round one is reading
-last round's answer as if it were this round's, and the rule exists to stop
-exactly that: a completed source stops satisfying a trigger, error or data
-edge once the source and the consumer share a loop and the source is behind
-the consumer on it.
+last round's answer as if it were this round's. A consumer on round two that
+runs late, after the loop has already gone round again, and reads the
+source's round-three value is making the same mistake in the other
+direction. The rule stops both: a completed source satisfies a trigger, error
+or data edge only when it is on the consumer's round, equal to it on every
+loop the two share.
 
-Behindness is not "behind on any shared loop" — it is decided by
-intersecting the two round stamps and comparing them lexicographically,
-outermost loop first. The first shared loop where the two differ settles
-the question, and nothing nested inside that loop can overturn the verdict,
-even if the inner numbers alone would look like the source is lagging.
+Only the loops the two share are compared. A source in an inner loop that the
+consumer is not in has several executions on the consumer's round, one per
+inner pass, and all of them count; SG-8 picks the newest. A source outside
+every loop the consumer is in shares none, and always counts: it will never
+fire again on its own terms, so its value is the current one forever, and
+gating it on a round that cannot arrive would hang the consumer permanently.
 
-Where the two share no loop at all, the source is never behind. A source
-outside every loop its consumer is in will never fire again on its own
-terms, so its value is the current one forever — gating it on a round that
-cannot arrive would hang the consumer permanently.
+Where two rounds have to be put in order, as SG-20 and SG-21 do, they are
+compared lexicographically, outermost loop first. The first shared loop where
+the two differ settles the question, and nothing nested inside that loop can
+overturn the verdict, even if the inner numbers alone would point the other
+way.
 
-A gated edge leaves the consumer waiting, to be swept up and skipped once the
-run ends. A gated data port has one way out besides: where SG-20's verdict
-applies, no producer can still fill it, and the consumer fails instead of
-waiting.
+A gated edge leaves the consumer waiting. When its round ends, SG-21 skips it
+if its inputs can no longer come; whatever is still waiting when the run ends
+is skipped then.
 
 ## Example
 
-```json title="A source stamped behind its consumer on their shared loop" verdict="stale"
+```json title="A source behind its consumer on their shared loop" verdict="gated"
 {"source": {"loop_a": 0}, "consumer": {"loop_a": 1}}
 ```
 
-```json title="A source outside every loop its consumer is in" verdict="current"
+```json title="A source ahead of its consumer on their shared loop" verdict="gated"
+{"source": {"loop_a": 2}, "consumer": {"loop_a": 1}}
+```
+
+```json title="A source outside every loop its consumer is in" verdict="on-round"
 {"source": {}, "consumer": {"loop_a": 3}}
 ```
 
-```json title="A source ahead on the outer loop but behind on the inner" verdict="current"
-{"source": {"outer": 2, "inner": 0}, "consumer": {"outer": 1, "inner": 5}}
+```json title="A source in an inner loop its consumer is not in" verdict="on-round"
+{"source": {"outer": 1, "inner": 4}, "consumer": {"outer": 1}}
 ```
 
-```json title="A source equal on the outer loop but behind on the inner" verdict="stale"
-{"source": {"outer": 1, "inner": 0}, "consumer": {"outer": 1, "inner": 2}}
+Ordering two rounds, as SG-21 does to decide that a round has ended:
+
+```json title="Ahead on the outer loop, behind on the inner one" verdict="ahead"
+{"round": {"outer": 2, "inner": 0}, "than": {"outer": 1, "inner": 5}}
+```
+
+```json title="Equal on the outer loop, behind on the inner one" verdict="behind"
+{"round": {"outer": 1, "inner": 0}, "than": {"outer": 1, "inner": 2}}
 ```
 
 The outermost shared loop always decides first: ahead on the outer loop
 outweighs behind on the inner one, and only once the outer rounds match does
-the inner comparison get a say.
+the inner comparison get a say. Either way, neither of those two pairs is on
+the same round, so neither source would satisfy the edge.

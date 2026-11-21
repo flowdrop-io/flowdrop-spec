@@ -1,15 +1,15 @@
 ---
 rule: SG-10
-rule_hash: 65a9d6066b34
+rule_hash: 8142d9ec9876
 ---
 
 ## What it means
 
 A loopback edge's branch is read off the port it leaves its source by, and
 `trigger` is a control signal, not a named branch — leaving by it extracts to
-no branch at all. Where a source declares branches and gates re-entry by
+no branch at all. Where a source declares branches and gates the loop going round again by
 which one fired, a loopback edge driven from `trigger` sits outside that
-gate: the re-entry it drives happens regardless of which branch, if any, the
+gate: the loop goes round again over it regardless of which branch, if any, the
 source reports as active.
 
 ## Example

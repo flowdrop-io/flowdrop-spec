@@ -14,7 +14,7 @@ one that says no.
 
 A name that is not wired to any tool still sets `executed_any`: nothing ran,
 but the recoverable failure the model gets back is a new result it has not
-seen, and that is enough for a loop to re-enter safely. A call with no
+seen, and that is enough for a loop to go round again safely. A call with no
 identifier always runs and always sets `executed_any`, but is named in
 neither `executed` nor `skipped` — it cannot be recorded either way. Only a
 malformed call is excluded from all of it: dropped before anything is

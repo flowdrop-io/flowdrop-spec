@@ -1,0 +1,46 @@
+id: OPEN-60
+headline: "A job reads one round only, and a job its ended round can no longer satisfy is skipped (SG-21)."
+question: >-
+  SG-19 gated a source only when it was behind the consumer, and SG-20 held a gated
+  data port open while a live loop head could still reach its source, across the loop
+  going round again. A consumer held on round N could therefore run on its source's
+  round N+1 value. SG-8 resolved every port to the newest execution, so a round-N job
+  that ran late read round N+1 on every port and could fire its loopback edge a second
+  time. Skipping every waiting job of the old round when the loop goes round would lose
+  a job still waiting on a slow input from outside the loop, and would leave the last
+  round, where the loop stops instead, to SG-20's failure. "Re-entry" also named both a
+  run being re-entered (INT-11) and a loop going round again.
+decided: "2026-11-21"
+decision: >-
+  A job reads one round only: a source satisfies an edge only when it is on the
+  consumer's round on every loop the two share, neither behind nor ahead (SG-19,
+  DATA-4, BR-6, ERR-10), and a port resolves to the newest execution on that round
+  (SG-8). A new rule, SG-21, says which round a dispatched job carries, and that a
+  job of a round that has ended, which is not ready and can no longer be satisfied on
+  its own round, is skipped with the reason SUPERSEDED_ROUND. A round ends when its
+  loop goes round again, or when nothing live on it can still reach a tail, which
+  covers a loop that stops on its last round. "Can no longer be satisfied" is
+  readiness asked of the future, limited to live jobs on the job's round, with
+  reachability crossing the loopback edges of loops that round does not name, so a
+  nested or upstream loop still turning keeps a job waiting. A ready job belongs to
+  its round and runs, late if need be; a loopback edge leaving a job whose round its
+  loop has left is not followed. The skip holds before every scheduler pass, so it
+  survives a crash. SG-20's liveness is limited to the consumer's round, and SG-21
+  takes precedence over its failure, so the same untaken arm is skipped on every round
+  alike. Loopback edges are followed one at a time. SG-17 rebuilds round counters from the
+  greatest stamp that agrees with the enclosing loops' counters, because a late job
+  can be created after its loop has gone round. The loop case is now named "going round
+  again" (SG-5, SG-7, SG-10, DATA-12).
+affects:
+  - SG-5
+  - SG-7
+  - SG-8
+  - SG-10
+  - SG-17
+  - SG-19
+  - SG-20
+  - SG-21
+  - DATA-4
+  - BR-6
+  - ERR-10
+  - DATA-12

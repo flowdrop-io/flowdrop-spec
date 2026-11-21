@@ -5,21 +5,29 @@ part: II
 title: Nested loops keep separate rounds, tangled ones are merged
 
 normative: >-
-  Where one loop's body is a strict subset of another's, the two MUST stay
-  distinct and each MUST carry its own round. Advancing an outer loop's round
-  MUST reset every loop nested inside it to round 0; without that an inner loop
-  would spend its budget once for the whole run rather than once per outer
-  round, and inner rounds would not be comparable across outer rounds at all.
-  Loops that share nodes without one containing the other (including two heads
-  with identical bodies) admit no consistent assignment of rounds to the shared
-  nodes, and MUST be merged into a single loop over the union of their bodies.
-  The merged loop MUST be keyed by the largest body, with a lexicographic
-  tie-break. Merging rather than refusing is deliberate: a coarser loop is still
-  sound, because it never claims two nodes are in different rounds where the
-  topology cannot say so. Both this merge and a loopback edge that closes no
-  cycle MUST be reported to the author as static diagnostics on the workflow
-  rather than as run-time warnings, since each is a property of the graph and
-  addresses whoever drew the edges.
+  Where one loop's body is a strict subset of another's, the two MUST stay distinct
+  and each MUST carry its own round, unless a tail of the outer loop lies inside the
+  inner loop's body. Advancing an outer loop's round MUST reset every loop nested
+  inside it to round 0; without that an inner loop would spend its budget once for
+  the whole run rather than once per outer round, and inner rounds would not be
+  comparable across outer rounds at all. Loops that share nodes without one
+  containing the other (including two heads with identical bodies) admit no
+  consistent assignment of rounds to the shared nodes, and MUST be merged into a
+  single loop over the union of their bodies. A loop with a tail inside the body of
+  a loop nested within it MUST be merged with that nested loop the same way: the
+  tail's completion would both advance the outer round, which resets the nested
+  loop, and continue the nested loop's current round, so the two rounds would race.
+  Merging MUST proceed in steps. Each step MUST merge at once every set of loops
+  linked by these two conditions, and the steps MUST repeat until no two loops meet
+  either condition. A merged loop MUST be keyed by the head of the largest body among
+  the loops it merges, ties going to the head whose identifier sorts first by code
+  point. A loopback edge of any of the merged loops, when followed, MUST advance the
+  merged loop's round. Merging rather than refusing is deliberate: a coarser loop is
+  still sound, because it never claims two nodes are in different rounds where the
+  topology cannot say so. Every merge, and every loopback edge that closes no cycle,
+  MUST be reported to the author as a static diagnostic on the workflow rather than
+  as a run-time warning, since each is a property of the graph and addresses whoever
+  drew the edges.
 
 posture: normative-target
 level: extended
@@ -28,11 +36,12 @@ profiles:
   - editor-client
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-23
   - OPEN-25
+  - OPEN-59
 
 related:
   - SG-16

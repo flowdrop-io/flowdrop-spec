@@ -1,21 +1,25 @@
 ---
 rule: SG-8
-rule_hash: 61aed179520f
+rule_hash: 0a92b6661e97
 ---
 
 ## What it means
 
 Only the first execution of a node keeps its bare identifier. Every later
-execution — a body re-entering a loop — is reported under
+execution — a body running again as its loop goes round — is reported under
 `{nodeId}:{n}`, counting from zero, so the second execution is `:1` and the
 third `:2`, not `:2` and `:3`. A reader who assumes the suffix counts the
 execution itself, rather than how many came before it, will look for the
 wrong key.
 
-The same ordering decides what a port sees when several sources feed it: the
-execution stamped with the highest order wins, which inside a loop means a
-node reading from an upstream source always gets that source's most recent
-pass, never a stale one left over from an earlier iteration.
+The same ordering decides what a port sees, within one round. A port reads
+the newest of its sources' executions that are on the consumer's round
+(SG-19), never simply the newest overall. A job that runs late, after its loop
+has already gone round again (SG-21), still reads the values of its own round,
+not the ones the next round has since produced. Where a source sits in an
+inner loop the consumer is not in, several of its executions share the
+consumer's round, and the newest of those, the inner loop's last pass, is the
+one read.
 
 ## Example
 

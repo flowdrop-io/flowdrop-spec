@@ -12,9 +12,11 @@ normative: >-
   be evaluated before trigger and data edges. Error edges MUST combine with OR
   semantics: one satisfied error edge activates the handler. A routed failure MUST NOT
   make a success-path successor ready. A routed failure MUST NOT activate its handler
-  when a newer unit of work exists for the same node. A routed failure MUST NOT
-  activate its handler when it was routed in an earlier round than the round the
-  handler has already handled.
+  when a newer unit of work for the same node exists on the handler's round. A routed
+  failure MUST NOT activate a handler job that is not on the failure's round (SG-19),
+  so a failure from an earlier round never reaches a later round's handler, and a
+  failure that arrives after its loop has gone round again still reaches the handler
+  of its own round (SG-21).
 
 posture: normative-target
 level: extended
@@ -22,11 +24,13 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-60
 
 related:
   - ERR-7
   - SG-19
+  - SG-21

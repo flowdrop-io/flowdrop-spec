@@ -7,7 +7,7 @@ title: A tool-calling pass reports whether it did any work
 summary: >-
   An all-repeat pass returns a full list of tool messages and a successful outcome
   while having invoked nothing, so an agent loop gated on "messages non-empty"
-  re-enters forever. This is the port that answers the question directly.
+  goes round forever. This is the port that answers the question directly.
 
 normative: >-
   A node that invokes tools MUST report `executed_any`, a boolean. It MUST report

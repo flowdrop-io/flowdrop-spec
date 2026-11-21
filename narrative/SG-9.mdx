@@ -7,8 +7,8 @@ rule_hash: e5d802824c04
 
 A condition stored on an edge looks like it should gate whether that edge is
 followed, and it does not — not on an ordinary edge, and not on a loopback
-edge either, which is the one place dispatch actually does decide whether to
-re-enter. The edge is stored unchanged and always followed; the condition is
+edge either, which is the one place dispatch actually does decide whether the
+loop goes round again. The edge is stored unchanged and always followed; the condition is
 reduced to a warning, so a workflow carrying one keeps its shape and keeps
 working, but the author is told the expression is not consulted.
 

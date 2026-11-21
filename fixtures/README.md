@@ -41,6 +41,7 @@ explained below.
 | Suite | Covers |
 |---|---|
 | `presence` | Absent, `null`, empty and a value: through every priority of parameter resolution, through declared inputs and outputs, and in each rule ruling OPEN-26 or OPEN-27 aligned. |
+| `loops` | Which loops a graph holds, and the body of each: nesting, merging, and loopback edges that close no cycle. |
 
 ## Operations
 
@@ -157,6 +158,16 @@ is empty (R4).
 
 - Outcome: `{"errors": [{"code", "at"}]}`, every error the exposure checks yield, in
   any order.
+
+### `resolve-loops`
+
+Compute a run's loops from its graph (SG-16, SG-18).
+
+- `given.edges`: the edges of the forward graph, each `{"source", "target"}` by node
+  identifier. `given.loopbacks`: the loopback edges, each from its tail (`source`) to
+  its head (`target`).
+- Outcome: `{"loops": {...}}`, every loop the run keeps once loops have been merged,
+  keyed by the head it is keyed by, each with its body. A body compares in any order.
 
 ## Licence
 

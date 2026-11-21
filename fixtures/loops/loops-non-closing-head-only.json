@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema.json",
+  "title": "A loopback edge that closes no cycle yields its head alone",
+  "rules": [
+    "SG-16"
+  ],
+  "operation": "resolve-loops",
+  "given": {
+    "edges": [
+      {
+        "source": "trigger",
+        "target": "h1"
+      },
+      {
+        "source": "h1",
+        "target": "s"
+      },
+      {
+        "source": "trigger",
+        "target": "x"
+      },
+      {
+        "source": "x",
+        "target": "h2"
+      },
+      {
+        "source": "h2",
+        "target": "y"
+      },
+      {
+        "source": "y",
+        "target": "s"
+      }
+    ],
+    "loopbacks": [
+      {
+        "source": "y",
+        "target": "h2"
+      },
+      {
+        "source": "x",
+        "target": "h1"
+      }
+    ]
+  },
+  "expect": {
+    "loops": {
+      "h1": [
+        "h1"
+      ],
+      "h2": [
+        "h2",
+        "y"
+      ]
+    }
+  },
+  "note": "x cannot be reached from h1, so x to h1 closes no cycle, and it takes no part in the walk for h2's loop either."
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema.json",
+  "title": "Two tails looping back to one head make one loop",
+  "rules": [
+    "SG-16"
+  ],
+  "operation": "resolve-loops",
+  "given": {
+    "edges": [
+      {
+        "source": "trigger",
+        "target": "head"
+      },
+      {
+        "source": "head",
+        "target": "gateway"
+      },
+      {
+        "source": "gateway",
+        "target": "tail_a"
+      },
+      {
+        "source": "gateway",
+        "target": "tail_b"
+      }
+    ],
+    "loopbacks": [
+      {
+        "source": "tail_a",
+        "target": "head"
+      },
+      {
+        "source": "tail_b",
+        "target": "head"
+      }
+    ]
+  },
+  "expect": {
+    "loops": {
+      "head": [
+        "gateway",
+        "head",
+        "tail_a",
+        "tail_b"
+      ]
+    }
+  }
+}

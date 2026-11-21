@@ -9,7 +9,8 @@ summary: >-
 
 normative: >-
   A run's terminal status MUST be decided in this precedence: an unhandled failure makes
-  the run failed and the remaining work skipped; otherwise an interrupt pauses the run
+  the run failed and the remaining work skipped, except a polling job, which is marked
+  cancelled (PIPE-11); otherwise an interrupt pauses the run
   with no reason recorded; otherwise work still ready to run pauses the run with the
   reason recorded; otherwise a polling job keeps the run running and no terminal status
   is decided (PIPE-11); otherwise the run is completed. A cancelled run MUST NOT reach this

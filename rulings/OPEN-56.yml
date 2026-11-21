@@ -23,7 +23,9 @@ decision: >-
   running or interrupted) is running with no pending interrupt: ORC-9's empty pass is not quiescence while a job polls, and ORC-11 gains
   that step before completion. A pause or cancel takes effect at once on such a run,
   as the exception to INT-5's job boundary, and a cancel marks polling jobs
-  cancelled. Waiting between checks does not count against ORC-10's execution time. A
+  cancelled. A run that ends any other way, failed included, marks its polling jobs
+  cancelled too, never skipped: their external work has already started, and skipped
+  says a job never ran. Pending and dispatched jobs keep ORC-11's treatment. Waiting between checks does not count against ORC-10's execution time. A
   snapshot keeps a polling job polling, so a resume never starts its external work
   twice, and restores a dispatched job as pending. No order of summary keys is fixed.
 affects:

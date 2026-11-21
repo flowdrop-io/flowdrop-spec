@@ -23,8 +23,10 @@ normative: >-
   null. A pause or a cancel accepted for a run that is only polling MUST take effect
   without waiting for a check. This is the exception to INT-5, which waits for a job
   boundary that this run does not have; the signal is otherwise handled and announced
-  as INT-5 says. When a run is cancelled, each of its polling jobs MUST be marked
-  `cancelled`. While a run is paused, its polling jobs MUST NOT be checked; a check
+  as INT-5 says. When a run is cancelled, or ends in any other terminal status, each
+  of its polling jobs MUST be marked `cancelled`, never `skipped`: its external work
+  has already started. Its other unfinished jobs keep the treatment their own rule
+  gives them (ORC-11, INT-5). While a run is paused, its polling jobs MUST NOT be checked; a check
   that falls due during the pause is made after the run resumes.
 
 posture: normative-target

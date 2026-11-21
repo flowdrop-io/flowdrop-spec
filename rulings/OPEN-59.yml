@@ -1,5 +1,5 @@
 id: OPEN-59
-headline: "An outer tail inside a nested loop merges the two loops; merging runs in whole steps."
+headline: "An outer tail inside a nested loop's body, other than its head, merges the two loops."
 question: >-
   With a→b→c→d and loopback edges c to a and d to b, the second loop is nested in the
   first, yet c, a tail of the outer loop, lies inside the inner body. When c completes

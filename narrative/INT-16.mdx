@@ -53,13 +53,13 @@ POST /api/flowdrop/pipeline/{pipeline_id}/resume
 ```
 
 ```http title="Cancelling a run that is paused, its pause signal still pending" verdict="202 accepted"
-POST /flowdrop/api/pipelines/{pipeline}/cancel
+POST /api/flowdrop/pipeline/{pipeline_id}/cancel
 
 {}
 ```
 
 ```http title="Cancelling a running run whose first cancel is not yet observed" verdict="409 INWARD_SIGNAL_ALREADY_PENDING"
-POST /flowdrop/api/pipelines/{pipeline}/cancel
+POST /api/flowdrop/pipeline/{pipeline_id}/cancel
 
 {}
 ```

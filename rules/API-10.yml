@@ -1,0 +1,40 @@
+id: API-10
+family: GR-API
+part: I
+
+title: An asynchronous launch answers 202 with the run it started
+
+summary: >-
+  A launch is no use to a client that cannot find the run it started. The answer
+  names the run by the identifier every later read uses, and goes out only once
+  that read can succeed.
+
+normative: >-
+  An asynchronous launch over the API (ORC-12) MUST be answered with 202. The answer
+  MUST NOT be sent before the run is persisted, so that a read of the run made as soon
+  as the answer arrives finds it. The body MUST be `{success: true, data: {execution_id,
+  status}}`. `execution_id` MUST be a string: the persisted run's identifier, the value
+  PIPE-1 publishes as `id` and a poll reports as `pipeline_id`. `status` MUST be
+  `queued`, whatever status the run has been persisted with by the time the answer is
+  sent. This is the answer OCX-7 gives an external invocation of a queued run, so a
+  client reads both alike. The answer SHOULD carry a `Location` header whose value is
+  the run's `pipeline` route (API-9), expanded with that identifier. A synchronous
+  launch is not answered by this rule.
+
+posture: normative-target
+level: core
+profiles:
+  - storage-api
+
+added: "1.1"
+changed: "1.1"
+
+rulings:
+  - OPEN-52
+
+related:
+  - ORC-12
+  - OCX-7
+  - PIPE-1
+  - API-9
+  - MAN-19

@@ -1,6 +1,6 @@
 ---
 rule: BR-7
-rule_hash: 7b656fc9a631
+rule_hash: 8658ffcb151d
 ---
 
 ## What it means
@@ -18,6 +18,13 @@ with no incoming trigger edge at all — such a node is never skipped for want o
 trigger, because its readiness never depended on one. It can still go unexecuted because a data source
 never completed (DATA-4), or because a required parameter marked `skip` had
 nothing to resolve (CFG-21), and the end-of-run sweep records it as skipped.
+
+Inside a loop a node has one job per round, so skips are counted per job.
+The skipped count counts skipped jobs, while a node's identifier is listed
+once among the skipped nodes as soon as any of its jobs was skipped, even if
+it ran on other rounds. The end-of-run collection takes only jobs that are
+still waiting: a job already skipped, for example with SG-21's
+`SUPERSEDED_ROUND`, is never collected or announced again.
 
 ## Example
 

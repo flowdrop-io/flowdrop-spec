@@ -1,6 +1,6 @@
 ---
 rule: INT-6
-rule_hash: be7d9afc90ec
+rule_hash: 9bb76419346c
 ---
 
 ## What it means
@@ -23,6 +23,12 @@ Two statuses are restored with care for what a resume would do with them. A
 recorded as `pending` and claimed again. A `polling` job has already started
 its outside work, so it stays `polling`: turning it into `idle` would have the
 resumed run start that work a second time.
+
+A node inside a loop has a job per round, but a snapshot holds one entry per
+node, keyed by its identifier. The entry describes the node's job on the
+greatest round, the latest one, so the key never collides and a resume sees
+where each node stands now; the rounds themselves come back from the jobs'
+stamps (SG-17).
 
 None of this is meant to cost the run anything. Where there is no state to read, or
 producing the snapshot itself raises an error, the result is simply no

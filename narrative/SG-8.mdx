@@ -1,6 +1,6 @@
 ---
 rule: SG-8
-rule_hash: 7518de122fe6
+rule_hash: 9ca7ffb69d82
 ---
 
 ## What it means
@@ -10,7 +10,10 @@ execution — a body running again as its loop goes round — is reported under
 `{nodeId}:{n}`, counting from zero, so the second execution is `:1` and the
 third `:2`, not `:2` and `:3`. A reader who assumes the suffix counts the
 execution itself, rather than how many came before it, will look for the
-wrong key.
+wrong key. Only executions count: a job that was skipped, on a round where
+the node's branch was not taken, has no key and moves no suffix, so two
+implementations that create and skip different jobs still report the same
+keys.
 
 The same ordering decides what a port sees, within one round. A port reads
 the newest of its sources' executions that are on the consumer's round

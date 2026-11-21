@@ -13,10 +13,13 @@ normative: >-
   skipped. It MUST NOT be executed. The skip MUST be announced with the
   machine-readable reason `BRANCH_NOT_ACTIVE`, on the node-level skip event, on the
   real-time status update, and on the run's snapshot. The node's identifier MUST
-  appear among the run's skipped nodes in the response metadata. It MUST be counted
-  there. A node with no incoming trigger edge MUST NOT be skipped for want of a
-  satisfied trigger; when it runs is decided by DATA-4. At the end of a run, every node still unexecuted MUST be collected as skipped
-  the same way, whether or not it had already been promoted to ready.
+  appear once among the run's skipped nodes in the response metadata when any of its
+  jobs was skipped, whether or not its other jobs ran. The skipped count there MUST
+  count skipped jobs. A node with no incoming trigger edge MUST NOT be skipped for
+  want of a satisfied trigger; when it runs is decided by DATA-4. At the end of a
+  run, every job that has not reached a terminal status and has not run MUST be
+  collected as skipped the same way, whether or not it had already been promoted to
+  ready. A job already skipped MUST NOT be collected or announced a second time.
 
 posture: normative-target
 level: core
@@ -29,7 +32,9 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-50
+  - OPEN-60
 
 related:
   - BR-1
   - BR-6
+  - SG-21

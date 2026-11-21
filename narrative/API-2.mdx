@@ -31,19 +31,19 @@ The workflow declares one input, `greeting`. The same three `inputs` objects,
 sent as a turn, get the verdicts the launch endpoint gives them.
 
 ```http title="An input the workflow never declared" verdict="422 INVALID_INPUTS"
-POST /api/flowdrop/session/{session}/turn
+POST /api/flowdrop/session/{session_id}/turn
 
 {"content": "hi", "inputs": {"not_a_declared_input": "x"}}
 ```
 
 ```http title="The internal node-keyed shape: not a declared name, so unknown" verdict="422 INVALID_INPUTS"
-POST /api/flowdrop/session/{session}/turn
+POST /api/flowdrop/session/{session_id}/turn
 
 {"content": "hi", "inputs": {"chat_input.1": {"message": "seeded"}}}
 ```
 
 ```http title="A declared input" verdict="202 accepted"
-POST /api/flowdrop/session/{session}/turn
+POST /api/flowdrop/session/{session_id}/turn
 
 {"content": "hi", "inputs": {"greeting": "hello"}}
 ```

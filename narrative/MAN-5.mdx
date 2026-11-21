@@ -54,13 +54,13 @@ Asking the same workflow for its contract with annotation requested fills the
 words back in, without changing what is stored:
 
 ```http title="Fetching the contract as stored" verdict="200 unannotated"
-GET /api/flowdrop/workflows/{workflow}/schema
+GET /api/flowdrop/workflows/{workflow_id}/schema
 
 {"parameter_schema": {"properties": {"name": {"type": "string"}}}}
 ```
 
 ```http title="Fetching the same contract with annotation requested" verdict="200 filled"
-GET /api/flowdrop/workflows/{workflow}/schema?annotated=1
+GET /api/flowdrop/workflows/{workflow_id}/schema?annotated=1
 
 {"parameter_schema": {"properties": {"name": {"type": "string", "title": "Text value", "description": "A plain text field."}}}}
 ```

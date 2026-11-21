@@ -22,7 +22,7 @@ A turn sent to a session whose workflow reference has been cleared is refused
 before anything about the turn itself is read.
 
 ```http title="A turn against a session with no workflow" verdict="409 SESSION_WITHOUT_WORKFLOW"
-POST /api/flowdrop/session/{session}/turn
+POST /api/flowdrop/session/{session_id}/turn
 
 {"content": "hi"}
 ```

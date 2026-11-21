@@ -25,13 +25,13 @@ The workflow declares one input, `name`, bound to a port whose node type
 has its own title for the same field.
 
 ```http title="The author already wrote a title for this input" verdict="200 kept"
-GET /api/flowdrop/workflows/{workflow}/schema?annotated=1
+GET /api/flowdrop/workflows/{workflow_id}/schema?annotated=1
 
 {"parameter_schema": {"properties": {"name": {"type": "string", "title": "Author Title"}}}}
 ```
 
 ```http title="The author did not send the field" verdict="200 filled"
-GET /api/flowdrop/workflows/{workflow}/schema?annotated=1
+GET /api/flowdrop/workflows/{workflow_id}/schema?annotated=1
 
 {"parameter_schema": {"properties": {"name": {"type": "string", "title": "Text value", "description": "A plain text field."}}}}
 ```

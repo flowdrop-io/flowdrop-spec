@@ -44,7 +44,7 @@ POST /api/flowdrop/workflows
 ```
 
 ```http title="An entry whose binding names a node that does not exist" verdict="422 VALIDATION_FAILED"
-PUT /api/flowdrop/workflows/{workflow}
+PUT /api/flowdrop/workflows/{workflow_id}
 
 {"name": "Ghost", "interface": {"inputs": [
   {"id": "numbers", "bindings": [{"nodeId": "ghost_node", "portId": "values"}]}

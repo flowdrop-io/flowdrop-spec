@@ -28,7 +28,7 @@ key disappear, not turn into `{}`.
 Unfiltered, `interface` does not appear at all.
 
 ```http title="A workflow with no declared ports" verdict="200 read"
-GET /api/flowdrop/workflows/{workflow}
+GET /api/flowdrop/workflows/{workflow_id}
 
 {"id": "wf_no_ports", "name": "No ports", "description": "", "nodes": [ … ], "edges": [ … ], "metadata": { … }, "created": …, "changed": …, "uid": … }
 ```
@@ -43,7 +43,7 @@ POST /api/flowdrop/workflows
 ```
 
 ```http title="The same workflow, read back" verdict="200 read"
-GET /api/flowdrop/workflows/{workflow}
+GET /api/flowdrop/workflows/{workflow_id}
 
 {"id": "wf_shape_iface", "name": "Shape with interface", "description": "", "nodes": [ … ], "edges": [ … ], "metadata": { … }, "created": …, "changed": …, "uid": …, "interface": {"inputs": [ … ]}}
 ```

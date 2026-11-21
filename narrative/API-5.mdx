@@ -37,7 +37,7 @@ GET /api/flowdrop/workflows
 The same four keys sit beside rows spelled the other way.
 
 ```http title="A list endpoint whose rows are spelled the other way" verdict="200 paginated"
-GET /api/flowdrop/workflows/{workflow}/playground/sessions
+GET /api/flowdrop/workflows/{workflow_id}/playground/sessions
 
 {"success": true, "data": [ … ], "pagination": {"total": 1, "limit": 50, "offset": 0, "has_more": false}}
 ```

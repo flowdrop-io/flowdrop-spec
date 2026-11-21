@@ -23,8 +23,9 @@ normative: >-
   first, the first loop on which they differ has the lower round there; nothing
   nested inside that loop can overturn the verdict. A gated trigger or error edge
   MUST leave the consumer waiting, to be skipped when its round ends (SG-21) or
-  when the run ends. A gated data port MUST leave the consumer waiting likewise,
-  unless SG-20 applies and fails it.
+  when the run ends. A gated data port MUST leave the consumer waiting likewise.
+  A consumer that can never be filled is not failed: it ends skipped with the
+  reason `SUPERSEDED_ROUND` when its round ends (SG-21), so an author still sees it.
 
 posture: normative-target
 level: core
@@ -42,6 +43,5 @@ rulings:
 related:
   - SG-17
   - SG-18
-  - SG-20
   - DATA-4
   - SG-21

@@ -5,27 +5,24 @@ part: II
 title: A loop's extent is fixed at launch and every execution carries its rounds
 
 normative: >-
-  A run MUST compute its loops once, when it starts. It MUST work from that result
-  for the rest of its life, so an author editing the workflow cannot redraw the
-  body of a loop that is already several rounds deep. Alongside the bodies, the
-  run MUST record for each body node the set of nodes that can reach it over the
-  forward graph, the node itself included. That set MUST NOT be restricted to the
-  loop's body, because a node outside a loop can legitimately be an ancestor of
-  one inside it, and a restricted set would report that nothing can still produce
-  a value while such an input was still on its way. Every execution of every node
-  MUST carry a stamp of the rounds it belongs to, with one entry per loop,
-  including round 0, and an empty stamp for a node in no loop, so that an absent
-  stamp cannot mean "outside every loop" and "inside one at round 0" at the same
-  time. When a paused run resumes, its round counters MUST be rebuilt outermost
-  loop first. Each loop's counter MUST be its entry in the greatest stamp, ordered
-  as SG-19 orders rounds, among the stamps that name the loop and agree with the
-  counters already rebuilt for the loops enclosing it, or 0 where no stamp does,
-  as after an outer round has advanced and before the nested loop has a job of its
-  own. A counter MUST NOT be rebuilt as the highest round recorded for its loop
-  alone, which is the high-water mark of some earlier outer round and would spend
-  an inner loop's budget before the current outer round had begun. Nor is the
-  newest stamp in creation order the current one: a job of a round that has ended
-  can be created after its loop has gone round again (SG-21).
+  A run MUST compute its loops once, when it starts. It MUST work from that
+  result, and from the graph it was computed on, for the rest of its life, so an
+  author editing the workflow cannot redraw the body of a loop that is already
+  several rounds deep, nor change what SG-21 finds a live job can still reach.
+  Every execution of every node MUST carry a stamp of the rounds it belongs to,
+  with one entry per loop, including round 0, and an empty stamp for a node in no
+  loop, so that an absent stamp cannot mean "outside every loop" and "inside one
+  at round 0" at the same time. When a paused run resumes, its round counters MUST
+  be rebuilt outermost loop first. Each loop's counter MUST be its entry in the
+  greatest stamp, ordered as SG-19 orders rounds, among the stamps that name the
+  loop and agree with the counters already rebuilt for the loops enclosing it, or
+  0 where no stamp does, as after an outer round has advanced and before the
+  nested loop has a job of its own. A counter MUST NOT be rebuilt as the highest
+  round recorded for its loop alone, which is the high-water mark of some earlier
+  outer round and would spend an inner loop's budget before the current outer
+  round had begun. Nor is the newest stamp in creation order the current one: a
+  job of a round that has ended can be created after its loop has gone round again
+  (SG-21).
 
 posture: normative-target
 level: core
@@ -44,5 +41,4 @@ related:
   - SG-16
   - SG-18
   - SG-19
-  - SG-20
   - SG-21

@@ -1,6 +1,6 @@
 ---
 rule: SG-19
-rule_hash: ae2d4ae8d467
+rule_hash: 2751b262b840
 ---
 
 ## What it means
@@ -21,15 +21,16 @@ every loop the consumer is in shares none, and always counts: it will never
 fire again on its own terms, so its value is the current one forever, and
 gating it on a round that cannot arrive would hang the consumer permanently.
 
-Where two rounds have to be put in order, as SG-20 and SG-21 do, they are
+Where two rounds have to be put in order, as SG-21 does, they are
 compared lexicographically, outermost loop first. The first shared loop where
 the two differ settles the question, and nothing nested inside that loop can
 overturn the verdict, even if the inner numbers alone would point the other
 way.
 
 A gated edge leaves the consumer waiting. When its round ends, SG-21 skips it
-if its inputs can no longer come; whatever is still waiting when the run ends
-is skipped then.
+with the reason `SUPERSEDED_ROUND` if its inputs can no longer come, so a
+consumer that can never be filled is never failed and never hangs, and an
+author still sees why it did not run.
 
 ## Example
 

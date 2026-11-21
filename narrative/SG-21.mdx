@@ -100,7 +100,9 @@ both ports. With the gateway choosing `a`, `a`, `b`, the round-2 job of `C` is
 skipped the same way on the last round, where the loop stops instead of going
 round: nothing live on round 2 reaches a tail once `tail2` has finished. It is
 not failed. Had `tail1` been the loop's only tail, round 1 could not have gone
-any further without `C`, and the job would have been skipped all the same.
+any further without `C`: the round ends there, the job is skipped all the same,
+and the loop stops. Nothing fails; the blocked job is the place to look, and its
+`SUPERSEDED_ROUND` reason says why it never ran.
 
 A slow input from outside the loop:
 

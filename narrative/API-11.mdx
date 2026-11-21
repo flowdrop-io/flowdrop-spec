@@ -1,6 +1,6 @@
 ---
 rule: API-11
-rule_hash: bac472ca20df
+rule_hash: 994d6cf92b0c
 ---
 
 ## What it means
@@ -21,7 +21,10 @@ again.
 **What counts as the same key.** A key belongs to one caller, one tenant and one
 workflow's launch route. Another caller sending the same string has sent a different
 key, and gets an ordinary launch, never a refusal: a refusal would tell that caller
-the key is already in use by someone.
+the key is already in use by someone. That only works where the implementation can
+tell callers apart. Callers it cannot identify would all share one scope, and any
+one of them could replay another's answer, so for them the key is simply ignored:
+their launch is an ordinary launch.
 
 **What a retry gets.** A retry with the same body and query parameters starts
 nothing. If the first launch has been answered, the retry gets that answer again
@@ -40,7 +43,15 @@ it; that claim is released after five minutes, and the dead launch may not save 
 run under it later, so the retry that follows starts the one and only run. The 24
 hours of retention count from the moment the claim stopped being in flight. Bodies are compared as JSON values, so a client that
 re-serialises its body with its members in another order or `1.0` for `1` is still
-sending the same body.
+sending the same body. Query parameters are compared the same way, by meaning:
+decoded, and as a set of name and value pairs in any order, so `?a=1&b=2` and
+`?b=2&a=%31` are the same request.
+
+**A replay is still a launch.** Before it hands back a stored answer, the
+implementation checks again that the caller may launch the workflow. A caller who
+has lost that authority since the first launch is refused as a new launch would be,
+rather than shown the answer. `Idempotent-Replayed` is this rule's own header; the
+draft the rule is modelled on does not define one.
 
 **What a mistake gets.** The same key with a different body is a client bug, most
 often a key reused for a second launch, and is refused with `422` rather than

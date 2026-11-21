@@ -1,6 +1,6 @@
 ---
 rule: SG-17
-rule_hash: 0fffdedf3f73
+rule_hash: 7f44a7caf6dc
 ---
 
 ## What it means
@@ -12,6 +12,11 @@ cannot redraw the body of a loop that is already several rounds deep.
 The graph the loops were computed on is fixed with them. SG-21 asks what a
 live job can still reach, and that answer must come from the same graph the
 bodies came from, not from an edited copy.
+
+A loop's round number is not reset when work enters the loop from outside:
+only a loop around it going round again resets it (SG-18). A loop that is not
+nested in the loop feeding it is therefore entered at whatever round it has
+reached; giving each entry a fresh pass is an open question (DEFERRED.md).
 
 Every execution of every node carries a stamp of the rounds it belongs to,
 one entry per loop — including an empty stamp for a node in

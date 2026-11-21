@@ -83,6 +83,15 @@ a decision.
   work twice, but the state the job parked between checks (PIPE-11) is not part of
   the snapshot. How a run resumed from a snapshot goes on checking that work, or
   what it does when it cannot, is not yet specified.
+- **A loop entered again from outside, not nested in the loop that feeds it**
+  (2026-11-21, OPEN-60). Where a loop L2 is downstream of a loop L1 but not nested
+  in it, and an L1 node feeds L2's head on every L1 round, each new value enters L2
+  at L2's current round number (SG-17, SG-21). Once L2 has stopped on its round 2,
+  the value L1's next round sends enters that ended round: L2's head runs once and
+  its loopback edges are not followed. An author drawing such a workflow most
+  likely expects each value to start a fresh pass of L2 from round 0. Doing so
+  soundly needs stamps that tell passes apart, so that a pass never binds to the
+  previous pass's executions, and is not yet specified.
 - **A late outer job entering an inner loop** (2026-11-21, OPEN-60). A job of an
   outer loop whose round has ended still has its other edges followed (SG-21). Where
   one leads into an inner loop, the job it creates carries round 0 on that inner

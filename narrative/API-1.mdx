@@ -1,6 +1,6 @@
 ---
 rule: API-1
-rule_hash: 813709095010
+rule_hash: 9c1a9e2ae8d0
 ---
 
 ## What it means
@@ -20,7 +20,8 @@ the caller sent, so the answer is the caller's to act on, and its status says wh
 kind of problem it was. STORE-1 gives each check its status, by the one test in the
 conventions: the wrong media type is `415`, a body too large is `413`, a body from
 which no JSON value could be read within the limits is `400`, and a value that was
-read but has the wrong shape is `422`. An implementation that lets the refusal fall
+read but has the wrong shape is `422`, each with the error code STORE-1 pairs with
+it. An implementation that lets the refusal fall
 through a general failure handler and surface as a server error has told the caller
 the wrong thing, and made the two indistinguishable. API-7 says why that matters in
 general; this rule is the specific case where the endpoint already knows the answer.

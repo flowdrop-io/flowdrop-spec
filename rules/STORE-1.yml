@@ -22,7 +22,9 @@ normative: >-
   limit and unreadable MAY be refused with either 413 or 400. A body that was read but
   whose top level is a scalar (`null` included) MUST be refused with 422. Nothing is
   stored when a body is refused. An implementation MUST accept a document nested 63
-  levels deep.
+  levels deep. Every refusal here MUST carry the `error_code` (API-8) that goes with
+  its status: `UNSUPPORTED_MEDIA_TYPE` with 415, `REQUEST_BODY_TOO_LARGE` with 413, and
+  `INVALID_REQUEST_BODY` with 400 and with the 422 for a scalar top level.
 
 posture: normative-target
 level: core
@@ -38,3 +40,4 @@ rulings:
 
 related:
   - API-1
+  - API-8

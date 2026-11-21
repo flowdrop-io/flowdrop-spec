@@ -1,6 +1,6 @@
 ---
 rule: STORE-1
-rule_hash: 51fd2c3b7749
+rule_hash: 385eeaf55ada
 ---
 
 ## What it means
@@ -16,6 +16,12 @@ media type is `415`, decided on the headers alone. A body too large is `413`, an
 the endpoint may stop reading it once it knows. A body that could not be read (empty,
 broken, or nested too deep) is `400`. A body that was read but is a bare scalar is
 `422`: it is well-formed, just not something an endpoint can take fields from.
+
+Each refusal also carries a code, so a client never reads the message to tell
+them apart: `UNSUPPORTED_MEDIA_TYPE` for `415`, `REQUEST_BODY_TOO_LARGE` for
+`413`, and `INVALID_REQUEST_BODY` for `400` and for the scalar's `422`. The scalar
+shares the unreadable bodies' code because, to a caller, both are a body the
+endpoint could not take fields from; the status still says which it was.
 
 Depth sits with the unreadable bodies, not with the scalar, for a practical reason.
 Many JSON parsers enforce the depth limit themselves and stop there with an error,

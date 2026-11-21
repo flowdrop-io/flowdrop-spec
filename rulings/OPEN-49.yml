@@ -23,7 +23,10 @@ decision: >-
   refused with 422: a scalar top level, a missing, empty or too long name, an
   interface entry with two bindings, a callback without `value`, refused launch or
   turn inputs, validation failures and import gates. A malformed query parameter
-  stays 400 (STORE-15), and out-of-range paging is still never refused (API-6). MAN-19's
+  stays 400 (STORE-15), and out-of-range paging is still never refused (API-6). The body
+  gate's refusals carry codes, as API-8 requires of every refusal:
+  `UNSUPPORTED_MEDIA_TYPE` (415), `REQUEST_BODY_TOO_LARGE` (413) and
+  `INVALID_REQUEST_BODY` (400, and 422 for a scalar top level). MAN-19's
   refusal is 422 with the code `ASYNC_DECLARED`. Checks of the body alone may run
   before authorisation; checks against stored state (launch and turn inputs,
   validation) must run after it, so a 422 never tells a caller who may not see a

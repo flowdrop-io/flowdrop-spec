@@ -13,7 +13,7 @@ normative: >-
   Every endpoint that accepts a JSON request body MUST apply the same body gate: the
   same media type, size, depth and top-level shape checks, refused the same way. A
   refusal from that gate MUST reach the caller with the status STORE-1 gives it: 415,
-  413, 400 or 422. An implementation MUST NOT report it as a server error. Where a body
+  413, 400 or 422, and the error code STORE-1 pairs with that status. An implementation MUST NOT report it as a server error. Where a body
   is optional, its absence MUST be mapped to an empty object ahead of the gate.
   Everything else MUST go through the gate. Optional never means unvalidated.
 

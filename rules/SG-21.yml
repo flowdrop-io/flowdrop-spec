@@ -22,7 +22,14 @@ normative: >-
   heads MUST get a job on the advanced round. The loopback edges of different jobs
   MUST be taken one job at a time, each job's edges checked against the current
   rounds as the job before left them. A dispatch MUST NOT be absorbed by a job of
-  another round, so SG-6's single dispatch per target holds within one round. A
+  another round, so SG-6's single dispatch per target holds within one round. An
+  implementation MAY create a job before any edge into it is followed. Such a job
+  MUST carry no round, and MUST take no part in readiness, in liveness or in this
+  rule's skip until an edge into it is followed; the first dispatch to its node for
+  which no job of that round exists MUST then give it that round, exactly as a job
+  created at that moment would carry. A job no edge ever reaches stays outside this
+  rule, and BR-7 collects it when the run ends. A job of a node with no incoming
+  execution dependency (DATA-5) MUST carry the current rounds when the run starts. A
   round of a loop is that loop's round together with the rounds of the loops
   enclosing it. It has ended once it is behind the current rounds, as it is once the
   loop or a loop enclosing it has gone round again, or once no live job on that

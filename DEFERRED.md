@@ -77,12 +77,6 @@ a decision.
   work twice, but the state the job parked between checks (PIPE-11) is not part of
   the snapshot. How a run resumed from a snapshot goes on checking that work, or
   what it does when it cannot, is not yet specified.
-- **When a run's jobs come into being** (2026-11-21, OPEN-60). No rule says whether
-  every job of a run exists from the start or a job is created only when an edge
-  dispatches it. SG-21 skips a job that is not yet ready and can no longer be
-  satisfied, so a job that already exists can be skipped where one not yet created
-  would never be. For a tail that can run before its loop's head, the two readings
-  can end a run with different outcomes.
 - **A late outer job entering an inner loop** (2026-11-21, OPEN-60). A job of an
   outer loop whose round has ended still has its other edges followed (SG-21). Where
   one leads into an inner loop, the job it creates carries round 0 on that inner

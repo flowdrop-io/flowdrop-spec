@@ -1,6 +1,6 @@
 ---
 rule: SG-21
-rule_hash: 34d13b2c0b4b
+rule_hash: aaef1b711bda
 ---
 
 ## What it means
@@ -14,7 +14,7 @@ failed. This rule, with SG-19 and SG-8, settles all of them: a job reads one
 round's values, early or late, and a job its round can no longer satisfy is
 skipped when that round ends.
 
-It has five parts.
+It has five parts, and one guarantee about job creation.
 
 **A job belongs to one round.** A job created by following an edge takes the
 source job's round on every loop the two share, and the loop's current round
@@ -47,6 +47,12 @@ first takes the loop round, and the second then finds its round already left.
 One job is different: where it follows two loopback edges into one loop, as a
 merged loop's shared tail does, the loop goes round once and both heads start
 the new round.
+
+**It does not depend on when jobs are made.** An implementation may create
+every job up front or only when an edge reaches it. A job made early carries
+no round and is invisible to this rule until an edge reaches it, and then
+takes the round that edge gives it, so both kinds of implementation skip and
+run the same jobs.
 
 **It always holds.** The skip is not an event that happens once, at the moment
 a loop goes round. It holds before every scheduler pass, so a run resumed after

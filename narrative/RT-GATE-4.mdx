@@ -14,7 +14,9 @@ on wires an explicit confirmation node instead; a gate is not that node.
 ## Example
 
 A node the operator declines never runs; what its reserved error port
-carries instead:
+carries instead. `code` is the decline's code; `details.type` is the type of the
+interrupt that was declined, a value from the interrupt type vocabulary (still
+open, see DEFERRED.md), not a code.
 
 ```json title="What the declined node's error port carries" verdict="declined"
 {

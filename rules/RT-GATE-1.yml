@@ -27,7 +27,7 @@ normative: >-
   expires it (INT-18, INT-23). Where the run is stateless, so no run waits on the
   interrupt (INT-3), a gate interrupt found past its expiry when the same call is
   executed again MUST be set `expired` and consumed as a decline with the reason
-  `expired`.
+  `EXPIRED`.
 
 posture: normative-target
 level: core
@@ -40,6 +40,7 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-47
+  - OPEN-50
 
 related:
   - INT-3

@@ -11,10 +11,14 @@ decided: "2026-11-21"
 decision: >-
   The conventions now state that every code this specification defines (a refusal's
   `error_code`, a validation error's `code`, an error output's `code`, a diagnostic
-  code in a report) is UPPER_SNAKE_CASE, that a code an implementation or a node type
+  code in a report, and every value of a reason vocabulary such as a skip reason) is
+  UPPER_SNAKE_CASE, that a code an implementation or a node type
   adds should take the same form, and that a defined code is never emitted in another
   case. RT-GATE-4's decline code becomes `CONFIRMATION_DECLINED`, and CRON-2's codes
-  become `NO_EXPRESSION`, `INVALID_EXPRESSION` and `INVALID_TIMEZONE`. Their meaning
+  become `NO_EXPRESSION`, `INVALID_EXPRESSION` and `INVALID_TIMEZONE`. Reasons are codes
+  too: BR-7's skip reason becomes `BRANCH_NOT_ACTIVE` (SG-21 names it beside its own
+  `SUPERSEDED_ROUND`), EDGE-7's exclusion reason `TOOL_ONLY`, and RT-GATE-1's decline
+  reason for an expired gate `EXPIRED`. Their meaning
   is unchanged; API-8's rule that a published code keeps its meaning is about meaning,
   and a client compares codes as strings, so the new spellings are new codes that
   carry the old meanings. Upper case was chosen because most codes in the
@@ -23,3 +27,7 @@ affects:
   - conventions
   - RT-GATE-4
   - CRON-2
+  - BR-7
+  - SG-21
+  - EDGE-7
+  - RT-GATE-1

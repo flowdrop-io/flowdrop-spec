@@ -66,7 +66,11 @@ Every machine-readable code this specification defines is written in
 **UPPER_SNAKE_CASE**: it starts with an upper-case ASCII letter and holds only
 upper-case ASCII letters, digits and underscores (`ASYNC_DECLARED`,
 `R4_NAME_FORMAT`). That covers a refusal's `error_code` (API-8), a validation
-error's `code`, the `code` of an error output, and a diagnostic code in a report. A
+error's `code`, the `code` of an error output, a diagnostic code in a report, and
+every value of a reason vocabulary: a fixed value a rule names to say why something
+happened, such as a skip reason (`BRANCH_NOT_ACTIVE`), the reason a node is left out
+of the execution graph, a decline's reason, or a run's `terminalReason` (PIPE-1). A
+reason a person writes in their own words is text, not a code. A
 code an implementation or a node type adds SHOULD take the same form. Codes are
 compared as strings ([Equal values](#payloads)), so `CONFIRMATION_DECLINED` and
 `confirmation_declined` are two different codes, and an implementation MUST NOT emit

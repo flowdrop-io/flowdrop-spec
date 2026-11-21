@@ -1,13 +1,13 @@
 ---
 rule: BR-7
-rule_hash: 5f7271ec6296
+rule_hash: 7b656fc9a631
 ---
 
 ## What it means
 
-The reason token `branch_not_active` names one observable fact — nothing on
+The reason code `BRANCH_NOT_ACTIVE` names one observable fact — nothing on
 the node fired a trigger — not one specific cause. A reader could assume it
-only ever means "an untaken gateway branch," but the same token, on the same
+only ever means "an untaken gateway branch," but the same code, on the same
 three announcements, also covers a node whose only would-be source never ran
 at all; nothing in the skip record itself lets a caller tell the two apart.
 
@@ -29,10 +29,10 @@ A gateway resolves to its `false` branch, so the node wired to the untaken
 ```
 
 ```json title="The skip_reason on the node's snapshot record" verdict="skipped"
-"branch_not_active"
+"BRANCH_NOT_ACTIVE"
 ```
 
 `skipped_node_ids` in the same metadata names `false_branch_node`, and the
-snapshot record's `status` is `skipped`. The same `branch_not_active` token also rides the node-level skip event and the
+snapshot record's `status` is `skipped`. The same `BRANCH_NOT_ACTIVE` code also rides the node-level skip event and the
 real-time status update for that node — three separate announcements agreeing
 on one fixed reason, whatever unexecuted trigger source produced it.

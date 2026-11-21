@@ -18,9 +18,14 @@ decision: >-
   answer for a record that exists but is not theirs. SNAP-2's 404 for a record whose
   payload cannot be read is kept for a caller allowed to reach it. The codes
   `NOT_FOUND` and `ACCESS_DENIED` are defined here for these refusals, which named no
-  code before (API-8).
+  code before (API-8). The same scheme covers the workflow schema read (META-5), whose fixed bare
+  404 body without a code revealed which workflows exist, and the single workflow read
+  (STORE-14). The schema refusals stay bare documents, like the schema document
+  itself, carrying `error` and `error_code` and no `success`.
 affects:
   - PIPE-1
+  - META-5
+  - STORE-14
   - SNAP-2
   - API-12
   - INT-16

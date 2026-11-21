@@ -11,13 +11,18 @@ summary: >-
 normative: >-
   Every surface that returns a workflow MUST carry the keys `id`, `name`, `description`,
   `nodes`, `edges`, `metadata`, `created`, `changed` and `uid`. `nodes` MUST be enriched
-  with each node's node-type metadata. `metadata` MUST be the value as published on read.
-  These keys MUST be spelled in lower case, `created`, `changed` and `uid` included.
-  `interface` MUST be present when the workflow declares at least one input or output
-  port. `interface` MUST be absent when the workflow declares none, never emitted as an
-  empty object or an empty array. A workflow MUST have the same values for these keys on
-  every surface that returns it, including any surface that embeds a workflow outside the
-  API.
+  with each node's node-type metadata. `metadata` MUST be the value as published on
+  read. These keys MUST be spelled in lower case, `created`, `changed` and `uid`
+  included. `interface` MUST be present when the workflow declares at least one input or
+  output port. `interface` MUST be absent when the workflow declares none, never emitted
+  as an empty object or an empty array. A workflow MUST have the same values for these
+  keys on every surface that returns it, including any surface that embeds a workflow
+  outside the API. A read of one workflow, on the route API-9 names `workflow`, MUST
+  answer `404` with the code `NOT_FOUND` for a workflow that does not exist only to a
+  caller holding blanket authority over workflows. Every other caller MUST get `403`
+  with the code `ACCESS_DENIED`, the same answer as for a workflow that exists but that
+  the caller may not view, so that the read cannot be used to learn which workflows
+  exist.
 
 posture: normative-target
 level: core
@@ -26,12 +31,14 @@ profiles:
   - editor-client
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-23
   - OPEN-25
+  - OPEN-61
 
 related:
   - STORE-4
   - MAN-20
+  - API-9

@@ -2,14 +2,18 @@ id: META-5
 family: RT-META
 part: II
 
-title: An unknown workflow's schema is a bare error document
+title: A refused schema read is a bare error document that hides existence
 
 normative: >-
-  A schema read for a workflow that does not exist MUST answer `404` with the body
-  `{"error": "Workflow not found."}`. The body carries one key and no `success`
-  key, and the trailing full stop is part of the literal. Absence is answered
-  before anything else is read, so an unknown identifier never reaches the schema-
-  version or entity-tag logic.
+  A schema read for a workflow that does not exist MUST answer `404` with the code
+  `NOT_FOUND` to a caller holding blanket authority over workflows, and `403` with the
+  code `ACCESS_DENIED` to every other caller. A schema read for a workflow that exists
+  but that the caller may not view MUST answer `403` with the code `ACCESS_DENIED`. The
+  two `403` answers MUST be indistinguishable, so that the schema route cannot be used
+  to learn which workflows exist. Each refusal MUST be a bare error document like
+  META-4's bare success document: an object carrying `error` and `error_code`, with no
+  `success` key. Each MUST be answered before anything else about the workflow is read,
+  so a refused identifier never reaches the schema version or the entity tag.
 
 posture: normative-target
 level: extended
@@ -18,10 +22,13 @@ profiles:
   - editor-client
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-61
 
 related:
   - META-4
+  - API-8
+  - API-12

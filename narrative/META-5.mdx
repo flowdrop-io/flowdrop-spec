@@ -1,24 +1,36 @@
 ---
 rule: META-5
-rule_hash: 31da7fa74972
+rule_hash: 210e55ed6a93
 ---
 
 ## What it means
 
-An unrecognised identifier is answered before the schema-version or
-entity-tag logic runs at all — there is no stored document to version or
-tag, so nothing downstream of the lookup is reached. The body carries only
-the one key, not the `{success, error}` envelope other endpoints on this API
-return: a caller that reads `success` to decide whether a response failed
-finds nothing there to read.
+A refused identifier is answered before the schema version or the entity tag is
+worked out at all — there is nothing the caller may see to version or tag, so
+nothing downstream of the lookup is reached. Which refusal comes back depends on
+who is asking, as it does for a run (PIPE-1): a caller with authority over every
+workflow is told `404` for a workflow that does not exist, and everyone else gets
+the same `403` for a workflow that does not exist as for one they may not view.
+The schema route would otherwise tell anyone which workflow identifiers are in
+use.
+
+The body is bare, like the schema document itself (META-4): `error` and
+`error_code`, not the `{success, error}` envelope other endpoints on this API
+return. A caller that reads `success` to decide whether a response failed finds
+nothing there to read, and reads the status and `error_code` instead.
 
 ## Example
 
-```http title="Reading the schema of a workflow that does not exist" verdict="404 refused"
-GET /api/flowdrop/workflows/{id}/schema
+```http title="The schema of a workflow that does not exist, asked by a caller with authority over every workflow" verdict="404 refused"
+GET /api/flowdrop/workflows/{workflow_id}/schema
 
-{"error": "Workflow not found."}
+{"error": "Workflow not found.", "error_code": "NOT_FOUND"}
 ```
 
-The trailing full stop is part of the literal message, not punctuation added
-in transcription.
+```http title="The same request from any other caller, or a workflow they may not view" verdict="403 refused"
+GET /api/flowdrop/workflows/{workflow_id}/schema
+
+{"error": "Access denied", "error_code": "ACCESS_DENIED"}
+```
+
+The paths are examples of the route API-9 names `workflow_schema`.

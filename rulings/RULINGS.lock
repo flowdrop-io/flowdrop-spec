@@ -8,6 +8,19 @@
 #
 # Format: <ID>
 
+
+# Reserved. These identifiers were issued in the corpus this document was
+# extracted from and must never be reused here for something else.
+#
+# OPEN-11, OPEN-12  reserved  questions still genuinely open; no ruling to carry
+# OPEN-14           reserved  a ruling (one NULL-delivery semantics for every
+#                             input builder) that no rule cites yet; import it
+#                             when CFG-7 and DATA-1 are made to cite it
+# OPEN-20           reserved  a ruling about which controllers earn a registry
+#                             row; implementation bookkeeping, not spec text
+#
+# `OPEN-7b`, also issued there, cannot be represented: the identifier pattern
+# admits no suffix. Whatever it is due, it needs a new number.
 OPEN-1
 OPEN-2
 OPEN-3
@@ -41,19 +54,6 @@ OPEN-34
 OPEN-35
 OPEN-36
 OPEN-37
-
-# Reserved. These identifiers were issued in the corpus this document was
-# extracted from and must never be reused here for something else.
-#
-# OPEN-11, OPEN-12  reserved  questions still genuinely open; no ruling to carry
-# OPEN-14           reserved  a ruling (one NULL-delivery semantics for every
-#                             input builder) that no rule cites yet; import it
-#                             when CFG-7 and DATA-1 are made to cite it
-# OPEN-20           reserved  a ruling about which controllers earn a registry
-#                             row; implementation bookkeeping, not spec text
-#
-# `OPEN-7b`, also issued there, cannot be represented: the identifier pattern
-# admits no suffix. Whatever it is due, it needs a new number.
 OPEN-38
 OPEN-39
 OPEN-40
@@ -77,6 +77,6 @@ OPEN-57
 OPEN-58
 OPEN-59
 OPEN-60
-OPEN-64
-OPEN-63
 OPEN-61
+OPEN-63
+OPEN-64

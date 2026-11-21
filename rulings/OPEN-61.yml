@@ -24,7 +24,20 @@ decision: >-
   itself, carrying `error` and `error_code` and no `success`.
   "Blanket authority over" a kind of record is defined once in the conventions: the
   authority the request needs, held for every record of that kind whoever owns it.
-  INT-24's "authority to cancel any run" is that term for a cancel.
+  INT-24's "authority to cancel any run" is that term for a cancel. The scheme is the
+  default for every route that names a record, stated once in the conventions, so a
+  route without its own rule (a launch, an update, a session route, an interrupt
+  answer) hides existence the same way. A job is its own kind of record: a missing
+  job is answered 404 only to a caller with blanket authority over jobs, since
+  authority over runs is not authority over jobs (PIPE-5). The callback route
+  (INT-19) keeps its 404, because the authority it checks first covers every
+  interrupt a callback may answer. A create with a taken identifier keeps 409
+  `WORKFLOW_ID_TAKEN`: the client chose the identifier, so the refusal cannot be made
+  without saying it is taken. Answering 404 to everyone instead of 403, which RFC
+  9110 allows a server hiding a resource, was considered and not taken: a caller is
+  told that it may not act, which a client can tell apart from a mistyped
+  identifier only by asking someone with more authority, but which is the answer it
+  needs when its own permissions are what is wrong.
 affects:
   - conventions
   - PIPE-1

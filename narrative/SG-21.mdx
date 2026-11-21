@@ -10,8 +10,8 @@ belongs to (SG-17). Two things can go wrong at the edge of a round. A job of
 round N that runs late, after the loop has gone round again, could read the
 values round N+1 has since produced. And a job of round N whose input was
 routed away could wait for ever, or be filled by round N+1's value, or be
-failed. This rule, with SG-19 and SG-8, settles all of them: a job reads one
-round's values, early or late, and a job its round can no longer satisfy is
+failed. This rule, with SG-19 and SG-8, settles all of them: a job inside a loop reads its
+own round's values, early or late, and a job its round can no longer satisfy is
 skipped when that round ends.
 
 It has five parts, and one guarantee about job creation.

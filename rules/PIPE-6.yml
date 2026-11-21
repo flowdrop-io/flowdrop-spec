@@ -11,15 +11,17 @@ summary: >-
 normative: >-
   On a run's job surfaces, the caller MUST be authorised before anything about the run
   or its jobs is read. A response served to one caller MUST NOT be served from a cache
-  to another caller. Each surface MUST admit exactly the callers that the authority over
-  the run, or over the job, admits wherever else it is checked: a surface MUST NOT admit
-  fewer callers, or more, by applying a narrower check of its own. Authority over a job
-  is not authority over a run. A run the caller is not allowed to view MUST be refused
-  before anything about it (its jobs, its summary, its label) is assembled. A request
-  naming a run or a job that does not exist MUST be answered `404` with the code
-  `NOT_FOUND` only to a caller holding blanket authority over runs; every other caller
-  MUST get the same `403` with the code `ACCESS_DENIED` that a run it may not view gets,
-  so these surfaces cannot be used to learn which runs or jobs exist (PIPE-1).
+  to another caller. Each surface MUST admit exactly the callers that the authority
+  over the run, or over the job, admits wherever else it is checked: a surface MUST
+  NOT admit fewer callers, or more, by applying a narrower check of its own. Authority
+  over a job is not authority over a run. A run the caller is not allowed to view MUST
+  be refused before anything about it (its jobs, its summary, its label) is assembled.
+  A request naming a run that does not exist MUST be answered `404` with the code
+  `NOT_FOUND` only to a caller holding blanket authority over runs, and one naming a
+  job that does not exist only to a caller holding blanket authority over jobs
+  (conventions); every other caller MUST get the same `403` with the code
+  `ACCESS_DENIED` that a run or job it may not view gets, so these surfaces cannot be
+  used to learn which runs or jobs exist (PIPE-1).
 
 posture: normative-target
 level: core

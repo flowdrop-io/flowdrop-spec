@@ -15,7 +15,8 @@ paused run itself.
 It does not matter what paused the run. A pause signal, a budget that ran out,
 a question waiting for an answer: in each case the run is cancelled where it
 stands. The pause signal that was its resume key is set `cancelled`, its open
-questions are withdrawn, its unfinished jobs are cancelled, and it is announced
+questions are withdrawn, its unfinished jobs take their final status (a job never handed out for
+execution is skipped, one that was handed out is cancelled, PIPE-10), and it is announced
 exactly as any other cancel, once.
 
 A paused run can be resumed in three ways at the moment someone cancels it: a

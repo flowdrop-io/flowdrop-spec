@@ -6,30 +6,34 @@ title: Nested loops keep separate rounds, tangled ones are merged
 
 normative: >-
   Where one loop's body is a strict subset of another's, the two MUST stay distinct
-  and each MUST carry its own round, unless a tail of the outer loop, other than the
-  inner loop's head, lies inside the inner loop's body. Advancing an outer loop's
-  round MUST reset every loop nested inside it to round 0. Loops that share nodes
-  without one containing the other, including two heads with identical bodies, MUST
-  be merged into a single loop over the union of their bodies. A loop with a tail
-  inside the body of a loop nested within it, other than the nested loop's head,
-  MUST be merged with that nested loop the same way. A nested loop's head that is
-  also a tail of the outer loop leaves the two loops nested. Where such a head's
-  completion takes the outer loop round again, the outer loop MUST go round first,
-  resetting the nested loop, before any other edge of that head is followed, so
-  those edges lead into a round that has ended (SG-21). Merging MUST proceed in
-  steps. Each step MUST merge at once every set of loops linked by these two
-  conditions, and the steps MUST repeat until no two loops meet either condition. A
-  merged loop MUST be keyed by the head of the largest body among the loops it
-  merges, ties going to the head whose identifier sorts first by code point. A
-  loopback edge of any of the merged loops, when followed, MUST advance the merged
-  loop's round. Every merge, and every loopback edge that closes no cycle, MUST be
-  reported to the author as a static diagnostic on the workflow rather than as a
-  run-time warning. The report of a merge MUST name each loopback edge of the merged
-  loop whose head has an incoming execution edge from a node of the merged body that
-  cannot be reached over the forward graph from any head of the loopback edges its
-  tail follows into the merged loop, those heads included. Following such an edge
-  creates a job on the new round whose source does not run on that round, so SG-21
-  skips the job and the edge cannot take the merged loop round.
+  and each MUST carry its own round, unless a tail of the outer loop, other than a
+  head of the inner loop, lies inside the inner loop's body and has a forward edge to
+  another node of that body. Advancing an outer loop's round MUST reset every loop
+  nested inside it to round 0 and clear its iterator (SG-4). Loops that share nodes
+  without one containing the other, including two heads with identical bodies, MUST be
+  merged into a single loop over the union of their bodies. A loop with such a tail
+  inside the body of a loop nested within it MUST be merged with that nested loop the
+  same way. A head of a loop is any head of the loopback edges the loop was formed
+  from, including the heads of the loops merged into it. Any other tail of the outer
+  loop inside the nested body leaves the two loops nested: a head of the nested loop,
+  or a tail with no forward edge into the nested body. Where a job's completion takes
+  a loop round again, that loop MUST go round first, resetting every loop nested in
+  it, before any other edge of the job is followed. The job's round has then ended, so
+  its loopback edges into a nested loop are not followed and its other edges lead into
+  a round that has ended (SG-21). Merging MUST proceed in steps. Each step MUST merge
+  at once every set of loops linked by these two conditions, and the steps MUST repeat
+  until no two loops meet either condition. A merged loop MUST be keyed by the head of
+  the largest body among the loops it merges, ties going to the head whose identifier
+  sorts first by code point. A loopback edge of any of the merged loops, when
+  followed, MUST advance the merged loop's round. Every merge, and every loopback edge
+  that closes no cycle, MUST be reported to the author as a static diagnostic on the
+  workflow rather than as a run-time warning. The report of a merge MUST name each
+  loopback edge of the merged loop whose head has an incoming execution edge from a
+  node of the merged body that cannot be reached over the forward graph from any head
+  of the loopback edges that leave its tail on the same branch into the merged loop,
+  those heads included, since an edge on another branch is not followed with it.
+  Following such an edge creates a job on the new round whose source does not run on
+  that round, so SG-21 skips the job and the edge cannot take the merged loop round.
 
 posture: normative-target
 level: extended
@@ -43,6 +47,7 @@ changed: "1.1"
 rulings:
   - OPEN-23
   - OPEN-25
+  - OPEN-58
   - OPEN-59
 
 related:

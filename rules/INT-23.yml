@@ -13,13 +13,15 @@ normative: >-
   An interrupt MUST wait indefinitely unless it carries a positive expiry. An absent
   or zero expiry is the no-expiry sentinel: it MUST NOT be treated as overdue, and any
   sweep MUST exclude it, so an open-ended question to a human is never reaped. A
-  pending interrupt past its expiry is expired by whichever of two paths reaches it
-  first: a sweep, or an answer that arrives after the expiry. Either path MUST set it
-  `expired` (INT-24), record it, and announce the expiry. The answer path MUST also
-  refuse the answer with `409` and the code
-  `INTERRUPT_NOT_PENDING` (INT-24). The path MUST make no difference to what follows: an
-  expired outward interrupt ends the run it holds open (INT-18), whether a sweep or a
-  late answer found it.
+  pending interrupt past its expiry is expired by whichever path reaches it first: a
+  sweep, or an answer or a cancel (INT-24) that arrives after the expiry. Every path
+  MUST set it `expired` (INT-24), record it, and announce the expiry. An answer or
+  cancel that finds the interrupt past its expiry MUST expire it and MUST be refused
+  with `409` and the code `INTERRUPT_NOT_PENDING` (INT-24), as if the sweep had come
+  first. Any other path that settles an interrupt MUST likewise treat one past its
+  expiry as expired. The path MUST make no difference to what follows: an expired
+  outward interrupt ends the run it holds open (INT-18), whether a sweep or a late
+  answer found it.
 
 posture: normative-target
 level: extended

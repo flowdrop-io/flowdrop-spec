@@ -27,7 +27,7 @@ decision: >-
   cancelled too, never skipped: their external work has already started, and skipped
   says a job never ran. Pending and dispatched jobs keep ORC-11's treatment. Waiting between checks does not count against ORC-10's execution time. A
   snapshot keeps a polling job polling, so a resume never starts its external work
-  twice, and restores a dispatched job as pending. No order of summary keys is fixed.
+  twice, and restores a dispatched job as pending. No order of summary keys is fixed: JSON objects are unordered, and no consumer needs an order.
   ORC-9's summary calls a node run on a later pass a loop going round again, not
   re-entry, which names a run being entered again (INT-11).
 affects:

@@ -1,6 +1,6 @@
 ---
 rule: BR-7
-rule_hash: 74e78643b384
+rule_hash: 060070043e58
 ---
 
 ## What it means
@@ -27,7 +27,7 @@ still waiting for inputs when the run completed never got them, which is what
 an untaken branch looks like, so it carries `BRANCH_NOT_ACTIVE`. A job that
 was ready, or any job left over when the run failed or was cancelled, had
 nothing to do with branches: the run simply ended first, and it carries
-`RUN_ENDED`. The collection takes only jobs that are still waiting: a job already skipped, for example with SG-21's
+`RUN_ENDED`. The collection takes only jobs that were never handed out for execution: one that was handed out takes its final status from PIPE-10 instead. A job already skipped, for example with SG-21's
 `SUPERSEDED_ROUND`, is never collected or announced again.
 
 ## Example

@@ -57,8 +57,8 @@ it asked for has taken effect.
 
 The test covers what is wrong with the request itself: its body, its query and its
 headers. A rule that names a status for such a refusal names the one this test
-gives. Refusals about the caller or about stored state (`403` for a caller who may
-not act, `404` for something that does not exist, `409` for a conflict with the
+gives. Refusals about the caller or about stored state (`401` for a request
+without accepted credentials, `403` for a caller who may not act, `404` for something that does not exist, `409` for a conflict with the
 state of what is addressed) take the status their own rules give. Where such a rule
 names no code, a `403` carries `ACCESS_DENIED` and a `404` carries `NOT_FOUND`. A
 failure an implementation cannot attribute to a cause (API-7) carries
@@ -71,10 +71,33 @@ shape or members are refused, `INVALID_INPUTS` for refused launch or turn inputs
 or else the one this section gives.
 
 **Blanket authority.** A caller holds blanket authority over a kind of record (runs,
-workflows, snapshots) when it holds, for every record of that kind whoever owns it,
-the authority the request needs: to view it for a read, to cancel it for a cancel.
-Whether a record exists is no secret from such a caller, so the rules that hide
-existence (PIPE-1, INT-16) tell only such a caller that a record does not exist.
+jobs, workflows, snapshots, interrupts) when it holds, for every record of that kind
+whoever owns it, the authority the request needs: to view it for a read, to cancel it
+for a cancel, to signal it for a pause or a resume. Authority over runs is not
+authority over jobs (PIPE-5). Whether a record exists is no secret from such a caller.
+
+**Hiding whether a record exists.** A request naming a record by its identifier that
+does not exist MUST be answered `404` with the code `NOT_FOUND` only to a caller
+holding blanket authority over that kind of record. Every other caller MUST get the
+`403` with the code `ACCESS_DENIED` that a record it may not act on gets, so that no
+route can be used to learn which records exist. This holds on every route that names
+a record, unless the route's own rule gives another answer; PIPE-1, PIPE-6, INT-16,
+INT-24, STORE-14, META-5, SNAP-2 and API-12 state it for their routes. The callback
+route (INT-19) answers an unknown interrupt `404` to every caller it admits, because
+the authority it checks first covers every interrupt a callback may answer. A create
+that supplies an identifier already in use is refused with `409` and the code
+`WORKFLOW_ID_TAKEN` (STORE-3, STORE-9): the client chose the identifier, so the
+refusal cannot be made without saying that it is taken, and an implementation that
+must not reveal it issues identifiers itself.
+
+**Unauthenticated requests.** A request to a route that needs an identified caller,
+made without credentials or with credentials the implementation does not accept,
+MUST be refused with `401` and the code `UNAUTHENTICATED`, with the
+`WWW-Authenticate` header RFC 9110 requires, before any record is looked up, so the
+answer says nothing about any record. The `403` that hides a record's existence is
+for a caller the implementation has identified. A route an implementation serves to
+callers it does not identify, such as the discovery document (API-9), never answers
+`401`.
 
 Checks of the request alone MAY run before the caller is authorised. A check that
 reads stored state (a workflow's declared inputs, its validation) MUST run after the

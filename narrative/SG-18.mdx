@@ -1,6 +1,6 @@
 ---
 rule: SG-18
-rule_hash: c819928d77fd
+rule_hash: 5960da2140ca
 ---
 
 ## What it means
@@ -14,21 +14,28 @@ for the entire run, and a round number on the inner loop would mean nothing
 across different passes of the outer one.
 
 Nesting has one condition: no tail of the outer loop may lie inside the inner
-loop's body, other than the inner loop's head. Such a tail does two things
-when it completes. It starts the outer loop's next round, which resets the
-inner loop, and it continues the inner loop's current round partway through,
-along its forward edges. The reset and the inner round it interrupts would
-race, so the two loops are merged instead. A ForEach inside a ForEach does not
-meet this: the outer tail sits after the inner loop, not inside it.
+loop's body and have a forward edge to another node of that body, unless the
+tail is a head of the inner loop. Such a tail does two things when it
+completes. It starts the outer loop's next round, which resets the inner loop,
+and it continues the inner loop's current round partway through, along its
+forward edges. The reset and the inner round it interrupts would race, so the
+two loops are merged instead. A ForEach inside a ForEach does not meet this:
+the outer tail sits after the inner loop, not inside it. "A head" here means any
+head of the loopback edges the inner loop was formed from, so it includes the
+heads of loops merged into it.
 
-The inner head is the exception because it stands at the boundary of an inner
-round, not in the middle of one. An inner ForEach whose `completed` port is
-wired straight into the outer loopback edge is the common case: the head that
-finishes the inner loop also takes the outer loop round. The loops stay
-nested, and the order is fixed: the outer loop goes round first and resets the
-inner one, and only then are the head's other edges followed. If the head also
-fired one of them, what it starts belongs to a round that has just ended, and
-SG-21 lets it finish without turning either loop.
+Two kinds of outer tail inside the inner body leave the loops nested. One is a
+head of the inner loop, which stands at the boundary of an inner round, not in
+the middle of one. An inner ForEach whose `completed` port is wired straight
+into the outer loopback edge is the common case: the head that finishes the
+inner loop also takes the outer loop round. The other is a tail with no forward
+edge into the inner body, which has no inner round to continue. In both cases
+the order is fixed: when a job's completion takes a loop round again, that loop
+goes round first and resets every loop nested in it, and only then are the
+job's other edges followed. The job's round has then ended, so its loopback
+edges into a nested loop are not followed, and what its other edges start
+belongs to a round that has just ended: SG-21 lets it finish without turning
+either loop.
 
 Where two loops share nodes without one containing the other, including two
 heads whose bodies turn out identical, there is no consistent way to assign
@@ -52,8 +59,10 @@ needs a value from elsewhere in the merged body cannot turn the merged loop
 unless the same tail also takes round again a head that leads to that value:
 otherwise the head's job on the new round waits for a source that does not run
 on that round, and SG-21 skips it. With `a→p→b→d` and loopback edges from `d`
-to both `a` and `b`, the edge into `b` works, because `d` also starts `a`,
-which runs `p`; in the shape below it does not. Every merge, and every loopback
+to both `a` and `b`, the loops are not merged: `d` has no forward edge into the
+body of the loop headed by `b`, so the two stay nested and each edge works as
+drawn. When `d` follows both, the outer loop goes round first and the edge into
+`b` is not followed. In the shape below, the merge makes an edge inert. Every merge, and every loopback
 edge that closes no cycle, is surfaced to the author as a static diagnostic on
 the workflow, not as a run-time warning, and the report of a merge names each
 loopback edge that can no longer turn the loop, so the author knows which of

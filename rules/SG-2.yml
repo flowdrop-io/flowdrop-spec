@@ -7,15 +7,14 @@ title: A node sees run state only where it asks for it, and none of it is persis
 normative: >-
   The runtime input handed to a node MUST carry the reserved internal names
   `__state__`, `__messages__` and `__data__`, plus `__iterator__` and
-  `__current_item__` whenever the state carries an iterator, and
-  `__interrupt_id__` when the node is being resumed. A node MUST NOT see one of
-  these names unless its own parameter schema declares it. A declared internal
-  parameter MUST always accept its runtime value. The live state MUST be
-  handed to a node type that declares itself state-aware, and MUST NOT be handed
-  to one that does not. The input
-  recorded against the node's execution MUST have every reserved internal name
-  removed, so that no state or interrupt internal is ever persisted, even though
-  the node received it.
+  `__current_item__` whenever the state carries an iterator for a loop of the node,
+  taken from the innermost such loop (SG-4), and `__interrupt_id__` when the node is
+  being resumed. A node MUST NOT see one of these names unless its own parameter
+  schema declares it. A declared internal parameter MUST always accept its runtime
+  value. The live state MUST be handed to a node type that declares itself
+  state-aware, and MUST NOT be handed to one that does not. The input recorded against
+  the node's execution MUST have every reserved internal name removed, so that no
+  state or interrupt internal is ever persisted, even though the node received it.
 
 posture: normative-target
 level: core
@@ -23,10 +22,11 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-58
 
 related:
   - SG-1

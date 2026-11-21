@@ -99,6 +99,52 @@ a decision.
   where on time it would go round as often as its rounds allow. Whether that is the
   intended outcome is not yet decided.
 
+- **A job outside a loop that reads two nodes inside it** (2026-11-22, OPEN-60). A
+  source inside a loop the consumer is not in counts as on the consumer's round
+  (SG-19), so a consumer outside the loop reads the newest execution of each source.
+  Where it reads two nodes of the loop and runs late, it can read one from a later
+  round than the other. Which round such a consumer binds to, and whether it runs
+  once or once per round, is not yet specified.
+- **Skip records of a side input entering a loop** (2026-11-22, OPEN-60). A dispatch
+  from outside a loop creates its job at the loop's current round (SG-21). When the
+  dispatch arrives decides which round that is, so a job on a round the loop's own
+  flow never reaches can be skipped with `SUPERSEDED_ROUND` in one run and not exist
+  in another with the same branch choices, and BR-7's skipped count differs between
+  them.
+- **A conformance case for cancelling an outward interrupt** (2026-11-22, OPEN-46).
+  The fixture format has no operation that starts a run, so the case "cancel an
+  outward interrupt; the run ends cancelled and is announced once" cannot yet be
+  written.
+- **Partial update with `PATCH`** (2026-11-22, OPEN-65). `workflow_update` uses
+  `PUT` with the member-wise semantics of STORE-4, which are JSON Merge Patch in all
+  but name. Moving it to `PATCH` with `application/merge-patch+json` is not yet
+  decided.
+- **API contracts the runtime rules lean on** (2026-11-22). No rule yet fixes: the
+  shape of a launch body (top-level inputs, or an `inputs` member), which API-11's
+  comparison of launch bodies depends on; which endpoints take an optional body
+  (API-1); the `interrupt_resolve` route's authorisation, refusals and answer
+  (INT-3); the name of the search parameter (STORE-15); the shape of an identifier a
+  client supplies on create (STORE-3, SNAP-1); and the session and message status
+  lists STORE-11 says are closed.
+- **Signals at the edges of a run's life** (2026-11-22). No rule yet fixes: a cancel
+  or pause of a run that is still `pending`; a pause of a run paused by an
+  interrupt; a resume that arrives before a pending pause is observed; a pause
+  signal cancelled while the engine is pausing on it; what becomes of a budget
+  pause's system signal when a worker resumes the run (INT-12); and, with several
+  jobs of one run on several workers, which of them a cancel waits for (INT-5).
+- **When an interrupt pauses its run** (2026-11-22). INT-1 pauses the run as soon as
+  a job is interrupted, while ORC-11 decides the pause once nothing is ready, and
+  INT-18 and PIPE-11 assume sibling branches keep running. Which holds is not yet
+  settled.
+- **When a node with no satisfied trigger is skipped** (2026-11-22). BR-7 requires
+  the skip but not its moment. Inside a loop SG-19 keeps such a job waiting and SG-21
+  skips it with `SUPERSEDED_ROUND` once its round ends; outside a loop the moment,
+  and so the reason, is left to the implementation.
+- **Core round rules on extended-level nesting** (2026-11-22). SG-17, SG-19 and
+  SG-21 are core and order rounds outermost loop first, which needs loops to be
+  nested or disjoint. Only SG-18, at extended level, guarantees that, so a core-only
+  implementation's loops are not yet guaranteed to have that shape.
+
 ## By family
 
 | Family | In the spec | Deferred |

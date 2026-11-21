@@ -10,15 +10,17 @@ summary: >-
 
 normative: >-
   On create, `nodes` and `edges` MUST default to an empty array when absent, and
-  `metadata` MUST default to empty. A workflow that declares no `interface` declares no
-  ports. On update, a key the request omits MUST be left as stored. A key the request
-  sends as `null` MUST be cleared: the workflow MUST then read as if that key had been
-  omitted on create. `name` is the exception to both, and MUST be present and non-null
-  on update as on create (STORE-2). An `interface` present on update MUST replace the
+  `metadata` MUST default to empty. A workflow that declares no `interface` declares
+  no ports. An update is sent with `PUT` on the `workflow_update` route (API-9) and
+  has these member-wise semantics rather than replacing the stored workflow whole. On
+  update, a key the request omits MUST be left as stored. A key the request sends as
+  `null` MUST be cleared: the workflow MUST then read as if that key had been omitted
+  on create. `name` is the exception to both, and MUST be present and non-null on
+  update as on create (STORE-2). An `interface` present on update MUST replace the
   stored interface as a whole, so a side it omits, or sends as an empty array, MUST be
-  stored with no ports. The `metadata` published on read MAY differ from the `metadata`
-  as stored. An implementation MAY fold envelope fields such as `format` and
-  `schemaVersion` into it on read.
+  stored with no ports. The `metadata` published on read MAY differ from the
+  `metadata` as stored. An implementation MAY fold envelope fields such as `format`
+  and `schemaVersion` into it on read.
 
 posture: normative-target
 level: core
@@ -26,11 +28,12 @@ profiles:
   - storage-api
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
   - OPEN-26
+  - OPEN-65
 
 references:
   informative:

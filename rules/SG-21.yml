@@ -2,13 +2,13 @@ id: SG-21
 family: RT-SG
 part: II
 
-title: A round never mixes, and a job its round can no longer satisfy is skipped
+title: A job carries its round, and a job its round can no longer satisfy is skipped
 
 summary: >-
-  Every job reads one round's values, early or late. When a round ends, a job of
-  that round still waiting on inputs that can no longer come is skipped, so an
-  untaken arm inside a loop ends cleanly with its round, rather than hanging,
-  failing, or running on another round's values.
+  Every job inside a loop reads its own round's values, early or late. When a round
+  ends, a job of that round still waiting on inputs that can no longer come is
+  skipped, so an untaken arm inside a loop ends cleanly with its round, rather than
+  hanging, failing, or running on another round's values.
 
 normative: >-
   A job created by following an edge MUST carry, on each loop its node shares with

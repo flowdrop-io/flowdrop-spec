@@ -1,13 +1,14 @@
 ---
 rule: PIPE-6
-rule_hash: ad4d8c6db2d9
+rule_hash: 9f39adebd3ff
 ---
 
 ## What it means
 
-A missing run or job is answered the way a run the caller may not view is
-answered: `403 ACCESS_DENIED`. Only a caller with authority over every run
-learns that the identifier names nothing (`404 NOT_FOUND`), because for that
+A missing run or job is answered the way a run or job the caller may not view is
+answered: `403 ACCESS_DENIED`. Only a caller with blanket authority over runs
+learns that a run identifier names nothing, and only one with blanket authority
+over jobs learns that a job identifier does (`404 NOT_FOUND`), because for that
 caller existence is no secret. Anyone else cannot tell "does not exist" from
 "not yours", so the job surfaces cannot be used to find out which runs or jobs
 exist. The run reads (PIPE-1), snapshots (SNAP-2) and signals (INT-16) answer
@@ -26,8 +27,8 @@ assembled.
 
 ## Example
 
-A job identifier that does not exist, asked for by a caller without authority
-over every run, gets the same answer as a job it may not view.
+A job identifier that does not exist, asked for by a caller without blanket
+authority over jobs, gets the same answer as a job it may not view.
 
 ```http title="A job identifier that does not exist" verdict="403 ACCESS_DENIED"
 GET /api/flowdrop/job/{job_id}

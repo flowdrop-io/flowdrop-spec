@@ -1,6 +1,6 @@
 ---
 rule: API-11
-rule_hash: 3702ec7f8bfb
+rule_hash: e7fd78a57a42
 ---
 
 ## What it means
@@ -23,8 +23,10 @@ workflow's launch route. Another caller sending the same string has sent a diffe
 key, and gets an ordinary launch, never a refusal: a refusal would tell that caller
 the key is already in use by someone. That only works where the implementation can
 tell callers apart. Callers it cannot identify would all share one scope, and any
-one of them could replay another's answer, so for them the key is simply ignored:
-their launch is an ordinary launch.
+one of them could replay another's answer, so a launch with a key from
+such a caller is refused with `400` `IDEMPOTENCY_KEY_NOT_ACCEPTED`. The refusal
+starts no run, so a client that relies on the key is never given a second run
+unawares.
 
 **What a retry gets.** A retry with the same body and query parameters starts
 nothing. If the first launch has been answered, the retry gets that answer again
@@ -71,7 +73,9 @@ replayed, because replaying would hand back the answer to a request the client d
 not send this time.
 
 **What a refusal leaves.** Only a launch that started a run holds on to its key. A
-launch refused because its inputs were wrong or its workflow failed validation
+launch that finds its key already claimed makes no claim of its own, so whatever
+it is answered (a replay, a `409`, a `422`, a refusal for want of authority), it
+releases nothing. A launch that made a claim and is refused because its inputs were wrong or its workflow failed validation
 releases the key, so the client can fix the cause and launch again with the same
 key.
 

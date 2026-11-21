@@ -17,17 +17,16 @@ normative: >-
   and there is no active pause to resume (`NO_ACTIVE_PAUSE`). A cancel MUST be refused
   with `INWARD_SIGNAL_ALREADY_PENDING` only while another cancel signal is pending for
   the run. A pause MUST be refused with it while any inward signal is pending for the
-  run. A cancel accepted for a paused run ends it at once (INT-25). A client can classify a
-  refusal by that code; the message wording is not a contract and an implementation
-  MAY change it. A refusal MUST answer with the error envelope (API-1). A newly
-  created cancel or pause signal MUST be answered `202`. A resume that resolved a
-  pending pause MUST be answered `200`. A signal addressed to a run that does not
-  exist MUST be answered `404` with the code `NOT_FOUND` for a caller holding blanket
-  authority over runs (existence is no secret from someone who can act on any run). For
-  every other caller it MUST be answered with an opaque `403` with the code
-  `ACCESS_DENIED`, indistinguishable from the answer for a
-  run that exists but is not theirs, so that the route cannot be used to enumerate
-  which runs exist.
+  run. A cancel accepted for a paused run ends it at once (INT-25). A client can
+  classify a refusal by that code; the message wording is not a contract and an
+  implementation MAY change it. A refusal MUST answer with the error envelope (API-5).
+  A newly created cancel or pause signal MUST be answered `202`. A resume that
+  resolved a pending pause MUST be answered `200`. A signal addressed to a run that
+  does not exist MUST be answered `404` with the code `NOT_FOUND` for a caller holding
+  blanket authority over runs (existence is no secret from someone who can act on any
+  run). For every other caller it MUST be answered with an opaque `403` with the code
+  `ACCESS_DENIED`, indistinguishable from the answer for a run that exists but is not
+  theirs, so that the route cannot be used to enumerate which runs exist.
 
 posture: normative-target
 level: core

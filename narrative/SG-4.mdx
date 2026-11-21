@@ -1,6 +1,6 @@
 ---
 rule: SG-4
-rule_hash: 5de37acddae1
+rule_hash: 2313bb81ee36
 ---
 
 ## What it means
@@ -11,6 +11,11 @@ current item included as absent rather than left unset. A value that is not
 an array at all is not refused either: it is wrapped as the one item a single
 round iterates, re-indexed the same way any array would be, so a round that
 receives a bare scalar behaves exactly like a round over a one-item array.
+
+Each ForEach node keeps its own iterator, belonging to the loop it heads, so
+two ForEach nodes in one workflow never share one. When an enclosing loop goes
+round, it clears the iterator of every loop nested in it, and a nested ForEach
+starts again from its first item.
 
 ## Example
 

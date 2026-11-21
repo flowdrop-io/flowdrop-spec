@@ -22,7 +22,7 @@ decision: >-
   and carries no tenant data, credentials or software version; it changes no route's
   authorisation, and clients never follow a template off the document's origin, so a
   bad document cannot send credentials elsewhere. Other rules add capability members
-  to it. Narrative paths are examples, each tied to its route name. Registering
+  to it. Narrative paths are examples, each tied to its route name, not documented defaults: the discovery document is the one place a client learns a path, and a default would be a second source for implementations to drift from. Registering
   `flowdrop` in IANA's Well-Known URIs registry is a follow-up for the maintainers,
   recorded in DEFERRED.md, not rule text. No identifier is `.` or `..`, and a client refuses to expand a template
   with either: level-1 expansion leaves both unencoded, and resolution (RFC 3986

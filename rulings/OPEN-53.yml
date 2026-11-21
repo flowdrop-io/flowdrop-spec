@@ -33,9 +33,13 @@ decision: >-
   launch spends before it saves its run and close to how long a client's retries back
   off, and the launch that made it may not persist a run afterwards, so the release
   never lets two runs start. Retention counts from the moment a claim stops being in
-  flight. A caller the implementation cannot identify gets no idempotency: its key is
-  ignored, because unidentified callers would share one scope and could replay each
-  other's answers. Query parameters compare as decoded multisets of name and value
+  flight. A caller the implementation cannot identify gets no idempotency, because
+  unidentified callers would share one scope and could replay each other's answers.
+  Its launch with a key is refused with 400 `IDEMPOTENCY_KEY_NOT_ACCEPTED` rather than
+  run with the key ignored, which would give a client relying on the key a second run
+  without telling it. A launch that finds its key already claimed makes no claim of
+  its own, so whether it is replayed or refused, for authority or otherwise, it never
+  releases the claim that holds a run. Query parameters compare as decoded multisets of name and value
   pairs. A replay re-checks the caller's authority to launch, so a caller who lost it
   is refused rather than shown the stored answer. `Idempotent-Replayed` is defined by
   this rule, not by the draft. Only an asynchronous launch's claim ends when its run is persisted,

@@ -1,6 +1,6 @@
 ---
 rule: SG-7
-rule_hash: f331420ac770
+rule_hash: d5640631d85c
 ---
 
 ## What it means
@@ -16,6 +16,9 @@ node's own executions would under-count the rounds actually spent, and the
 loop would keep going round after the budget the author set was gone. The
 round count is kept per loop, identified by the loop's head, precisely so a
 lagging node inside it cannot buy the loop extra rounds.
+
+The rounds counted are those since the loop's round number was last 0, so a
+reset by an enclosing loop gives the loop its whole budget again.
 
 The count survives a pause. A run paused mid-loop and resumed later
 does not start the loop's counter over: the round each loop had reached is

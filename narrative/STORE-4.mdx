@@ -1,11 +1,12 @@
 ---
 rule: STORE-4
-rule_hash: 7e39c5c9a372
+rule_hash: dc124024efca
 ---
 
 ## What it means
 
-An update is partial by default: a key the request does not send is left as
+An update is sent with `PUT`, yet it does not replace the stored workflow whole;
+it works member by member. It is partial by default: a key the request does not send is left as
 stored, which is what lets a caller save one part of a workflow without
 holding the whole of it in hand. A key sent as `null` is the way to clear
 it: the workflow then reads as though the key had never been sent on create.

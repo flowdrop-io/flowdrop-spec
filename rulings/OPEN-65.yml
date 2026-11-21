@@ -1,0 +1,24 @@
+id: OPEN-65
+headline: "A request without accepted credentials gets 401; an update keeps PUT with member-wise semantics."
+question: >-
+  No rule mentioned 401. The rules that hide whether a record exists answered every
+  caller without authority 403, a caller with no credentials included, which ruled
+  out the 401 and `WWW-Authenticate` challenge RFC 9110 gives such a request and
+  that clients use to refresh a token. Separately, `workflow_update` is a `PUT`,
+  which RFC 9110 defines as replacing the target with the representation sent, while
+  STORE-4 keeps every member the request omits.
+decided: "2026-11-22"
+decision: >-
+  A request to a route that needs an identified caller, made without credentials or
+  with credentials the implementation does not accept, is refused with 401
+  `UNAUTHENTICATED` and a `WWW-Authenticate` header, before any record is looked up,
+  so the answer says nothing about any record. The 403 that hides existence is for a
+  caller the implementation has identified. A route served to callers it does not
+  identify, such as the discovery document, never answers 401. The update stays a
+  `PUT` with the member-wise semantics of STORE-4, now stated in that rule: a client
+  sends the members it changes, and `null` clears one. Moving the route to `PATCH`
+  with JSON Merge Patch is recorded in DEFERRED.md rather than made here, since every
+  implementation and client serves the route today.
+affects:
+  - conventions
+  - STORE-4

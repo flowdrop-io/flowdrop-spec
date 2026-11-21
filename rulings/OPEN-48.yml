@@ -19,7 +19,9 @@ decision: >-
   `resolved`, and announces the outcome once as INT-5 announces a cancel, answering
   `202`. The ending survives a crash without a second announcement. A run with a
   cancel pending is never left paused: the cancel is observed instead.
-  A caller cannot cancel a pending cancel signal through the interrupt cancel
+  A cancel observed at a job boundary of a running run (INT-5) also marks the cancel
+  signal `resolved`, so its final status does not depend on whether the run was
+  paused. A caller cannot cancel a pending cancel signal through the interrupt cancel
   (INT-24): that would undo a cancellation already accepted. It is refused with `409`
   and `CANCEL_SIGNAL_NOT_CANCELLABLE`. A pause signal not yet observed by a running run
   may still be withdrawn.

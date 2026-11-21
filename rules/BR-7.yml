@@ -16,14 +16,16 @@ normative: >-
   appear once among the run's skipped nodes in the response metadata when any of its
   jobs was skipped, whether or not its other jobs ran. The skipped count there MUST
   count skipped jobs. A node with no incoming trigger edge MUST NOT be skipped for
-  want of a satisfied trigger; when it runs is decided by DATA-4. At the end of a
-  run, every job that has not reached a terminal status and has not run MUST be
-  collected as skipped and announced the same way, whether or not it had already
-  been promoted to ready, with a reason that says why. A job that was not yet ready
-  when its run completed MUST carry `BRANCH_NOT_ACTIVE`: nothing it waited for came.
-  Every other job collected, one that was ready or one of a run that failed or was
-  cancelled, MUST carry `RUN_ENDED`: the run ended before the job's turn. A job
-  already skipped MUST NOT be collected or announced a second time.
+  want of a satisfied trigger; when it runs is decided by DATA-4. At the end of a run,
+  every job that has not reached a terminal status and was never handed out for
+  execution (`idle` or `pending`, PIPE-10) MUST be collected as skipped and announced
+  the same way, whether or not it had already been promoted to ready, with a reason
+  that says why. A job that was handed out takes its final status from PIPE-10, not
+  from this rule. A job that was not yet ready when its run completed MUST carry
+  `BRANCH_NOT_ACTIVE`: nothing it waited for came. Every other job collected, one that
+  was ready or one of a run that failed or was cancelled, MUST carry `RUN_ENDED`: the
+  run ended before the job's turn. A job already skipped MUST NOT be collected or
+  announced a second time.
 
 posture: normative-target
 level: core
@@ -37,6 +39,7 @@ rulings:
   - OPEN-25
   - OPEN-50
   - OPEN-60
+  - OPEN-63
 
 related:
   - BR-1

@@ -1,6 +1,6 @@
 ---
 rule: BR-7
-rule_hash: 8658ffcb151d
+rule_hash: 74e78643b384
 ---
 
 ## What it means
@@ -22,8 +22,12 @@ nothing to resolve (CFG-21), and the end-of-run sweep records it as skipped.
 Inside a loop a node has one job per round, so skips are counted per job.
 The skipped count counts skipped jobs, while a node's identifier is listed
 once among the skipped nodes as soon as any of its jobs was skipped, even if
-it ran on other rounds. The end-of-run collection takes only jobs that are
-still waiting: a job already skipped, for example with SG-21's
+it ran on other rounds. The end-of-run collection gives each job the reason that fits it. A job
+still waiting for inputs when the run completed never got them, which is what
+an untaken branch looks like, so it carries `BRANCH_NOT_ACTIVE`. A job that
+was ready, or any job left over when the run failed or was cancelled, had
+nothing to do with branches: the run simply ended first, and it carries
+`RUN_ENDED`. The collection takes only jobs that are still waiting: a job already skipped, for example with SG-21's
 `SUPERSEDED_ROUND`, is never collected or announced again.
 
 ## Example

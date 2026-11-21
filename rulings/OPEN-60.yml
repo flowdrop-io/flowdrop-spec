@@ -36,7 +36,9 @@ decision: >-
   the ancestor sets only SG-20 used. The loopback edges one job follows into one loop take it round once, with a job for
   every head; different jobs' edges are taken one job at a time. SG-17 rebuilds round counters from the
   greatest stamp that agrees with the enclosing loops' counters, because a late job
-  can be created after its loop has gone round. The loop case is now named "going round
+  can be created after its loop has gone round. BR-7's end-of-run collection gives BRANCH_NOT_ACTIVE only to a job a
+  completed run never fed, and RUN_ENDED to work left when the run ended otherwise.
+  The loop case is now named "going round
   again" (SG-5, SG-7, SG-10, DATA-12, SCH-32, ORC-7).
 affects:
   - SG-5

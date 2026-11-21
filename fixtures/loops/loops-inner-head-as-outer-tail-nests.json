@@ -1,0 +1,53 @@
+{
+  "$schema": "../schema.json",
+  "title": "An inner head that loops back to the outer head stays nested",
+  "rules": [
+    "SG-16",
+    "SG-18"
+  ],
+  "operation": "resolve-loops",
+  "given": {
+    "edges": [
+      {
+        "source": "trigger",
+        "target": "outer"
+      },
+      {
+        "source": "outer",
+        "target": "inner"
+      },
+      {
+        "source": "inner",
+        "target": "log_inner"
+      },
+      {
+        "source": "outer",
+        "target": "end"
+      }
+    ],
+    "loopbacks": [
+      {
+        "source": "log_inner",
+        "target": "inner"
+      },
+      {
+        "source": "inner",
+        "target": "outer"
+      }
+    ]
+  },
+  "expect": {
+    "loops": {
+      "inner": [
+        "inner",
+        "log_inner"
+      ],
+      "outer": [
+        "inner",
+        "log_inner",
+        "outer"
+      ]
+    }
+  },
+  "note": "The inner ForEach's completed port feeds the outer loopback edge, so the inner head is a tail of the outer loop; a nested head is not a tail that interrupts a nested round, so the loops do not merge."
+}

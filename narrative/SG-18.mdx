@@ -1,6 +1,6 @@
 ---
 rule: SG-18
-rule_hash: 8b048349494b
+rule_hash: deba119d07fd
 ---
 
 ## What it means
@@ -14,12 +14,21 @@ for the entire run, and a round number on the inner loop would mean nothing
 across different passes of the outer one.
 
 Nesting has one condition: no tail of the outer loop may lie inside the inner
-loop's body. Such a tail does two things when it completes. It starts the
-outer loop's next round, which resets the inner loop, and it continues the
-inner loop's current round along its forward edges. The reset and the inner
-round it interrupts would race, so the two loops are merged instead. A
-ForEach inside a ForEach does not meet this: the outer tail sits after the
-inner loop, not inside it.
+loop's body, other than the inner loop's head. Such a tail does two things
+when it completes. It starts the outer loop's next round, which resets the
+inner loop, and it continues the inner loop's current round partway through,
+along its forward edges. The reset and the inner round it interrupts would
+race, so the two loops are merged instead. A ForEach inside a ForEach does not
+meet this: the outer tail sits after the inner loop, not inside it.
+
+The inner head is the exception because it stands at the boundary of an inner
+round, not in the middle of one. An inner ForEach whose `completed` port is
+wired straight into the outer loopback edge is the common case: the head that
+finishes the inner loop also takes the outer loop round. The loops stay
+nested, and the order is fixed: the outer loop goes round first and resets the
+inner one, and only then are the head's other edges followed. If the head also
+fired one of them, what it starts belongs to a round that has just ended, and
+SG-21 lets it finish without turning either loop.
 
 Where two loops share nodes without one containing the other, including two
 heads whose bodies turn out identical, there is no consistent way to assign
@@ -112,6 +121,24 @@ The bodies are `{a, b, c, d}` and `{b, c, d}`, so the second is nested in the
 first, but `c`, a tail of the outer loop, lies inside it: when `c` completes,
 it would start the outer loop's next round and continue to `d` in the inner
 loop's current round. One merged loop, keyed by `a`, has a single round
-instead. A ForEach whose `completed` port is wired straight into the outer
-ForEach's loopback edge is this shape too: the inner head is then a tail of
-the outer loop.
+instead. Wiring the inner head itself back to the outer head keeps the loops
+nested:
+
+```json title="An inner ForEach whose completed port loops back to the outer head"
+{
+  "edges": [
+    {"source": "trigger", "target": "outer"},
+    {"source": "outer", "target": "inner"},
+    {"source": "inner", "target": "log_inner"},
+    {"source": "outer", "target": "end"}
+  ],
+  "loopbacks": [
+    {"source": "log_inner", "target": "inner"},
+    {"source": "inner", "target": "outer"}
+  ]
+}
+```
+
+```json title="The two loops it resolves to" verdict="nested"
+{"inner": ["inner", "log_inner"], "outer": ["inner", "log_inner", "outer"]}
+```

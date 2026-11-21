@@ -6,17 +6,23 @@ title: Nested loops keep separate rounds, tangled ones are merged
 
 normative: >-
   Where one loop's body is a strict subset of another's, the two MUST stay distinct
-  and each MUST carry its own round, unless a tail of the outer loop lies inside the
-  inner loop's body. Advancing an outer loop's round MUST reset every loop nested
+  and each MUST carry its own round, unless a tail of the outer loop, other than the
+  inner loop's head, lies inside the inner loop's body. Advancing an outer loop's round MUST reset every loop nested
   inside it to round 0; without that an inner loop would spend its budget once for
   the whole run rather than once per outer round, and inner rounds would not be
   comparable across outer rounds at all. Loops that share nodes without one
   containing the other (including two heads with identical bodies) admit no
   consistent assignment of rounds to the shared nodes, and MUST be merged into a
   single loop over the union of their bodies. A loop with a tail inside the body of
-  a loop nested within it MUST be merged with that nested loop the same way: the
-  tail's completion would both advance the outer round, which resets the nested
-  loop, and continue the nested loop's current round, so the two rounds would race.
+  a loop nested within it, other than the nested loop's head, MUST be merged with
+  that nested loop the same way: the tail's completion would both advance the outer
+  round, which resets the nested loop, and continue the nested loop's current round
+  partway through, so the two rounds would race. A nested loop's head that is also
+  a tail of the outer loop leaves the two loops nested, since its completion starts
+  or ends a nested round rather than interrupting one. Where such a head's
+  completion takes the outer loop round again, the outer loop MUST go round first,
+  resetting the nested loop, before any other edge of that head is followed, so
+  those edges lead into a round that has ended (SG-21).
   Merging MUST proceed in steps. Each step MUST merge at once every set of loops
   linked by these two conditions, and the steps MUST repeat until no two loops meet
   either condition. A merged loop MUST be keyed by the head of the largest body among
@@ -47,3 +53,4 @@ related:
   - SG-16
   - SG-17
   - SG-19
+  - SG-21

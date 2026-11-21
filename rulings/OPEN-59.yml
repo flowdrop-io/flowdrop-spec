@@ -10,14 +10,19 @@ question: >-
   which loopback edges turn a merged loop.
 decided: "2026-11-21"
 decision: >-
-  A loop with a tail inside the body of a loop nested within it is merged with that
-  loop, like loops that overlap without one containing the other, and the merge is
+  A loop with a tail inside the body of a loop nested within it, other than that
+  loop's head, is merged with that loop, like loops that overlap without one containing the other, and the merge is
   reported as a static diagnostic. Merging proceeds in steps, each merging every
   linked set of loops at once until no pair calls for a merge, so the result does not
   depend on the order pairs are found in. The merged loop is keyed by the head of the
   largest body, ties going to the head that sorts first by code point, and every
   loopback edge of the merged loops advances its one round. A ForEach inside a ForEach
-  still nests, because its outer tail lies after the inner loop. The examples move to
+  still nests, because its outer tail lies after the inner loop, and so does an inner
+  ForEach whose `completed` port is wired straight into the outer loopback edge: a
+  nested head that is an outer tail starts or ends a nested round rather than
+  interrupting one. When such a head takes the outer loop round again, the outer
+  loop goes round first and resets the nested loop before the head's other edges are
+  followed. The examples move to
   shapes that merge under OPEN-58: a cycle entered at two nodes, and the shape above.
 affects:
   - SG-18

@@ -1,6 +1,6 @@
 ---
 rule: STORE-1
-rule_hash: 385eeaf55ada
+rule_hash: 73d18e3c413f
 ---
 
 ## What it means
@@ -12,9 +12,10 @@ level never reaches workflow-level meaning.
 
 Each check has its own status, and the line between them is one question: could a
 JSON value be read from the body within the limits? A body sent under the wrong
-media type is `415`, decided on the headers alone. A body too large is `413`, and
-the endpoint may stop reading it once it knows. A body that could not be read (empty,
-broken, or nested too deep) is `400`. A body that was read but is a bare scalar is
+media type is `415`, decided on the headers alone; `application/json; charset=utf-8`
+is `application/json`. A body too large is `413`, and
+the endpoint may stop reading it once it knows. A body that could not be read (empty
+where one is required, broken, or nested too deep) is `400`. A body that was read but is a bare scalar is
 `422`: it is well-formed, just not something an endpoint can take fields from.
 
 Each refusal also carries a code, so a client never reads the message to tell

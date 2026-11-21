@@ -1,6 +1,6 @@
 ---
 rule: API-1
-rule_hash: 9c1a9e2ae8d0
+rule_hash: e21b24b3dfc8
 ---
 
 ## What it means
@@ -27,10 +27,12 @@ the wrong thing, and made the two indistinguishable. API-7 says why that matters
 general; this rule is the specific case where the endpoint already knows the answer.
 
 **Optional is a statement about presence, not about checking.** Where an endpoint's
-body is optional, an absent body is read as `{}` before the gate, and the gate
-then runs on that. A body that is present goes through the gate whether or not
-the endpoint needed it. So a malformed body on an optional-body endpoint is refused, not
-quietly treated as absent.
+body is optional, an absent body (zero-length content) is read as `{}` before the
+gate, whatever `Content-Type` came with it, and the gate then runs on that. A body
+that is present goes through the gate whether or not the endpoint needed it. So a
+malformed body on an optional-body endpoint is refused, not quietly treated as
+absent. Only where a body is required is zero-length content an empty body, refused
+with `400`.
 
 ## Example
 

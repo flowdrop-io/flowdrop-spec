@@ -37,7 +37,11 @@ decision: >-
   rewrapped. The test covers the request itself (body, query and headers, a malformed
   header a rule defines being 400); 403, 404 and 409 come from their own rules. A check
   that reads stored state runs after authorisation whatever status it would give, not
-  only when it gives 422.
+  only when it gives 422. An absent body is zero-length content sent to an endpoint
+  whose body is optional; it is mapped to an empty object whatever its `Content-Type`,
+  and STORE-1's 400 for an empty body applies only where a body is required.
+  `application/json` with parameters such as `charset=utf-8` counts as
+  `application/json`.
 affects:
   - conventions
   - STORE-1

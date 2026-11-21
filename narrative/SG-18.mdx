@@ -1,6 +1,6 @@
 ---
 rule: SG-18
-rule_hash: deba119d07fd
+rule_hash: 328b08a6ab05
 ---
 
 ## What it means
@@ -37,17 +37,24 @@ this happens where a cycle can be entered at two different nodes. The engine
 does not refuse the workflow over it. It merges the loops into one coarser
 loop over the union of their bodies, keyed by whichever head has the larger
 body, ties going to the head that sorts first. Every loopback edge of the
-merged loops then turns that one loop.
+merged loops then turns that one loop, and where one job follows several of
+them at once, the loop goes round once and each of their heads starts the new
+round.
 
 Merging can make new overlaps, so it runs in steps: each step merges every
 group of loops that call for it at once, and steps repeat until none do.
 Merging a whole group at once, rather than pair by pair, keeps the result
-independent of the order the pairs were found in. The merge is sound rather
-than a compromise: a coarser loop never claims two nodes are in different
-rounds where the topology cannot say so. Every merge, and every loopback edge
-that closes no cycle, is surfaced to the author as a static diagnostic on the
-workflow, not as a run-time warning: each is a property of the graph itself,
-not of any one run of it.
+independent of the order the pairs were found in. Merging rather than
+refusing is deliberate, and it is sound in one sense: a coarser loop never
+claims two nodes are in different rounds where the topology cannot say so, so
+no job ever mixes rounds. It is not free. A loopback edge into a head that
+needs a value from elsewhere in the merged body cannot turn the merged loop:
+the head's job on the new round waits for a source that only runs when the
+loop is entered at its key, and SG-21 skips it. Every merge, and every loopback
+edge that closes no cycle, is surfaced to the author as a static diagnostic on
+the workflow, not as a run-time warning, and the report of a merge names each
+loopback edge that can no longer turn the loop, so the author knows which of
+the edges they drew is now inert.
 
 ## Example
 
@@ -121,7 +128,10 @@ The bodies are `{a, b, c, d}` and `{b, c, d}`, so the second is nested in the
 first, but `c`, a tail of the outer loop, lies inside it: when `c` completes,
 it would start the outer loop's next round and continue to `d` in the inner
 loop's current round. One merged loop, keyed by `a`, has a single round
-instead. Wiring the inner head itself back to the outer head keeps the loops
+instead. The diagnostic names `d` to `b`: `b` needs `a`, which runs only when
+`c` takes the loop round, so a round started from `d` skips `b` and the loop
+stops there. Unless `c` takes the loop round itself, the drawn inner loop never
+turns. Wiring the inner head itself back to the outer head keeps the loops
 nested:
 
 ```json title="An inner ForEach whose completed port loops back to the outer head"

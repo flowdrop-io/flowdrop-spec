@@ -31,7 +31,8 @@ decision: >-
   the same untaken arm is skipped on every round alike. A loop blocked by such a job
   stops, and the job's SUPERSEDED_ROUND reason shows the author where. SG-17 fixes
   the graph the loops were computed on, which SG-21's reachability reads, in place of
-  the ancestor sets only SG-20 used. Loopback edges are followed one at a time. SG-17 rebuilds round counters from the
+  the ancestor sets only SG-20 used. The loopback edges one job follows into one loop take it round once, with a job for
+  every head; different jobs' edges are taken one job at a time. SG-17 rebuilds round counters from the
   greatest stamp that agrees with the enclosing loops' counters, because a late job
   can be created after its loop has gone round. The loop case is now named "going round
   again" (SG-5, SG-7, SG-10, DATA-12, SCH-32, ORC-7).

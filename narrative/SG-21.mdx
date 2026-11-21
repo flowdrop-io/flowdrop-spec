@@ -1,6 +1,6 @@
 ---
 rule: SG-21
-rule_hash: 404cd2b4b25d
+rule_hash: 34d13b2c0b4b
 ---
 
 ## What it means
@@ -42,8 +42,11 @@ run, late, on their own round's values.
 **A late job does not drive its loop.** A loopback edge leaving a job whose
 round the loop has already left is not followed: that round has had its turn.
 The late job's other edges are followed, and what they create belongs to the
-late round too. Two tails finishing together are taken one at a time: the first
-takes the loop round, and the second then finds its round already left.
+late round too. Two tails finishing together are taken one job at a time: the
+first takes the loop round, and the second then finds its round already left.
+One job is different: where it follows two loopback edges into one loop, as a
+merged loop's shared tail does, the loop goes round once and both heads start
+the new round.
 
 **It always holds.** The skip is not an event that happens once, at the moment
 a loop goes round. It holds before every scheduler pass, so a run resumed after

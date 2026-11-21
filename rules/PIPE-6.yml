@@ -2,26 +2,24 @@ id: PIPE-6
 family: RT-PIPE
 part: II
 
-title: Authorization is decided before the handler, and travels with its cacheability
+title: A run's job surfaces authorise first, and never share one caller's answer
 summary: >-
-  A response cached for one principal is never served to another. That holds
-  only if the authorization decision and the cache metadata describing what it
-  depended on stay together.
+  A caller is authorised before anything is read, a cached answer for one caller is
+  never served to another, and a surface admits exactly whom the authority it checks
+  admits, no more and no fewer.
 
 normative: >-
-  Authorization for a run's job surfaces is decided before the handler runs, and
-  the decision's cache metadata travels with it. A response cached for one
-  principal MUST NOT be served to another. The decision is the entity's own
-  authorization result, forwarded unchanged rather than reduced to a boolean.
-  Re-implementing a subset of the model in a handler both locks out principals the
-  surface admits and ignores extension points the model honours. Authority over a
-  job is not authority over a run. A run the caller is not allowed to view MUST be refused
-  before anything about it (its jobs, its summary, its label) is assembled.
-  A request naming a run or a job that does not exist MUST be answered `404` with the
-  code `NOT_FOUND` only to a caller holding blanket authority over runs; every other
-  caller MUST get the same `403` with the code `ACCESS_DENIED` that a run it may not
-  view gets, so these surfaces cannot be used to learn which runs or jobs exist
-  (PIPE-1).
+  On a run's job surfaces, the caller MUST be authorised before anything about the run
+  or its jobs is read. A response served to one caller MUST NOT be served from a cache
+  to another caller. Each surface MUST admit exactly the callers that the authority over
+  the run, or over the job, admits wherever else it is checked: a surface MUST NOT admit
+  fewer callers, or more, by applying a narrower check of its own. Authority over a job
+  is not authority over a run. A run the caller is not allowed to view MUST be refused
+  before anything about it (its jobs, its summary, its label) is assembled. A request
+  naming a run or a job that does not exist MUST be answered `404` with the code
+  `NOT_FOUND` only to a caller holding blanket authority over runs; every other caller
+  MUST get the same `403` with the code `ACCESS_DENIED` that a run it may not view gets,
+  so these surfaces cannot be used to learn which runs or jobs exist (PIPE-1).
 
 posture: normative-target
 level: core

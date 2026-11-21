@@ -15,8 +15,7 @@ decision: >-
   handed out and abandoned (dispatched, running, polling, interrupted) becomes
   cancelled: it may have held a claim, made a call or asked a question, and skipped
   would say it never ran. Interrupted is treated like polling, since both started
-  work outside the run. ORC-11 and PIPE-11 point at PIPE-10 instead of carrying their
-  own treatment, and the rules that end a run by cancel refer to PIPE-10 for what
+  work outside the run. The final status is given only when the run reaches a terminal status; a paused run keeps its jobs as they are, so it can resume. A terminal job status is never left. A cancel waits for the job in flight (INT-5), while a failed run does not wait for jobs still running beside the failure: they become cancelled at once, and a result such a job returns later is discarded, neither applied to the run's state nor followed along an edge, and at most logged, because the outcome is already recorded and announced. ORC-11 and PIPE-11 point at PIPE-10 instead of carrying their own treatment, and the rules that end a run by cancel refer to PIPE-10 for what
   happens to its jobs.
 affects:
   - PIPE-10

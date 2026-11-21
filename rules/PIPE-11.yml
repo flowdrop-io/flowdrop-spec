@@ -23,10 +23,10 @@ normative: >-
   null. A pause or a cancel accepted for a run that is only polling MUST take effect
   without waiting for a check. This is the exception to INT-5, which waits for a job
   boundary that this run does not have; the signal is otherwise handled and announced
-  as INT-5 says. When the run ends, a polling job takes the final status PIPE-10 gives
-  a job whose work has started: `cancelled`. While a run is paused, its polling jobs
-  MUST NOT be checked; a check that falls due during the pause is made after the run
-  resumes.
+  as INT-5 says. When the run reaches a terminal status, a polling job takes the final
+  status PIPE-10 gives a job whose work has started: `cancelled`. While a run is
+  paused, its polling jobs MUST NOT be checked; a check that falls due during the
+  pause is made after the run resumes.
 
 posture: normative-target
 level: core

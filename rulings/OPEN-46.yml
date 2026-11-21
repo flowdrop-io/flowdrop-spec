@@ -27,8 +27,8 @@ decision: >-
   second announcement. Every refusal on these routes has its own code:
   `INTERRUPT_NOT_PENDING` (409, any route, an interrupt already settled),
   `INTERRUPT_TYPE_NOT_CALLBACK` (409, the callback route's type guard),
-  `PAUSE_SIGNAL_NOT_CANCELLABLE` (409), `INTERRUPT_ACCESS_DENIED` (403) and
-  `INTERRUPT_NOT_FOUND` (404). A cancel is authorised before any state is checked, and
+  `PAUSE_SIGNAL_NOT_CANCELLABLE` (409), `ACCESS_DENIED` (403) and
+  `NOT_FOUND` (404). A cancel is authorised before any state is checked, and
   an unknown identifier is answered as INT-16 answers an unknown run: `404` only to a
   caller with authority over every run, the same opaque `403` to everyone else.
   Ending the run, rather than failing it, follows INT-20's own

@@ -13,8 +13,8 @@ summary: >-
 normative: >-
   An outward interrupt holds open the run that raised it until it is settled
   (INT-24). When it expires (INT-23), or a caller cancels it (INT-24), while that run
-  is not in a terminal status, the run MUST be ended, claimed as every ending claims it (INT-11): its still-active jobs MUST be
-  cancelled, the run MUST be marked cancelled, and the outcome MUST be announced like
+  is not in a terminal status, the run MUST be ended, claimed as every ending claims it (INT-11): its unfinished jobs MUST
+  take their final status (PIPE-10), the run MUST be marked cancelled, and the outcome MUST be announced like
   any other terminal outcome (ORC-15). A run that is not paused at that moment MUST be
   ended at its next job boundary, never mid-job (INT-5). The run's other pending
   outward interrupts are then settled as every terminal outcome settles them (INT-24),
@@ -49,6 +49,7 @@ rulings:
   - OPEN-46
   - OPEN-57
   - OPEN-64
+  - OPEN-63
 
 related:
   - INT-5
@@ -62,3 +63,4 @@ related:
   - RT-GATE-3
   - RT-GATE-4
   - INT-11
+  - PIPE-10

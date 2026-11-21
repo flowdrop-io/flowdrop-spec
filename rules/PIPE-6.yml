@@ -17,9 +17,11 @@ normative: >-
   surface admits and ignores extension points the model honours. Authority over a
   job is not authority over a run. A run the caller is not allowed to view MUST be refused
   before anything about it (its jobs, its summary, its label) is assembled.
-  Absence is answered before denial, so a request for an identifier that does not
-  exist MUST be answered with `404` even where a caller holding the surface's
-  authority could not have viewed it. Identifiers MUST therefore carry no information beyond their existence.
+  A request naming a run or a job that does not exist MUST be answered `404` with the
+  code `NOT_FOUND` only to a caller holding blanket authority over runs; every other
+  caller MUST get the same `403` with the code `ACCESS_DENIED` that a run it may not
+  view gets, so these surfaces cannot be used to learn which runs or jobs exist
+  (PIPE-1).
 
 posture: normative-target
 level: core
@@ -27,11 +29,13 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-61
 
 related:
   - PIPE-5
   - SNAP-2
+  - PIPE-1

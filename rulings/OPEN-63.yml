@@ -22,3 +22,5 @@ affects:
   - PIPE-10
   - PIPE-11
   - ORC-11
+  - INT-18
+  - INT-25

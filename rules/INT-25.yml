@@ -27,7 +27,7 @@ normative: >-
   be refused with `409` and the code `INTERRUPT_NOT_PENDING` (INT-24), and a worker MUST NOT auto-resume the run. Once the
   cancel has claimed the run, a job of the run MUST NOT start. Ending the run MUST stamp its
   execution time, set its pending pause signal, if any, `cancelled`, set the cancel
-  signal `resolved`, cancel its active jobs, and set its pending outward interrupts
+  signal `resolved`, give its unfinished jobs their final status (PIPE-10), and set its pending outward interrupts
   `cancelled` (INT-24). The outcome MUST be announced as INT-5 announces a cancel: a
   cancellation event and one completion announcement carrying the cancelled status
   (ORC-15). The cancel MUST be answered `202` (INT-16). Ending the run MUST hold
@@ -49,6 +49,7 @@ rulings:
   - OPEN-48
   - OPEN-64
   - OPEN-46
+  - OPEN-63
 
 related:
   - INT-3
@@ -61,3 +62,4 @@ related:
   - ORC-10
   - ORC-15
   - INT-18
+  - PIPE-10

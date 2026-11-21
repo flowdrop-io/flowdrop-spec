@@ -9,7 +9,9 @@ question: >-
   runs list (API-12) said nothing about an unknown or unviewable workflow.
 decided: "2026-11-21"
 decision: >-
-  PIPE-1, SNAP-2 and API-12 take INT-16's scheme. A record that does not exist is
+  PIPE-1, PIPE-6, SNAP-2 and API-12 take INT-16's scheme, and INT-16's own 404 and 403
+  get these codes. PIPE-6 no longer answers absence before denial: one rule for every
+  read and signal on runs, jobs, snapshots and workflows. A record that does not exist is
   answered 404 `NOT_FOUND` only to a caller holding blanket authority over that kind of
   record (every run, every snapshot, every workflow), from whom its existence is no
   secret. Every other caller gets 403 `ACCESS_DENIED`, indistinguishable from the
@@ -21,3 +23,5 @@ affects:
   - PIPE-1
   - SNAP-2
   - API-12
+  - INT-16
+  - PIPE-6

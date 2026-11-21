@@ -1,6 +1,6 @@
 ---
 rule: PIPE-3
-rule_hash: d36bcfaa3294
+rule_hash: f390f07abb09
 ---
 
 ## What it means
@@ -8,11 +8,13 @@ rule_hash: d36bcfaa3294
 `total` and the per-status buckets in `job_status_summary` are answering two
 different questions from the same payload: `total` counts every job that
 exists, full stop, while a bucket only ever increments for a persisted value
-that is actually part of the defined vocabulary. A value the vocabulary has
-never seen — left behind by an older release, say — is still counted in
-`total`, but claims no bucket of its own, so the buckets can legitimately sum
-to less than `total`; a reader who expects them to always add up has found a
-gap that is not a bug. That guard is scoped to the summary alone. The
+that is actually part of the vocabulary PIPE-10 lists. No implementation may
+persist any other value (STORE-11), so this is a reader's tolerance, not a
+writer's licence: a reader can still meet a value it does not know, in a record
+written by an implementation that broke that rule. Such a value is still
+counted in `total`, but claims no bucket of its own, so the buckets can sum
+to less than `total`; a reader who sees them fall short has found a record
+some writer got wrong, not a fault in the summary. That guard is scoped to the summary alone. The
 per-node status counts sitting in the very same payload count the raw
 persisted value with no such filter, so the identical unrecognised value
 that never appears as a key in the summary shows up there as its own key, and

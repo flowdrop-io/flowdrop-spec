@@ -6,7 +6,7 @@ title: The job status summary has one shape on every path
 
 normative: >-
   A run's `job_status_summary` MUST carry `total` and one integer counter per
-  defined job status, with no status omitted. The same key set MUST be published
+  job status of PIPE-10, with no status omitted. The same key set MUST be published
   when the jobs are read successfully, when the run cannot be found, and when the
   read fails. In the latter two cases every counter MUST be zero. The job API's own
   `status_summary` MUST publish that same shape.
@@ -17,11 +17,13 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-23
   - OPEN-25
+  - OPEN-55
 
 related:
   - PIPE-3
+  - PIPE-10

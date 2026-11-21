@@ -22,7 +22,11 @@ decision: >-
   404 body without a code revealed which workflows exist, and the single workflow read
   (STORE-14). The schema refusals stay bare documents, like the schema document
   itself, carrying `error` and `error_code` and no `success`.
+  "Blanket authority over" a kind of record is defined once in the conventions: the
+  authority the request needs, held for every record of that kind whoever owns it.
+  INT-24's "authority to cancel any run" is that term for a cancel.
 affects:
+  - conventions
   - PIPE-1
   - META-5
   - STORE-14

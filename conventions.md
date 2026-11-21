@@ -70,6 +70,12 @@ shape or members are refused, `INVALID_INPUTS` for refused launch or turn inputs
 (STORE-5, VAL-LAUNCH). Every refusal carries a code (API-8): the one its rule names,
 or else the one this section gives.
 
+**Blanket authority.** A caller holds blanket authority over a kind of record (runs,
+workflows, snapshots) when it holds, for every record of that kind whoever owns it,
+the authority the request needs: to view it for a read, to cancel it for a cancel.
+Whether a record exists is no secret from such a caller, so the rules that hide
+existence (PIPE-1, INT-16) tell only such a caller that a record does not exist.
+
 Checks of the request alone MAY run before the caller is authorised. A check that
 reads stored state (a workflow's declared inputs, its validation) MUST run after the
 caller is authorised, whatever status it would give, so that no refusal tells a

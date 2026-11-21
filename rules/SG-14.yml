@@ -14,7 +14,7 @@ normative: >-
   the node as `node_id`. That failure escapes the node (ERR-3): it MUST NOT travel an
   error edge. It MUST NOT be retried (ERR-11). The run MUST end with the status
   `failed`, and its remaining work is handled as ORC-11 handles an unhandled failure.
-  The run's `failure` (PIPE-1) MUST carry the same code and details. This is a
+  The run's `terminalReason` (PIPE-1) MUST carry the same code and details. This is a
   terminal verdict and not a pause. The run MUST NOT offer a resume handle. Its status
   MUST NOT be `paused`. This run-wide budget is not a loop's round budget (SG-7): a
   loop whose rounds are spent exits, and the run goes on.

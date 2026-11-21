@@ -1,5 +1,5 @@
 id: OPEN-57
-headline: "Exceeding the iteration budget fails the run with MAX_ITERATIONS_EXCEEDED; a failed run says why in `failure`."
+headline: "Exceeding the iteration budget fails the run with MAX_ITERATIONS_EXCEEDED, published in `terminalReason`."
 question: >-
   SG-14 said a run that exceeds its iteration budget reports the status
   max_iterations_exceeded. It did not say whether that is a stored run status beside
@@ -18,10 +18,13 @@ decision: >-
   remaining work is handled as ORC-11 handles an unhandled failure. The run is never
   paused and offers no resume handle. SG-14's run-wide budget stays distinct from
   SG-7's per-loop round budget, whose exhaustion only ends the loop. PIPE-1 gains
-  `failure` on the run document and the status document, and the completion
-  announcement carries the same value: null unless the run failed, and an object with
-  a code and details where a rule names the failure's code. The member is general,
-  not specific to the budget, so later run-level reasons need no new member.
+  `terminalReason` on the run document and the status document, and the completion
+  announcement carries the same value: null unless the run reached a terminal status
+  for a reason a rule names by code, and then an object with that code and its
+  details. The member is general, not specific to the budget or to failure: INT-18's
+  `INTERRUPT_EXPIRED` and `INTERRUPT_CANCELLED` use it too, so a run has one place
+  that says why it ended and later reasons need no new member.
 affects:
   - SG-14
   - PIPE-1
+  - INT-18

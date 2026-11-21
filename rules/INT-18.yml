@@ -18,10 +18,9 @@ normative: >-
   any other terminal outcome (ORC-15). A run that is not paused at that moment MUST be
   ended at its next job boundary, never mid-job (INT-5). The run's other pending
   outward interrupts are then settled as every terminal outcome settles them (INT-24),
-  and MUST NOT announce the run again. The cancelled outcome MUST carry a reason a
-  client can read, published with the outcome and its completion announcement:
-  `INTERRUPT_EXPIRED` or `INTERRUPT_CANCELLED`, with the identifier of the interrupt
-  that ended the run. Only these two settlements end a run here. An interrupt its own
+  and MUST NOT announce the run again. The run's `terminalReason` (PIPE-1) MUST carry
+  the code `INTERRUPT_EXPIRED` or `INTERRUPT_CANCELLED`, with the identifier of the
+  interrupt that ended the run as the detail `interrupt_id`. Only these two settlements end a run here. An interrupt its own
   node withdraws, because the outbound call failed before the pause (INT-20) or
   because its arguments drifted (RT-GATE-3), MUST NOT end the run; the node's own rule
   decides what follows. An answer never ends a run here, a declined confirmation gate
@@ -47,6 +46,7 @@ changed: "1.1"
 rulings:
   - OPEN-25
   - OPEN-46
+  - OPEN-57
 
 related:
   - INT-5
@@ -55,6 +55,7 @@ related:
   - INT-23
   - INT-24
   - ORC-15
+  - PIPE-1
   - RT-GATE-1
   - RT-GATE-3
   - RT-GATE-4

@@ -1,6 +1,6 @@
 ---
 rule: INT-18
-rule_hash: d5f30dc599ab
+rule_hash: 24fa4bc22f50
 ---
 
 ## What it means
@@ -10,8 +10,9 @@ answered. Take the interrupt away, by expiry or by someone cancelling it, and
 nothing can ever resume the run. Leaving it paused would hide it from everything
 that watches for finished runs, so the run ends, cancelled, and says so once.
 
-The two endings are told apart by the reason the outcome carries,
-`INTERRUPT_EXPIRED` or `INTERRUPT_CANCELLED`, so an operator looking at a
+The two endings are told apart by the run's `terminalReason` (PIPE-1),
+`INTERRUPT_EXPIRED` or `INTERRUPT_CANCELLED` with the interrupt that ended the
+run, so an operator looking at a
 cancelled run can see whether a question went unanswered or somebody gave up on
 it.
 
@@ -32,9 +33,14 @@ decides the rest.
 A run paused on a form prompt, and an operator who dismisses the prompt.
 
 ```json title="The run after the prompt is cancelled" verdict="cancelled"
-{ "status": "cancelled", "reason": { "code": "INTERRUPT_CANCELLED", "interrupt_id": "…" } }
+{
+  "status": "cancelled",
+  "terminalReason": {
+    "code": "INTERRUPT_CANCELLED",
+    "details": { "interrupt_id": "…" }
+  }
+}
 ```
 
-The member names in this example are illustrative. The rule fixes the code and
-the interrupt it names, and that both reach the run's published outcome and its
-single completion announcement.
+The same `terminalReason` is on both run reads and in the run's single
+completion announcement.

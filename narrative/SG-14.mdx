@@ -1,6 +1,6 @@
 ---
 rule: SG-14
-rule_hash: 08f9f5547d7d
+rule_hash: e4e83c8d4d01
 ---
 
 ## What it means
@@ -17,7 +17,7 @@ would have gone over is the one whose job fails, with
 `MAX_ITERATIONS_EXCEEDED`, the maximum, the count it would have reached and
 its own id. Its update is not applied, so the run's state is the state of the
 last permitted iteration. The run carries the same code and details in its
-`failure` (PIPE-1), so a client reads the reason without walking the jobs.
+`terminalReason` (PIPE-1), so a client reads the reason without walking the jobs.
 
 The failure escapes the node. An error edge cannot catch it and a retry cannot
 repeat it, for the same reason: a handler or a retry inside the loop would only
@@ -38,7 +38,7 @@ would be the sixth iteration.
 {
   "id": "6918",
   "status": "failed",
-  "failure": {
+  "terminalReason": {
     "code": "MAX_ITERATIONS_EXCEEDED",
     "details": { "max_iterations": 5, "iteration_count": 6, "node_id": "agent" }
   }

@@ -12,8 +12,9 @@ decision: >-
   A caller's cancel of an outward interrupt ends the run it holds open exactly as an
   expiry does: active jobs cancelled, run cancelled, announced once (ORC-15), a
   recorded outcome kept. A run not yet paused ends at its next job boundary, never
-  mid-job. The outcome carries a reason, `INTERRUPT_EXPIRED` or
-  `INTERRUPT_CANCELLED`, so the two are told apart. Answers never end a run this way:
+  mid-job. The run's `terminalReason` (PIPE-1) carries
+  `INTERRUPT_EXPIRED` or `INTERRUPT_CANCELLED` with the interrupt's id, so the two
+  are told apart. Answers never end a run this way:
   a declined gate and a remote's refusal are answers. A node withdrawing its own
   interrupt (INT-20, RT-GATE-3) is not a cancel and does not end the run. INT-24
   lists the interrupt statuses (`pending`, `resolved`, `cancelled`, `expired`),

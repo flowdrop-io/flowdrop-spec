@@ -1,6 +1,6 @@
 ---
 rule: PIPE-1
-rule_hash: ce08048c824e
+rule_hash: 7e18faf27b10
 ---
 
 ## What it means
@@ -33,11 +33,13 @@ GET /api/flowdrop/pipeline/{pipeline_id}/status
 
 The paths are examples of the routes API-9 names `pipeline` and `pipeline_status`.
 
-A finished run that failed says why in `failure`, on both reads and in the
-announcement that the run has finished, so a client never has to search the
-jobs for the cause. The member is there on every run and is null until a run
-fails. A run that failed for a reason a rule names by code carries that code
-and its details; SG-14's iteration budget is one such reason.
+A finished run that ended for a reason a rule names by code says why in
+`terminalReason`, on both reads and in the announcement that the run has
+finished, so a client never has to search the jobs or the interrupts for the
+cause. The member is there on every run and is null until such a run ends. It
+carries the code and its details: SG-14's iteration budget fails a run with
+one, and INT-18's expired or cancelled interrupt cancels a run with another.
+One member serves every such reason, whatever the terminal status.
 
 ```json title="A run that went past its iteration budget" verdict="failed"
 {
@@ -49,7 +51,7 @@ and its details; SG-14's iteration budget is one such reason.
     "lastExecuted": "2026-11-21T09:04:12Z",
     "pendingInterrupt": null,
     "pausedReason": null,
-    "failure": {
+    "terminalReason": {
       "code": "MAX_ITERATIONS_EXCEEDED",
       "details": { "max_iterations": 5, "iteration_count": 6, "node_id": "agent" }
     }

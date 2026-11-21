@@ -44,6 +44,22 @@ number is an HTTP status code with the meaning given in **RFC 9110, HTTP
 Semantics**. A refusal never partially applies: if a request is refused, nothing
 it asked for has taken effect.
 
+**Which status a refusal gets.** One test decides it, for every rule:
+
+| What is wrong | Status |
+|---|---|
+| A request body was sent to an endpoint that takes JSON, with no `Content-Type` or one the endpoint does not support | `415` |
+| The body exceeds the size limit | `413` |
+| No JSON value could be read from the body within the limits: it is empty, not well-formed, or nested at or beyond the depth limit | `400` |
+| A JSON value was read, and is refused: its shape, a missing or empty member, inputs, validation | `422` |
+| A query parameter is malformed | `400` |
+
+A rule that names a status for a refusal names the one this test gives. Checks of
+the body alone MAY run before the caller is authorised. A check that reads stored
+state (a workflow's declared inputs, its validation) MUST run after the caller is
+authorised, so that a `422` never tells a caller who may not see a workflow anything
+about it.
+
 ## Validation results
 
 A validation result's errors carry **no defined order**. Two implementations

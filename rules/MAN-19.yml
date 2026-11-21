@@ -9,8 +9,8 @@ summary: >-
 
 normative: >-
   A launch requesting a synchronous wait against a workflow declared asynchronous MUST
-  be refused before any execution is created, so that no run is started and nothing is
-  left behind.
+  be refused with 422 before any execution is created, so that no run is started and
+  nothing is left behind. The refusal MUST carry the error code `ASYNC_DECLARED`.
 
 posture: normative-target
 level: core
@@ -18,7 +18,12 @@ profiles:
   - storage-api
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-49
+
+related:
+  - API-8
+  - ORC-12

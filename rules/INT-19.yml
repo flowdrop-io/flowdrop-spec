@@ -28,7 +28,7 @@ normative: >-
   someone had answered; a direction check is kept behind the type check as defence in
   depth. An unknown identifier MUST be answered `404`. An interrupt that is not
   pending, or has expired, MUST be answered `409`, so a replayed callback never
-  resolves twice. A request omitting `value` MUST be refused `400` before the
+  resolves twice. A request omitting `value` MUST be refused `422` before the
   interrupt is looked up, so a malformed request reveals nothing about which
   identifiers exist.
 
@@ -38,10 +38,11 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-49
 
 related:
   - INT-20

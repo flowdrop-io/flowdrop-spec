@@ -4,8 +4,8 @@ part: II
 
 title: A pipeline engine is a ready-work loop
 summary: >-
-  Re-entering a node on a later pass is what makes loops possible at all, and the empty
-  pass is what defines the end of the run.
+  Running a node again on a later pass, as a loop going round again does, is what makes
+  loops possible at all, and the empty pass is what defines the end of the run.
 
 normative: >-
   A pipeline engine MUST repeatedly ask for the work that is ready. Each pass MUST promote

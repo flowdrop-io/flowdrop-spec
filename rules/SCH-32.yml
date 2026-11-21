@@ -2,17 +2,17 @@ id: SCH-32
 family: GR-SCHEMA
 part: I
 
-title: Every re-enterable node gets a hidden loop-back input
+title: Every node a loop can go round again to gets a hidden loop-back input
 summary: >-
-  Re-entry is a property of the graph, not of a handful of node types. Every node
-  that can be re-entered declares the port; it just ships hidden, so no canvas
-  gains a re-entry handle until an author asks for one.
+  Going round again is a property of the graph, not of a handful of node types.
+  Every node a loop can go round again to declares the port; it just ships hidden,
+  so no canvas gains a loop-back handle until an author asks for one.
 
 normative: >-
-  A reserved `loop_back` input MUST be injected on every re-enterable node type (every
-  node type that is not a start, terminal or non-executable one) with display order 95
+  A reserved `loop_back` input MUST be injected on every node type a loop can go round
+  again to (every node type that is not a start, terminal or non-executable one) with display order 95
   and the `trigger` lane. The injected port MUST ship hidden, so no canvas gains a
-  re-entry handle until an author exposes the port on that instance. A node type that
+  loop-back handle until an author exposes the port on that instance. A node type that
   declares its own `loop_back` MUST keep it and the injection MUST be skipped, because
   such a declaration carries semantics the injection does not. Because the port is
   declared rather than absent, an edge drawn into an unexposed `loop_back` MUST be
@@ -25,10 +25,11 @@ profiles:
   - editor-client
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-60
 
 related:
   - SCH-16

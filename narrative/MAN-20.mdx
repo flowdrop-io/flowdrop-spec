@@ -1,6 +1,6 @@
 ---
 rule: MAN-20
-rule_hash: 11d74966bacb
+rule_hash: 20ab6a582003
 ---
 
 ## What it means
@@ -16,13 +16,14 @@ build the inside later.
 That shape check happens before the workflow is validated, so it answers a
 different question than validation does. A binding whose node or port is
 made up entirely is not caught here — it is caught by the same check that
-would catch it on a directly-stored port array, and answered with a different
-status. The API's own refusals stop at the entry's shape; whether what it
-points to is real is somebody else's answer.
+would catch it on a directly-stored port array, and reported as a validation
+error with its locator (STORE-5). Both are `422`: in each case the body was read
+and its content refused. The API's own refusals stop at the entry's shape; whether
+what it points to is real is validation's answer.
 
 ## Example
 
-```http title="An entry naming the same binding twice" verdict="400 refused"
+```http title="An entry naming the same binding twice" verdict="422 refused"
 POST /api/flowdrop/workflows
 
 {"name": "Over-bound", "nodes": [ … ], "interface": {"inputs": [

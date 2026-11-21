@@ -25,16 +25,18 @@ The same route answers a missing record and a denied one differently —
 neither collapses into the other's message.
 
 ```http title="A pipeline id nothing matches" verdict="404 refused"
-GET /api/flowdrop/pipeline/{pipeline}/logs
+GET /api/flowdrop/pipeline/{pipeline_id}/logs
 
 {"success": false, "error": "Pipeline with ID 99999 does not exist."}
 ```
 
 ```http title="The same route, denied to a caller with no permission on it" verdict="403 refused"
-GET /api/flowdrop/pipeline/{pipeline}/logs
+GET /api/flowdrop/pipeline/{pipeline_id}/logs
 
 {"success": false, "error": "Access denied"}
 ```
 
 Nothing this endpoint cannot attribute to one of these is answered any other
 way: it gets the one fixed message, and the detail stays in the log.
+
+The path is an example of the route API-9 names `pipeline_logs`.

@@ -35,19 +35,19 @@ between them becomes a way to enumerate which runs exist.
 ## Example
 
 ```http title="Cancelling a run that has already finished" verdict="409 PIPELINE_TERMINAL"
-POST /flowdrop/api/pipelines/{pipeline}/cancel
+POST /api/flowdrop/pipeline/{pipeline_id}/cancel
 
 {}
 ```
 
 ```http title="Pausing a run for the first time" verdict="202 accepted"
-POST /flowdrop/api/pipelines/{pipeline}/pause
+POST /api/flowdrop/pipeline/{pipeline_id}/pause
 
 {}
 ```
 
 ```http title="Resuming that same pause" verdict="200 resolved"
-POST /flowdrop/api/pipelines/{pipeline}/resume
+POST /api/flowdrop/pipeline/{pipeline_id}/resume
 
 {}
 ```
@@ -68,3 +68,6 @@ A caller with blanket authority over runs who cancels one that does not
 exist gets `404`; every other caller gets `403` for that same request, and
 `403` again for a run that exists but is someone else's — the two answers
 are identical on purpose.
+
+The paths are examples of the routes API-9 names `pipeline_cancel`, `pipeline_pause`
+and `pipeline_resume`.

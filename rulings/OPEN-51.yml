@@ -1,0 +1,29 @@
+id: OPEN-51
+headline: "A discovery document at /.well-known/flowdrop maps route names to URI templates."
+question: >-
+  No rule named an API path, and the narratives used three spellings for the run
+  routes. A client that launches and watches runs on several implementations could
+  only copy one implementation's routes, which that implementation could move without
+  breaking any rule. Fixing the paths in the specification would make it own every
+  implementation's URL space, which RFC 8820 (BCP 190) advises against.
+decided: "2026-11-21"
+decision: >-
+  New rule API-9. An implementation publishes a discovery document, at
+  `/.well-known/flowdrop` (RFC 8615) by default; one that cannot own that path gives
+  its clients the URL directly, and clients accept a configured URL. Its `endpoints`
+  object maps route names to path-absolute RFC 6570 level-1 templates, resolved
+  against the discovery URL (RFC 3986 section 5); a route not served has no key, and
+  clients ignore keys they do not know. Each route name fixes its method and its
+  variable names. The names cover the routes a rule already defines: the launch, the
+  workflow's runs list, the run and status documents, the run's jobs and job status
+  summary, a single job, the run's log, the three signals, human and machine
+  interrupt resolution, and the snapshot list, read, save and delete. Query
+  parameters stay defined by the rules. The document is the same for every caller
+  and carries no tenant data, credentials or software version; it changes no route's
+  authorisation, and clients never follow a template off the document's origin, so a
+  bad document cannot send credentials elsewhere. Other rules add capability members
+  to it. Narrative paths are examples, each tied to its route name. Registering
+  `flowdrop` in IANA's Well-Known URIs registry is a follow-up for the maintainers,
+  recorded in DEFERRED.md, not rule text.
+affects:
+  - API-9

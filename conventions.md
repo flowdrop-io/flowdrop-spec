@@ -44,6 +44,34 @@ number is an HTTP status code with the meaning given in **RFC 9110, HTTP
 Semantics**. A refusal never partially applies: if a request is refused, nothing
 it asked for has taken effect.
 
+**Which status a refusal gets.** One test decides it, for every rule:
+
+| What is wrong | Status |
+|---|---|
+| A request body was sent to an endpoint that takes JSON, with no `Content-Type` or one the endpoint does not support | `415` |
+| The body exceeds the size limit | `413` |
+| No JSON value could be read from the body within the limits: it is empty, not well-formed, or nested at or beyond the depth limit | `400` |
+| A JSON value was read, and is refused: its shape, a missing or empty member, inputs, validation | `422` |
+| A query parameter is malformed | `400` |
+
+A rule that names a status for a refusal names the one this test gives. Checks of
+the body alone MAY run before the caller is authorised. A check that reads stored
+state (a workflow's declared inputs, its validation) MUST run after the caller is
+authorised, so that a `422` never tells a caller who may not see a workflow anything
+about it.
+
+## Codes
+
+Every machine-readable code this specification defines is written in
+**UPPER_SNAKE_CASE**: it starts with an upper-case ASCII letter and holds only
+upper-case ASCII letters, digits and underscores (`ASYNC_DECLARED`,
+`R4_NAME_FORMAT`). That covers a refusal's `error_code` (API-8), a validation
+error's `code`, the `code` of an error output, and a diagnostic code in a report. A
+code an implementation or a node type adds SHOULD take the same form. Codes are
+compared as strings ([Equal values](#payloads)), so `CONFIRMATION_DECLINED` and
+`confirmation_declined` are two different codes, and an implementation MUST NOT emit
+a code this specification defines in any other case.
+
 ## Validation results
 
 A validation result's errors carry **no defined order**. Two implementations

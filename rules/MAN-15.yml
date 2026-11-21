@@ -9,14 +9,14 @@ summary: >-
   then what is wrong with what you sent.
 
 normative: >-
-  Launch inputs MUST be checked in three stages (keys that are not declared inputs,
-  then required inputs that are absent, then the values themselves). The check MUST
-  stop at the first stage that fails, and return one message. Every message MUST end
-  by naming the inputs the workflow does accept, or by stating that it accepts none.
-  An input MUST count as required when its manifest entry says so, or when its name
-  appears in the published contract's top-level array of required names; either source
-  is sufficient. A manifest written before the contract was last rebuilt is therefore
-  still enforced.
+  Launch inputs MUST be checked in three stages (keys that are not declared inputs, then
+  required inputs that are absent, then the values themselves). The check MUST stop at
+  the first stage that fails, and return one message. A refusal at any stage MUST be
+  answered with 422. Every message MUST end by naming the inputs the workflow does
+  accept, or by stating that it accepts none. An input MUST count as required when its
+  manifest entry says so, or when its name appears in the published contract's top-level
+  array of required names; either source is sufficient. A manifest written before the
+  contract was last rebuilt is therefore still enforced.
 
 posture: normative-target
 level: core
@@ -24,11 +24,12 @@ profiles:
   - storage-api
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-16
   - OPEN-25
+  - OPEN-49
 
 related:
   - MAN-2

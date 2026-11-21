@@ -1,0 +1,76 @@
+id: API-11
+family: GR-API
+part: I
+
+title: A launch carrying an Idempotency-Key starts at most one run
+
+summary: >-
+  A client that starts a run on another implementation retries after a timeout or a
+  crash. A key sent with the launch lets the retry get the first answer back instead
+  of starting the workflow a second time.
+
+normative: >-
+  An implementation MAY honour an `Idempotency-Key` request header on the `workflow_run`
+  route (API-9). An implementation that honours it MUST do so as this rule says. The
+  header's value MUST be a String as Structured Field Values define it. An
+  implementation MUST accept a key of at least 255 characters. A header that is
+  repeated, is not a String, is an empty String or exceeds the implementation's limit
+  MUST be refused with 400 and the code `INVALID_IDEMPOTENCY_KEY`. A key's scope is the
+  caller, the tenant where the implementation keeps tenants apart, and the route
+  together with its workflow identifier. A key in one scope MUST be treated as a
+  different key from the same key in any other scope, so that no refusal ever tells a
+  caller a key is in use elsewhere. A launch with a key claims that key in its scope. A
+  launch whose key is claimed, and whose body or query parameters differ from the
+  claiming launch's, MUST be refused with 422 and the code `IDEMPOTENCY_KEY_REUSED`.
+  Bodies MUST be compared as JSON values, not as octets. A launch whose key is claimed
+  and whose body and query parameters are the same MUST NOT start a run. While the
+  claiming launch has not been answered, such a launch MUST be refused with 409 and the
+  code `IDEMPOTENCY_KEY_IN_FLIGHT`. Once the claiming launch has been answered, such a
+  launch MUST be answered with the claiming launch's status and body, and with the
+  header `Idempotent-Replayed: true`, even where the run has since ended or been
+  cancelled. A launch refused with one of these three codes claims nothing and releases
+  nothing. Only a launch that started a run keeps its claim. Any other launch that is
+  refused, with 422 for failed validation or for its inputs among them, MUST release the
+  key it claimed, so that a later launch with that key is judged afresh. A claim MUST be
+  kept for at least 24 hours after the claiming launch was answered. An implementation
+  that honours the header MUST publish in its discovery document the member
+  `idempotent_launch`: an object whose member `retention_seconds` is an integer, the
+  number of seconds it keeps a claim, at least 86400. The member's presence means the
+  implementation honours the header as this rule says.
+
+posture: normative-target
+level: optional
+profiles:
+  - storage-api
+
+added: "1.1"
+changed: "1.1"
+
+rulings:
+  - OPEN-53
+
+related:
+  - API-9
+  - API-10
+  - API-8
+  - MAN-15
+  - VAL-LAUNCH
+
+references:
+  normative:
+    - source: RFC 9651
+      title: Structured Field Values for HTTP
+      url: https://www.rfc-editor.org/rfc/rfc9651
+      note: >-
+        What a String is (section 3.3.3): the form the header's value takes, and so
+        what makes a key malformed.
+  informative:
+    - source: draft-ietf-httpapi-idempotency-key-header-07
+      title: The Idempotency-Key HTTP Header Field
+      url: https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-07
+      note: >-
+        The header's name and the model this rule follows: a key that replays the
+        first answer, 422 for a key reused with a different request and 409 for a key
+        whose first request is still being processed. An Internet-Draft is work in
+        progress; this rule pins revision 07 and states every behaviour it takes from
+        it, so a later revision changes nothing here.

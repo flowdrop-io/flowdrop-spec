@@ -1,0 +1,45 @@
+id: OPEN-49
+headline: "One status test for refusals: 400 unreadable, 413 too large, 415 wrong media type, 422 read but refused."
+question: >-
+  The specification drew two lines for the same kind of refusal. STORE-1, API-1,
+  STORE-2, MAN-20 and INT-19 answered 400 for any body refused before workflow rules
+  ran, while VAL-LAUNCH, STORE-5, STORE-9 and MAN-20's validation answered 422 for
+  content that failed. API-2 required a turn to judge inputs exactly as a launch does,
+  yet answered 400 where a launch answered 422. MAN-13, MAN-15 and MAN-19 named no
+  status at all, and MAN-19's refusal had no code a client could recognise (API-8).
+  Nothing said which status a missing or unsupported `Content-Type` gets, or whether a
+  refusal that reads a workflow's inputs may answer before the caller is authorised.
+decided: "2026-11-21"
+decision: >-
+  One test decides the status of every refusal, stated once in the conventions and
+  applied by every rule that names a status, as RFC 9110 defines the codes. A body
+  sent with no `Content-Type` or an unsupported one is refused with 415, whatever it
+  holds. A body over the size limit is refused with 413, and may be refused without
+  being read whole. A body from which no JSON value could be read within the limits
+  (empty, not well-formed, or nested at or beyond the depth limit) is refused with
+  400. Depth goes with 400 because an implementation may stop reading at the depth
+  limit, often inside its parser, and so cannot always tell a body nested too deep
+  from a broken one; the rule says so. A JSON value that was read and is refused is
+  refused with 422: a scalar top level, a missing, empty or too long name, an
+  interface entry with two bindings, a callback without `value`, refused launch or
+  turn inputs, validation failures and import gates. A malformed query parameter
+  stays 400 (STORE-15), and out-of-range paging is still never refused (API-6). MAN-19's
+  refusal is 422 with the code `ASYNC_DECLARED`. Checks of the body alone may run
+  before authorisation; checks against stored state (launch and turn inputs,
+  validation) must run after it, so a 422 never tells a caller who may not see a
+  workflow anything about its inputs. INT-19 keeps refusing a missing `value` before
+  it looks the interrupt up, which reads no stored state. Existing error codes keep
+  their meaning (API-8): only the status changes. Two clauses of MAN-20 that a folded
+  line had split (`x-data- type`, `author- written`) are rejoined while the rule is
+  rewrapped.
+affects:
+  - conventions
+  - STORE-1
+  - API-1
+  - API-2
+  - STORE-2
+  - MAN-20
+  - INT-19
+  - MAN-13
+  - MAN-15
+  - MAN-19

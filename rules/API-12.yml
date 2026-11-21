@@ -1,0 +1,38 @@
+id: API-12
+family: GR-API
+part: I
+
+title: A workflow's runs are listed newest first, in the paginated envelope
+
+summary: >-
+  The list of a workflow's runs is paged by offset like every other list, so it
+  answers the shared envelope, and its order holds still between pages.
+
+normative: >-
+  The `workflow_pipelines` route (API-9) lists the runs of one workflow. It is paginated
+  by offset: it MUST answer with the paginated envelope (API-5), and MUST page as API-6
+  says. The list MUST hold only the workflow's runs that the caller is allowed to view,
+  and `total` MUST count that set. Each row MUST carry the run's `id`, `status` and
+  `createdAt`, with the values the run's status document publishes (PIPE-1). Rows MUST
+  be ordered newest first, by `createdAt`. Runs with the same `createdAt` MUST be
+  ordered by `id`, the same way on every request, so that the order is total. A run
+  whose `createdAt` is null MUST come after every run that has one.
+
+posture: normative-target
+level: extended
+profiles:
+  - storage-api
+  - editor-client
+
+added: "1.1"
+changed: "1.1"
+
+rulings:
+  - OPEN-54
+
+related:
+  - API-5
+  - API-6
+  - API-9
+  - PIPE-1
+  - PIPE-9

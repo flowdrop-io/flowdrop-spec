@@ -1,26 +1,29 @@
 ---
 rule: API-1
-rule_hash: f0d431c8c7db
+rule_hash: 813709095010
 ---
 
 ## What it means
 
 An endpoint that takes a JSON request body runs a gate before it reads a single
-field. The gate is the check every such endpoint runs: is the body present, is it within
-the size bound, does it nest no deeper than the depth bound, is it JSON at all,
-and is its top level a shape the endpoint can work with. The rule does not fix the
-bounds; it fixes that there is one gate, that every endpoint runs the same one, and
-that an implementation cannot make an exception for one route because that route
-"never gets big bodies".
+field. The gate is the check every such endpoint runs: is the body sent as JSON, is
+it within the size bound, is it JSON at all and nested no deeper than the depth
+bound, and is its top level a shape the endpoint can work with. The rule does not
+fix the bounds; it fixes that there is one gate, that every endpoint runs the same
+one, and that an implementation cannot make an exception for one route because that
+route "never gets big bodies".
 
 Two consequences carry most of the weight.
 
-**A gate refusal is a 400, never a 500.** The gate refuses because of what the
-caller sent, so the answer is the caller's to act on. An implementation that lets
-the refusal fall through a general failure handler and surface as a server error
-has told the caller the wrong thing, and made the two indistinguishable. API-7
-says why that matters in general; this rule is the specific case where the
-endpoint already knows the answer.
+**A gate refusal is a client error, never a 500.** The gate refuses because of what
+the caller sent, so the answer is the caller's to act on, and its status says which
+kind of problem it was. STORE-1 gives each check its status, by the one test in the
+conventions: the wrong media type is `415`, a body too large is `413`, a body from
+which no JSON value could be read within the limits is `400`, and a value that was
+read but has the wrong shape is `422`. An implementation that lets the refusal fall
+through a general failure handler and surface as a server error has told the caller
+the wrong thing, and made the two indistinguishable. API-7 says why that matters in
+general; this rule is the specific case where the endpoint already knows the answer.
 
 **Optional is a statement about presence, not about checking.** Where an endpoint's
 body is optional, an absent body is read as `{}` before the gate, and the gate
@@ -30,9 +33,9 @@ quietly treated as absent.
 
 ## Example
 
-The same three bodies, sent to any JSON endpoint, get the same three answers. The
-gate answers before any workflow-level meaning is read, so the endpoint's own rules
-never see the first two.
+The same three bodies, sent as `application/json` to any JSON endpoint, get the same
+three answers. The gate answers before any workflow-level meaning is read, so the
+endpoint's own rules never see the first two.
 
 ```http title="A body that is not JSON" verdict="400 refused"
 POST /api/flowdrop/workflows
@@ -40,7 +43,7 @@ POST /api/flowdrop/workflows
 {"name":
 ```
 
-```http title="Well-formed JSON whose top level is a scalar, not a shape an endpoint can read fields from" verdict="400 refused"
+```http title="Well-formed JSON whose top level is a scalar, not a shape an endpoint can read fields from" verdict="422 refused"
 POST /api/flowdrop/workflows
 
 "just a string"
@@ -52,5 +55,6 @@ POST /api/flowdrop/workflows
 {"name": "WF"}
 ```
 
-Whatever the endpoint refuses from here on (STORE-2, say) is a workflow-level
-refusal, and the gate has nothing further to say.
+The last body, sent with `Content-Type: text/plain`, is refused with `415` before
+any of this is looked at. Whatever the endpoint refuses from here on (STORE-2, say)
+is a refusal of the workflow, and the gate has nothing further to say.

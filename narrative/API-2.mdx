@@ -1,6 +1,6 @@
 ---
 rule: API-2
-rule_hash: 3e68b4e2e3c6
+rule_hash: f01a484b3859
 ---
 
 ## What it means
@@ -30,13 +30,13 @@ requirement is that no such case exists.
 The workflow declares one input, `greeting`. The same three `inputs` objects,
 sent as a turn, get the verdicts the launch endpoint gives them.
 
-```http title="An input the workflow never declared" verdict="400 refused"
+```http title="An input the workflow never declared" verdict="422 refused"
 POST /api/flowdrop/session/{session}/turn
 
 {"content": "hi", "inputs": {"not_a_declared_input": "x"}}
 ```
 
-```http title="The internal node-keyed shape: not a declared name, so unknown" verdict="400 refused"
+```http title="The internal node-keyed shape: not a declared name, so unknown" verdict="422 refused"
 POST /api/flowdrop/session/{session}/turn
 
 {"content": "hi", "inputs": {"chat_input.1": {"message": "seeded"}}}
@@ -49,5 +49,7 @@ POST /api/flowdrop/session/{session}/turn
 ```
 
 The first refusal names the inputs the workflow does accept, as MAN-13 requires
-of the launch endpoint. A turn with no `inputs` at all is valid: absent is not the
+of the launch endpoint. Both refusals are `422`, the launch's status, and both
+come only after the caller is authorised: they read the workflow's declared
+inputs, which a caller who may not see the workflow must not learn. A turn with no `inputs` at all is valid: absent is not the
 same as undeclared.

@@ -12,7 +12,7 @@ summary: >-
 normative: >-
   A declined node that was scheduled in the graph MUST NOT be executed. The decline
   MUST become an error output on the node's reserved error port, carrying the code
-  `confirmation_declined` and details naming the interrupt type, the reason, who
+  `CONFIRMATION_DECLINED` and details naming the interrupt type, the reason, who
   declined, when, and the interrupt's identifier. Those details MUST be forwarded as
   the error edge payload's optional details. Where an error edge is wired, the decline
   MUST be a handled failure (ERR-7); otherwise the run's default failure behaviour
@@ -27,10 +27,11 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-50
 
 related:
   - ERR-7

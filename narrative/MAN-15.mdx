@@ -1,6 +1,6 @@
 ---
 rule: MAN-15
-rule_hash: 895a773605f7
+rule_hash: f46bd59f1043
 ---
 
 ## What it means
@@ -25,11 +25,11 @@ rebuilt is still enforced through the newer source.
 
 The workflow declares one input, `message`, required.
 
-```json title="A misspelled key, sent alongside a missing required input" verdict="refused"
+```json title="A misspelled key, sent alongside a missing required input" verdict="422 refused"
 { "mesage": "typo" }
 ```
 
-```json title="No unknown keys, but the required input never arrives" verdict="refused"
+```json title="No unknown keys, but the required input never arrives" verdict="422 refused"
 {}
 ```
 

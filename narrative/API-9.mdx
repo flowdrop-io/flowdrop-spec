@@ -1,0 +1,68 @@
+---
+rule: API-9
+rule_hash: f6ce93f7a731
+---
+
+## What it means
+
+The rules talk about routes by what they do: the launch, a run's status document,
+the signal API, the callback route. None of them says where a route lives, and none
+should, because an implementation's URL space is its own. What a client that drives
+several implementations needs is a way to ask each one. That is this document: one
+`GET`, and every route the client may call comes back as a name and a template.
+
+A route name carries more than a path. It fixes the method, and it fixes the names
+of the template's variables, so a client that knows `pipeline_cancel` knows it is a
+`POST` and that it fills in `{pipeline_id}`. What the route answers is still the
+business of the rules that define it; the document only says where to send the
+request. A route that is missing from `endpoints` is a route the implementation does
+not serve, which a client learns without trying it.
+
+Templates are level 1 and path-absolute, which keeps them safe to expand. Level 1
+percent-encodes every reserved character in a value, so an identifier holding a `/`
+cannot add a path segment. Path-absolute means the template starts with a single
+`/` and is resolved against the discovery URL, so it stays on that origin. A client
+still refuses a template that would leave it: a document that pointed a route at
+another host would make the client send its credentials there.
+
+`/.well-known/flowdrop` is the default, not the only place. An implementation
+mounted under a sub-path, or one of several sharing an origin, cannot own that path,
+so it hands its clients the discovery URL instead, and every client accepts one.
+Templates resolve against whichever URL the document was read from, so the same
+document works in both cases.
+
+The document is the same for every caller and carries nothing about any of them: no
+tenant data, no credentials, no software version. It is a map, not a gate; whether
+a caller may use a route is decided by that route, exactly as if the map did not
+exist. Other rules add members of their own where a client needs to know a
+capability before it calls a route.
+
+## Example
+
+```http title="Asking an implementation where its routes are" verdict="200 discovered"
+GET /.well-known/flowdrop
+
+{"endpoints": {
+  "workflow_run": "/api/flowdrop/workflow/{workflow_id}/run",
+  "workflow_pipelines": "/api/flowdrop/workflow/{workflow_id}/pipelines",
+  "pipeline": "/api/flowdrop/pipeline/{pipeline_id}",
+  "pipeline_status": "/api/flowdrop/pipeline/{pipeline_id}/status",
+  "pipeline_cancel": "/api/flowdrop/pipeline/{pipeline_id}/cancel",
+  "interrupt_callback": "/api/flowdrop/interrupts/{interrupt_id}/callback"
+}}
+```
+
+This implementation serves no snapshot routes and no log route, so those keys are
+absent. A client that wants to cancel run `4711` expands `pipeline_cancel` to
+`/api/flowdrop/pipeline/4711/cancel`, resolves it against the discovery URL, and
+sends a `POST`.
+
+```json title="A template a client must not follow" verdict="refused by the client"
+{"endpoints": {"pipeline": "//elsewhere.example/pipeline/{pipeline_id}"}}
+```
+
+That template is not path-absolute: resolved, it names another host.
+
+Every path shown on the other pages of this specification is an example of the
+route it names, never a requirement. `pipeline_logs` names the route to a run's
+log, though no rule yet defines what it answers.

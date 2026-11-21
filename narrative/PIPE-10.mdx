@@ -1,6 +1,6 @@
 ---
 rule: PIPE-10
-rule_hash: 0cc4bd310e28
+rule_hash: 1d77a64ab581
 ---
 
 ## What it means
@@ -11,6 +11,14 @@ from the status alone, without knowing which implementation wrote it. That is
 why both lists are closed. A reader that knows the values below can classify
 every job and every run it meets, and the job status summary (PIPE-2) can carry
 one counter per value with nothing left over.
+
+Two job statuses are there for implementations that need them. `dispatched`
+is a job a worker has claimed and not yet started; an engine that runs its jobs
+itself never has one. `polling` is a job parked between two checks of outside
+work the engine makes itself (PIPE-11). Both still count in the job status
+summary, at zero where they are never used. A reader that meets a job status
+it does not know, perhaps from a later version of this list, treats the job as
+not yet over: guessing "over" is the guess that can hide live work.
 
 For a job, four values are terminal: `completed`, `failed`, `cancelled` and
 `skipped`. `interrupted` is not one of them. The job waits for an answer, and

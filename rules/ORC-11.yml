@@ -11,7 +11,8 @@ normative: >-
   A run's terminal status MUST be decided in this precedence: an unhandled failure makes
   the run failed and the remaining work skipped; otherwise an interrupt pauses the run
   with no reason recorded; otherwise work still ready to run pauses the run with the
-  reason recorded; otherwise the run is completed. A cancelled run MUST NOT reach this
+  reason recorded; otherwise a polling job keeps the run running and no terminal status
+  is decided (PIPE-11); otherwise the run is completed. A cancelled run MUST NOT reach this
   ladder; a cancel signal ends the run before it and is announced there.
 
 posture: normative-target
@@ -20,13 +21,15 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-56
 
 related:
   - ERR-9
   - ORC-10
   - ORC-15
   - INT-12
+  - PIPE-11

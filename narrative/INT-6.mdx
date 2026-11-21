@@ -1,6 +1,6 @@
 ---
 rule: INT-6
-rule_hash: 1232932f6c66
+rule_hash: be7d9afc90ec
 ---
 
 ## What it means
@@ -17,6 +17,12 @@ error are gated the other way round from what a merge might suggest: a job's
 output is carried only when that job actually completed, and its error only
 when it actually failed — a failed job never carries stale output forward,
 and a completed one never carries a phantom error.
+
+Two statuses are restored with care for what a resume would do with them. A
+`dispatched` job was claimed by a worker that may be long gone, so it is
+recorded as `pending` and claimed again. A `polling` job has already started
+its outside work, so it stays `polling`: turning it into `idle` would have the
+resumed run start that work a second time.
 
 None of this is meant to cost the run anything. Where there is no state to read, or
 producing the snapshot itself raises an error, the result is simply no

@@ -13,7 +13,10 @@ normative: >-
   promotion. It MUST then return all pending work (including work already pending from an
   earlier pass), ordered ascending by priority, so that a lower priority number runs
   first. A unit whose dependencies are unmet MUST be left idle and untouched. The engine
-  MUST stop when a pass returns nothing; that empty return is what quiescence means.
+  MUST stop when a pass returns nothing. That empty return is what quiescence means,
+  unless a job of the run is polling (PIPE-11). A polling job keeps the run running: the
+  empty pass then decides no terminal status, and the engine MUST take the run up again
+  when a check of that job falls due.
 
 posture: normative-target
 level: core
@@ -21,11 +24,13 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-56
 
 related:
   - ORC-10
   - ORC-11
+  - PIPE-11

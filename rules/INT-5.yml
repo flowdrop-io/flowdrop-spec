@@ -20,6 +20,8 @@ normative: >-
   announcement. The engine MUST then answer with status `paused` and the same metadata
   keys. It MUST leave the signal record pending, because that record is the run's
   resume key.
+  A run that is only polling (PIPE-11) has no job boundary to wait for, and PIPE-11
+  says how a signal takes effect on it.
 
 posture: normative-target
 level: core
@@ -27,11 +29,13 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-56
 
 related:
   - INT-17
   - ORC-15
+  - PIPE-11

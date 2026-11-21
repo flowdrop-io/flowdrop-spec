@@ -1,0 +1,22 @@
+id: OPEN-47
+headline: "An expired outward interrupt ends its run whichever path expires it."
+question: >-
+  INT-18 ended the run when an outward interrupt expired. INT-23 let a late answer
+  expire an interrupt without announcing it, so that a late click would not end the
+  run, which left that run paused on an interrupt nothing could resolve any more and
+  no sweep would see as pending. RT-GATE-1 ended a run only for a gate swept as
+  overdue and made a gate found expired "on re-entry" a decline, without saying when
+  each applies. The three disagreed on what an expiry found on the answer path does.
+decided: "2026-11-21"
+decision: >-
+  The path makes no difference. A sweep and a late answer both set the interrupt
+  `expired`, record it and announce it, and the late answer is refused with `409`.
+  An expired outward interrupt ends the run it holds open (INT-18) either way: once
+  the expiry has passed, nothing can resume that run, and leaving it paused only
+  hides it. RT-GATE-1 follows: a gate a run waits on ends that run when it expires.
+  The decline with the reason `expired` remains for a stateless run, where no run
+  waits on the interrupt and an expired gate is met again when the same call is
+  executed once more.
+affects:
+  - INT-23
+  - RT-GATE-1

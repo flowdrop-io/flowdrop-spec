@@ -21,8 +21,13 @@ normative: >-
   operator's inbox. A gate interrupt is a distinct flavour of interrupt. It MUST NOT
   be consumed as a node's own resume answer, so a node that is both resumable and
   side-effecting does not mistake an operator's consent for the reply it was waiting
-  for. Every gate interrupt MUST carry a bounded expiry, and expiry MUST be fail-closed on both paths. An interrupt swept as overdue on a persisted run MUST end that
-  run, cancelled and announced (INT-18). An interrupt found already expired on re-entry MUST be consumed as a decline with the reason `expired`.
+  for. Every gate interrupt MUST carry a bounded expiry, and its expiry MUST be
+  fail-closed: an expired gate never lets the node execute. Where a run waits on the
+  gate interrupt, its expiry ends that run, cancelled and announced, whichever path
+  expires it (INT-18, INT-23). Where the run is stateless, so no run waits on the
+  interrupt (INT-3), a gate interrupt found past its expiry when the same call is
+  executed again MUST be set `expired` and consumed as a decline with the reason
+  `expired`.
 
 posture: normative-target
 level: core
@@ -30,13 +35,16 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-47
 
 related:
+  - INT-3
   - INT-18
+  - INT-23
   - RT-GATE-2
   - RT-GATE-3
   - RT-GATE-4

@@ -1,24 +1,28 @@
 ---
 rule: RT-GATE-1
-rule_hash: adf58aaec47f
+rule_hash: d94be64bd0d5
 ---
 
 ## What it means
 
-A run can arrive at an expired question in two different ways, and they do
-not resolve the same way. A question swept up as overdue while the run is
-still sitting there ends the run outright — cancelled, and announced
-(INT-18). A question that is instead found already past its expiry the
-moment execution re-enters it does not end anything: it is simply consumed
-as a decline, and the run continues down whatever path a decline takes.
-Nothing about either path leaves the question answerable a second time.
+A gate question that expires never lets the node run. What else happens depends
+on whether a run is waiting on it. A run paused on the question cannot be
+resumed by it any more, so the run ends, cancelled and announced (INT-18). It
+does not matter whether a sweep found the question overdue or an operator's late
+click did (INT-23).
+
+A stateless execution, such as an agent loop with no stored run, has nothing to
+end. There the question is met again when the same call comes round once more,
+and an expired one is consumed as a decline. The node does not run, and the
+decline goes out its error port like any other (RT-GATE-4). Nothing about either
+path leaves the question answerable a second time.
 
 ## Example
 
-A gate question nobody answered before its expiry, found only when the run
-re-enters it:
+A gate question nobody answered before its expiry, met again by a stateless
+execution issuing the same call:
 
-```json title="A gate question found already past its expiry on re-entry" verdict="declined"
+```json title="A gate question found past its expiry when the call comes round again" verdict="declined"
 { "reason": "expired" }
 ```
 

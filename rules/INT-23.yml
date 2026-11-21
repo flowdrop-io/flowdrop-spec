@@ -2,23 +2,23 @@ id: INT-23
 family: RT-INT
 part: II
 
-title: No expiry is a sentinel, and the two expiry paths differ on purpose
+title: No expiry is a sentinel, and an expiry ends the run whichever path finds it
 
 summary: >-
-  An interrupt with no expiry waits indefinitely, and survives every sweep.
-  When one does expire, whether that ends the run depends on which path expired it,
-  and that asymmetry is the rule, not an oversight.
+  An interrupt with no expiry waits indefinitely, and survives every sweep. When one
+  does expire, it does not matter whether a sweep or a late answer found it: the run
+  it held open can no longer be resumed, so it ends the same way either way.
 
 normative: >-
   An interrupt MUST wait indefinitely unless it carries a positive expiry. An absent
   or zero expiry is the no-expiry sentinel: it MUST NOT be treated as overdue, and any
-  sweep MUST exclude it, so an open-ended question to a human is never reaped. An
-  overdue interrupt is expired by two paths that differ only in whether the expiry is
-  announced. A sweep MUST expire the interrupt, record it, and announce the expiry,
-  which is what ends the run holding it open (INT-18). Answering an already-overdue
-  interrupt MUST expire and record it as a side effect of refusing the answer. That
-  path MUST NOT announce anything: it is one caller answering one question, and
-  announcing there would let a late click end the whole run.
+  sweep MUST exclude it, so an open-ended question to a human is never reaped. A
+  pending interrupt past its expiry is expired by whichever of two paths reaches it
+  first: a sweep, or an answer that arrives after the expiry. Either path MUST set it
+  `expired` (INT-24), record it, and announce the expiry. The answer path MUST also
+  refuse the answer with `409`. The path MUST make no difference to what follows: an
+  expired outward interrupt ends the run it holds open (INT-18), whether a sweep or a
+  late answer found it.
 
 posture: normative-target
 level: extended
@@ -26,11 +26,14 @@ profiles:
   - runtime
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-25
+  - OPEN-47
 
 related:
   - INT-18
   - INT-20
+  - INT-24
+  - RT-GATE-1

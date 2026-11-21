@@ -26,8 +26,8 @@ decision: >-
   readiness asked of the future, limited to live jobs on the job's round, with
   reachability crossing the loopback edges of loops that round does not name, so a
   nested or upstream loop still turning keeps a job waiting. A ready job belongs to
-  its round and runs, late if need be; a loopback edge leaving a job whose round its
-  loop has left is not followed. The skip holds before every scheduler pass, so it
+  its round and runs, late if need be; a round that has ended stays ended, and a loopback
+  edge leaving a job of an ended round is not followed. The skip holds before every scheduler pass, so it
   survives a crash. SG-20 is withdrawn in favour of SG-21: every round ends, so a
   consumer no live producer can fill is skipped when its round ends, never failed, and
   the same untaken arm is skipped on every round alike. A loop blocked by such a job

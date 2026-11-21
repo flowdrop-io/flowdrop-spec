@@ -1,6 +1,6 @@
 ---
 rule: SG-21
-rule_hash: 0314c586b14b
+rule_hash: aedbbcde6405
 ---
 
 ## What it means
@@ -40,7 +40,8 @@ triggered error handler, a branch that finished after the tail: all of these
 run, late, on their own round's values.
 
 **A late job does not drive its loop.** A loopback edge leaving a job whose
-round the loop has already left is not followed: that round has had its turn.
+round has ended is not followed: that round has had its turn. An ended round
+stays ended, so nothing that finishes later can reopen it.
 The late job's other edges are followed, and what they create belongs to the
 late round too. Two tails finishing together are taken one job at a time: the
 first takes the loop round, and the second then finds its round already left.

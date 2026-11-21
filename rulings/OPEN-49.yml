@@ -34,7 +34,10 @@ decision: >-
   it looks the interrupt up, which reads no stored state. Existing error codes keep
   their meaning (API-8): only the status changes. Two clauses of MAN-20 that a folded
   line had split (`x-data- type`, `author- written`) are rejoined while the rule is
-  rewrapped.
+  rewrapped. The test covers the request itself (body, query and headers, a malformed
+  header a rule defines being 400); 403, 404 and 409 come from their own rules. A check
+  that reads stored state runs after authorisation whatever status it would give, not
+  only when it gives 422.
 affects:
   - conventions
   - STORE-1

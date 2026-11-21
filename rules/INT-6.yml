@@ -12,19 +12,23 @@ normative: >-
   A snapshot of a run MUST carry the workflow identifier, the structural workflow
   version (INT-7), the execution identifier, the caller-supplied status, the run's
   initial input, metadata naming the engine and the run, and one node snapshot per
-  node that has a job, keyed by node identifier, describing the node's job on the
-  greatest round (SG-19), the one created last where several share that round. Where
-  the run has no workflow, the workflow identifier MUST be the literal `unknown` and
-  the workflow version MUST be absent. Per node, job status MUST map one-to-one onto
-  node status, except that both `skipped` and `cancelled` MUST become `skipped`,
+  node that has a job, keyed by node identifier. A node snapshot MUST describe the
+  node's latest terminal job, where it has one, and MUST list every job of the node
+  that has not reached a terminal status, each with its stamp (SG-17), or without
+  one for a job that has no round yet (SG-21), so that a resume finds every job
+  still waiting, whatever its round. Where the run has no workflow, the workflow
+  identifier MUST be the literal `unknown` and the workflow version MUST be absent.
+  For each job a node snapshot describes, job status MUST map one-to-one onto node
+  status, except that both `skipped` and `cancelled` MUST become `skipped`,
   `dispatched` MUST become `pending`, and any unrecognised status MUST become
   `idle`. A `polling` job MUST stay `polling`. A run resumed from the snapshot MUST
   NOT execute a polling node as new work, which would start its external work a
   second time. A node's output MUST be carried only for a completed job, and its
   error only for a failed one. Each node snapshot MUST also carry whether the node
-  was injected, its execution order, and its job identifier. Snapshot generation
-  MUST NOT fail the run: where no state is available, or generation raises an error,
-  the result MUST be no snapshot, recorded in the log.
+  was injected, and, for each job it describes, its execution order and its job
+  identifier. Snapshot generation MUST NOT fail the run: where no state is
+  available, or generation raises an error, the result MUST be no snapshot, recorded
+  in the log.
 
 posture: normative-target
 level: extended

@@ -16,7 +16,7 @@ look the same to a consumer that has to guess which one it is looking at.
 A workflow with both a declared input and a declared output:
 
 ```http title="A workflow's declared parameter and output schemas" verdict="200 served"
-GET /api/flowdrop/workflows/{id}/schema
+GET /api/flowdrop/workflows/{workflow_id}/schema
 
 {"schema_version": "2.1.0", "parameter_schema": {"type": "object", "properties": {"name": {"type": "string"}}}, "output_schema": {"type": "object", "properties": {"result": {"type": "string"}}}}
 ```
@@ -24,7 +24,7 @@ GET /api/flowdrop/workflows/{id}/schema
 A workflow that declares no ports at all:
 
 ```http title="A workflow with no declared ports" verdict="200 served"
-GET /api/flowdrop/workflows/{id}/schema
+GET /api/flowdrop/workflows/{workflow_id}/schema
 
 {"schema_version": "0.0.0", "parameter_schema": null, "output_schema": null}
 ```

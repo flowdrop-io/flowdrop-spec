@@ -1,6 +1,6 @@
 ---
 rule: STORE-9
-rule_hash: 65749de683a7
+rule_hash: 870ddaade4c4
 ---
 
 ## What it means
@@ -30,19 +30,19 @@ refusal actionable.
 
 ## Example
 
-```http title="A bundle from an untrusted publisher" verdict="403 refused"
+```http title="A bundle from an untrusted publisher" verdict="403 UNTRUSTED_PUBLISHER"
 POST /api/flowdrop/workflows/import
 
 {"format": "flowdrop.bundle/v1", "payload": {"flow": {"id": "imported_flow", "label": "Imported Flow", "nodes": [ … ], "edges": []}}}
 ```
 
-```http title="A bundle needing a processor the installation lacks" verdict="422 refused"
+```http title="A bundle needing a processor the installation lacks" verdict="422 MISSING_PROCESSOR"
 POST /api/flowdrop/workflows/import
 
 {"format": "flowdrop.bundle/v1", "payload": {"publisher": "acme", "flow": {"id": "imported_flow", "label": "Imported Flow", "nodes": [{"id": "g.1", "data": {"metadata": {"node_type_id": "ghost", "executor_plugin": "ghost_module:ghost"}}}], "edges": []}}}
 ```
 
-```http title="A bundle whose flow id is already taken" verdict="409 refused"
+```http title="A bundle whose flow id is already taken" verdict="409 WORKFLOW_ID_TAKEN"
 POST /api/flowdrop/workflows/import
 
 {"format": "flowdrop.bundle/v1", "payload": {"publisher": "acme", "flow": {"id": "imported_flow", "label": "Imported Flow", "nodes": [ … ], "edges": []}}}

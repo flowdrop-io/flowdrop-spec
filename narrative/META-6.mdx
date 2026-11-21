@@ -16,13 +16,13 @@ description missing.
 ## Example
 
 ```http title="Reading a workflow's plain schema" verdict="200 tagged"
-GET /api/flowdrop/workflows/{id}/schema
+GET /api/flowdrop/workflows/{workflow_id}/schema
 
 ETag: "3.4.5"
 ```
 
 ```http title="Reading the same workflow's annotated schema" verdict="200 tagged"
-GET /api/flowdrop/workflows/{id}/schema?annotated=1
+GET /api/flowdrop/workflows/{workflow_id}/schema?annotated=1
 
 ETag: "3.4.5+annotated"
 ```

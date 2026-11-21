@@ -46,13 +46,13 @@ An endpoint whose body is optional still runs whatever is actually sent through
 the same gate as any other endpoint.
 
 ```http title="A scalar: read, but not a shape the gate can work with" verdict="422 refused"
-POST /api/flowdrop/workflows/{workflow}/playground/sessions
+POST /api/flowdrop/workflows/{workflow_id}/playground/sessions
 
 5
 ```
 
 ```http title="Well-formed on the outside, broken underneath" verdict="400 refused"
-POST /api/flowdrop/workflows/{workflow}/playground/sessions
+POST /api/flowdrop/workflows/{workflow_id}/playground/sessions
 
 {"name": "unterminated
 ```

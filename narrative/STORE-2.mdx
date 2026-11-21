@@ -1,6 +1,6 @@
 ---
 rule: STORE-2
-rule_hash: eaa1adbfa11d
+rule_hash: b873edaba7e6
 ---
 
 ## What it means
@@ -16,7 +16,7 @@ rejected update leaves the stored workflow exactly as it was.
 
 ## Example
 
-```http title="Creating a workflow with no name" verdict="422 refused"
+```http title="Creating a workflow with no name" verdict="422 INVALID_REQUEST_BODY"
 POST /api/flowdrop/workflows
 
 { "nodes": [], "edges": [] }

@@ -1,6 +1,6 @@
 ---
 rule: MAN-20
-rule_hash: 20ab6a582003
+rule_hash: 9fb2d6e617a8
 ---
 
 ## What it means
@@ -23,7 +23,7 @@ what it points to is real is validation's answer.
 
 ## Example
 
-```http title="An entry naming the same binding twice" verdict="422 refused"
+```http title="An entry naming the same binding twice" verdict="422 INVALID_REQUEST_BODY"
 POST /api/flowdrop/workflows
 
 {"name": "Over-bound", "nodes": [ … ], "interface": {"inputs": [
@@ -43,8 +43,8 @@ POST /api/flowdrop/workflows
 ]}}
 ```
 
-```http title="An entry whose binding names a node that does not exist" verdict="422 refused"
-PUT /api/flowdrop/workflows/{workflow}
+```http title="An entry whose binding names a node that does not exist" verdict="422 VALIDATION_FAILED"
+PUT /api/flowdrop/workflows/{workflow_id}
 
 {"name": "Ghost", "interface": {"inputs": [
   {"id": "numbers", "bindings": [{"nodeId": "ghost_node", "portId": "values"}]}

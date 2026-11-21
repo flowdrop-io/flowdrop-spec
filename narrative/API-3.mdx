@@ -1,6 +1,6 @@
 ---
 rule: API-3
-rule_hash: f1d79fa2e61a
+rule_hash: 2fc93dc39e4c
 ---
 
 ## What it means
@@ -21,8 +21,8 @@ should not learn it stays silent about which one.
 A turn sent to a session whose workflow reference has been cleared is refused
 before anything about the turn itself is read.
 
-```http title="A turn against a session with no workflow" verdict="409 refused"
-POST /api/flowdrop/session/{session}/turn
+```http title="A turn against a session with no workflow" verdict="409 SESSION_WITHOUT_WORKFLOW"
+POST /api/flowdrop/session/{session_id}/turn
 
 {"content": "hi"}
 ```

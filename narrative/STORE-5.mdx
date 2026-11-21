@@ -1,6 +1,6 @@
 ---
 rule: STORE-5
-rule_hash: c4b0be87b1bc
+rule_hash: c44bdd4d4692
 ---
 
 ## What it means
@@ -23,7 +23,7 @@ STORE-3 gives a refused create.
 
 Two requests to the same endpoint, one over the line and one short of it.
 
-```http title="A node whose declared executor cannot be resolved" verdict="422 refused"
+```http title="A node whose declared executor cannot be resolved" verdict="422 VALIDATION_FAILED"
 POST /api/flowdrop/workflows
 
 {"id": "ghost_wf", "name": "Ghost WF", "nodes": [ … ]}
@@ -35,7 +35,7 @@ POST /api/flowdrop/workflows
 {"id": "warn_wf", "name": "Warn WF", "nodes": [ … ]}
 ```
 
-The first comes back as `{"success": false, "error": "Workflow validation failed", "details": [{"code": "R1_PLUGIN_MISSING", "message": "…", "locator": "…"}]}` —
+The first comes back as `{"success": false, "error": "Workflow validation failed", "error_code": "VALIDATION_FAILED", "details": [{"code": "R1_PLUGIN_MISSING", "message": "…", "locator": "…"}]}` —
 one entry per error, the whole shape a client can rely on regardless of which
 check fired (R1.a). Nothing from the request was stored. The second is
 accepted outright: an unrecognised config key is a warning, not an error, so

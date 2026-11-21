@@ -1,6 +1,6 @@
 ---
 rule: PIPE-6
-rule_hash: db97285e8356
+rule_hash: ad4d8c6db2d9
 ---
 
 ## What it means
@@ -12,6 +12,12 @@ caller existence is no secret. Anyone else cannot tell "does not exist" from
 "not yours", so the job surfaces cannot be used to find out which runs or jobs
 exist. The run reads (PIPE-1), snapshots (SNAP-2) and signals (INT-16) answer
 the same way.
+
+Authorisation comes first, and it is the same answer the authority gives anywhere
+else: a surface that checked a narrower condition of its own would turn away
+callers the authority admits, or let in callers it does not. And because two
+callers can be told different things, an answer cached for one is never served to
+the other.
 
 Authority over a job and authority over the run it belongs to are separate
 questions: holding one is not evidence for the other, so a run the caller may

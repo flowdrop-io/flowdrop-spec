@@ -34,19 +34,19 @@ POST /api/flowdrop/workflows
 ```
 
 ```http title="An update naming only the name and the nodes" verdict="200 preserved"
-PUT /api/flowdrop/workflows/{workflow}
+PUT /api/flowdrop/workflows/{workflow_id}
 
 {"name": "Partial renamed", "nodes": [ … ]}
 ```
 
 ```http title="An update whose interface is present but empty" verdict="200 cleared"
-PUT /api/flowdrop/workflows/{workflow}
+PUT /api/flowdrop/workflows/{workflow_id}
 
 {"name": "Clear", "interface": []}
 ```
 
 ```http title="An update sending metadata as null" verdict="200 cleared"
-PUT /api/flowdrop/workflows/{workflow}
+PUT /api/flowdrop/workflows/{workflow_id}
 
 {"name": "Reset", "metadata": null}
 ```

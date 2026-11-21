@@ -14,15 +14,18 @@ normative: >-
   capability manifest, node-type generation, workflow validation, flow-id shape, id
   collision. Any refusal after node-type generation MUST roll the generated node types
   back, so that a refused import leaves nothing behind. An unsupported envelope format
-  MUST be refused with 422. An untrusted publisher MUST be refused with 403, unless the
+  MUST be refused with 422 and the code `UNSUPPORTED_BUNDLE_FORMAT`. An untrusted
+  publisher MUST be refused with 403 and the code `UNTRUSTED_PUBLISHER`, unless the
   caller both confirms the publisher and is permitted to do so. A processor the
-  installation does not have MUST be refused with 422. That refusal MUST be reported
-  ahead of validation, so that a missing processor is actionable rather than surfacing
-  as a structural error. A workflow that fails validation MUST be refused with 422 and
-  `details`. An id that already exists MUST be refused with 409, and the existing
-  workflow MUST NOT be overwritten. An absent flow id MUST be accepted, and one MUST be
-  minted. A flow id that is present MUST match `^[a-z0-9_]+$`, so an empty one is
-  refused. A flow id MUST be at most 64 characters. Every refusal MUST carry at least
+  installation does not have MUST be refused with 422 and the code `MISSING_PROCESSOR`.
+  That refusal MUST be reported ahead of validation, so that a missing processor is
+  actionable rather than surfacing as a structural error. A workflow that fails
+  validation MUST be refused with 422, the code `VALIDATION_FAILED` and `details`. An id
+  that already exists MUST be refused with 409 and the code `WORKFLOW_ID_TAKEN`, and the
+  existing workflow MUST NOT be overwritten. An absent flow id MUST be accepted, and one
+  MUST be minted. A flow id that is present MUST match `^[a-z0-9_]+$`, so an empty one
+  is refused. A flow id MUST be at most 64 characters. A flow id that breaks either MUST
+  be refused with 422 and the code `INVALID_FLOW_ID`. Every refusal MUST carry at least
   one `details` entry identifying the cause. A flow-id refusal MUST locate itself at
   `flow.id`. Exposure entries are normalised before validation for every bundle, a
   trusted one included: an entry keeps only its `name`, `node_id` and `port`, and only
@@ -37,12 +40,13 @@ profiles:
   - storage-api
 
 added: "1.0"
-changed: "1.0"
+changed: "1.1"
 
 rulings:
   - OPEN-19
   - OPEN-25
   - OPEN-26
+  - OPEN-49
 
 related:
   - STORE-3

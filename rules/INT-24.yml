@@ -29,8 +29,8 @@ normative: >-
   that run, because cancelling an outward interrupt ends the run it holds open
   (INT-18). A caller who lacks it MUST be refused with `403` and the code
   `ACCESS_DENIED`. A cancel naming an interrupt that does not exist MUST be
-  answered `404` with the code `NOT_FOUND` for a caller holding the
-  authority to cancel any run, since existence is no secret from them. For every other
+  answered `404` with the code `NOT_FOUND` for a caller holding blanket
+  authority over runs, since existence is no secret from them. For every other
   caller it MUST be answered with the same `403` as a caller without authority,
   indistinguishable from it, so the route cannot be used to enumerate interrupts
   (INT-16 answers unknown runs alike). A pending pause signal of a paused run MUST NOT

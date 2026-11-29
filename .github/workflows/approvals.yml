@@ -1,0 +1,38 @@
+name: approvals
+
+# GOVERNANCE.md, "Approval" and "Releases": a new ruling, a release and any change
+# to the approval rules need an approving review from each implementation's
+# maintainer (APPROVERS.yml) on the pull request's latest commit. Make this a
+# required status check on main, or it only reports.
+#
+# Limits: a pull request runs its own copy of this workflow and script, so one
+# that edits them is checked by its edited version. Such a change still needs
+# both maintainers by the same rule, and its diff is what they review. An admin
+# merge skips required checks; branch protection should include administrators.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  approvals:
+    name: maintainer approvals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/check-approvals.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

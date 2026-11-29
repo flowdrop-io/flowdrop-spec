@@ -46,6 +46,30 @@
     "supersededBy": {
       "type": "string",
       "pattern": "^(OPEN|DF)-[0-9]+$"
+    },
+    "approvals": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One approval per implementation listed in APPROVERS.yml, required on every ruling that file does not grandfather (GOVERNANCE.md, \"Approval\"). A record of who agreed, not implementation status: it says nothing about whether an implementation conforms.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["implementation", "by", "date"],
+        "properties": {
+          "implementation": {
+            "type": "string",
+            "description": "An implementation id from APPROVERS.yml."
+          },
+          "by": {
+            "type": "string",
+            "description": "The GitHub handle of the maintainer who approved, as APPROVERS.yml lists it."
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
     }
   }
 }

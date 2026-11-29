@@ -12,7 +12,9 @@
  *   5. `related` points at rules that exist.
  *   6. Every cited ruling exists, and every ruling's `affects` list agrees with
  *      the rules that cite it, in both directions. `conventions` in `affects`
- *      names conventions.md and is exempt.
+ *      names conventions.md and is exempt. Every ruling not grandfathered in
+ *      APPROVERS.yml carries one approval per implementation listed there, by a
+ *      handle listed for it.
  *   7. Every fixture case satisfies fixtures/schema.json and names rules that
  *      exist and are not withdrawn.
  *   8. Narrative prose has not drifted from the rule text it explains.
@@ -24,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import Ajv from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
+import { loadApprovers } from './approvers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rulesDir = join(root, 'rules');
@@ -170,6 +173,38 @@ if (!existsSync(rulingsDir)) {
     if (!validateRuling(doc)) {
       for (const e of validateRuling.errors) {
         fail(`rulings/${id}.yml`, `${e.instancePath || '/'} ${e.message}`);
+      }
+    }
+  }
+
+  // GOVERNANCE.md, "Approval": every ruling not grandfathered in APPROVERS.yml
+  // carries one approval per implementation listed there, given by a handle that
+  // file lists for it. This checks the record; scripts/check-approvals.mjs checks
+  // in CI that the named maintainers really approved the pull request.
+  const approvers = loadApprovers(root);
+  for (const msg of approvers.problems) fail('APPROVERS.yml', msg);
+  const byImpl = new Map(approvers.implementations.map((i) => [i.id, i]));
+  for (const id of approvers.grandfathered) {
+    if (!rulings.has(id)) fail('APPROVERS.yml', `grandfathered ${id} has no ruling file`);
+  }
+  for (const [id, doc] of rulings) {
+    const seen = new Set();
+    for (const a of doc.approvals ?? []) {
+      const impl = byImpl.get(a.implementation);
+      if (!impl) {
+        fail(`rulings/${id}.yml`, `approval names implementation "${a.implementation}", which APPROVERS.yml does not list`);
+        continue;
+      }
+      if (seen.has(a.implementation)) fail(`rulings/${id}.yml`, `two approvals for ${a.implementation}`);
+      seen.add(a.implementation);
+      if (!impl.handles.has(a.by)) {
+        fail(`rulings/${id}.yml`, `the ${a.implementation} approval is by "${a.by}", who is not listed as its maintainer in APPROVERS.yml`);
+      }
+    }
+    if (approvers.grandfathered.has(id)) continue;
+    for (const impl of byImpl.keys()) {
+      if (!seen.has(impl)) {
+        fail(`rulings/${id}.yml`, `needs an approval from the ${impl} maintainer (GOVERNANCE.md, "Approval")`);
       }
     }
   }

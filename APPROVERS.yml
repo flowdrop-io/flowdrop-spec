@@ -1,0 +1,32 @@
+# Whose approval a ruling needs. See GOVERNANCE.md, "Approval".
+#
+# Every ruling not listed under `grandfathered` carries one entry in its
+# `approvals` list for each implementation below, given by that implementation's
+# maintainer. The validator checks the entries; the `approvals` CI check
+# (scripts/check-approvals.mjs) checks that each maintainer really approved the
+# pull request that adds or changes the ruling.
+#
+# `maintainer` is a GitHub handle, also listed as an owner in .github/CODEOWNERS.
+# When a maintainer changes, change both places. A past approval keeps the handle
+# that gave it, so the validator accepts any handle this file has ever listed
+# under `formerMaintainers`.
+
+implementations:
+  - id: fddo
+    name: FlowDrop for Drupal
+    maintainer: d34dman
+  - id: flowdrop-rs
+    name: flowdrop-rs
+    maintainer: stmh
+
+# Rulings decided before approval was required. Frozen: never add to this list.
+grandfathered: [
+  OPEN-1, OPEN-2, OPEN-3, OPEN-4, OPEN-5, OPEN-6, OPEN-7, OPEN-8, OPEN-9,
+  OPEN-10, OPEN-13, OPEN-15, OPEN-16, OPEN-17, OPEN-18, OPEN-19, OPEN-21,
+  OPEN-22, OPEN-23, OPEN-24, OPEN-25, OPEN-26, OPEN-27, OPEN-28, OPEN-29,
+  OPEN-30, OPEN-31, OPEN-32, OPEN-33, OPEN-34, OPEN-35, OPEN-36, OPEN-37,
+  OPEN-38, OPEN-39, OPEN-40, OPEN-41, OPEN-42, OPEN-43, OPEN-44, OPEN-45,
+  OPEN-46, OPEN-47, OPEN-48, OPEN-49, OPEN-50, OPEN-51, OPEN-52, OPEN-53,
+  OPEN-54, OPEN-55, OPEN-56, OPEN-57, OPEN-58, OPEN-59, OPEN-60, OPEN-61,
+  OPEN-63, OPEN-64, OPEN-65,
+]

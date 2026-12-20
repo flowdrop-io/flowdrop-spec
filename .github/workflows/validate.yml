@@ -122,7 +122,9 @@ jobs:
       - name: every commit carries Signed-off-by
         run: |
           missing=0
-          for sha in $(git rev-list origin/${{ github.base_ref }}..HEAD); do
+          # The pull request's own commits. HEAD here is GitHub's merge commit,
+          # which nobody wrote and which carries no sign-off.
+          for sha in $(git rev-list origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}); do
             author="$(git show -s --format='%an <%ae>' "$sha")"
             if ! git show -s --format='%B' "$sha" | grep -qiF "Signed-off-by: $author"; then
               echo "::error::$sha is not signed off by $author"

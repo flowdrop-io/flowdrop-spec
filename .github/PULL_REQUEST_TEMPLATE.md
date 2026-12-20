@@ -26,3 +26,4 @@
 - [ ] Commits are signed off (`git commit -s`)
 - [ ] No rule identifier was renumbered or reused
 - [ ] For a normative change: an issue was opened and discussed first
+- [ ] For a normative change: the ruling's `approvals` list has an entry from each maintainer in `APPROVERS.yml`

@@ -25,6 +25,10 @@ defensible.
 > Needs a **ruling** before it merges: a short record of what was decided and why,
 > which becomes part of the specification. Please open an issue first. A normative
 > pull request without prior discussion will usually be asked to become one.
+> The ruling also needs an approval from the maintainer of each implementation
+> listed in [`APPROVERS.yml`](APPROVERS.yml): an approving review on the pull
+> request, recorded in the ruling's `approvals` list (see
+> [GOVERNANCE.md](GOVERNANCE.md#approval)). CI fails without both.
 
 If you are unsure which yours is, it is normative. The test: could an existing
 implementation pass before your change and fail after it?

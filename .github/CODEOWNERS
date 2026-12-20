@@ -1,4 +1,14 @@
 # Every change to the specification text needs a maintainer review.
-/rules/       @d34dman
-/narrative/   @d34dman
-/conventions.md @d34dman
+# Paths owned by both maintainers in APPROVERS.yml are reviewed by both of them.
+# CODEOWNERS alone asks for any one owner; the `approvals` check
+# (.github/workflows/approvals.yml) is what requires each maintainer's approval
+# for new rulings, releases and changes to the approval rules (GOVERNANCE.md,
+# "Approval").
+/rules/            @d34dman @stmh
+/rulings/          @d34dman @stmh
+/conventions.md    @d34dman @stmh
+/APPROVERS.yml     @d34dman @stmh
+/GOVERNANCE.md     @d34dman @stmh
+/scripts/          @d34dman @stmh
+/.github/          @d34dman @stmh
+/narrative/        @d34dman
